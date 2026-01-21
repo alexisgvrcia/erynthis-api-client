@@ -92,9 +92,9 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
       <>
         <tr
           key={param.id}
-          className="border-b border-border hover:bg-accent transition-colors duration-150"
+          className="border-b border-border hover:bg-primary/5 transition-colors"
         >
-          <td className="py-3 pr-4 w-1/12">
+          <td className="py-2 pr-3 w-8">
             <Tooltip
               content={`${param.enabled ? "Disable" : "Enable"} parameter`}
               side="right"
@@ -103,7 +103,7 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
                 type="button"
                 onClick={() => toggleParam(param.id)}
                 className={cn(
-                  "w-4 h-4 rounded border-2 flex items-center justify-center transition-all duration-150 focus:ring-2 focus:ring-primary focus:ring-offset-2",
+                  "w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-all",
                   param.enabled
                     ? "bg-primary border-primary text-primary-foreground"
                     : "border-border hover:border-primary",
@@ -112,7 +112,7 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
                 aria-label={`${param.enabled ? "Disable" : "Enable"} parameter ${param.key || "unnamed"}`}
               >
                 {param.enabled && (
-                  <span className="text-xs font-bold" aria-hidden="true">
+                  <span className="text-[9px] font-bold" aria-hidden="true">
                     ✓
                   </span>
                 )}
@@ -120,9 +120,10 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
             </Tooltip>
           </td>
 
-          <td className="py-3 pr-4 w-5/12">
+          <td className="py-2 pr-3">
             <Input
               type="text"
+              size="xs"
               value={param.key}
               onChange={(e) => handleParamKeyChange(param.id, e.target.value)}
               placeholder="Parameter name"
@@ -134,13 +135,14 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
             />
           </td>
 
-          <td className="py-3 pr-4 w-1/12 text-center">
-            <span className="text-muted-foreground font-medium">=</span>
+          <td className="py-2 pr-3 w-6 text-center">
+            <span className="text-muted text-xs">=</span>
           </td>
 
-          <td className="py-3 pr-4 w-4/12">
+          <td className="py-2 pr-3">
             <Input
               type="text"
+              size="xs"
               value={param.value}
               onChange={(e) => handleParamValueChange(param.id, e.target.value)}
               placeholder="Parameter value"
@@ -150,13 +152,13 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
             />
           </td>
 
-          <td className="py-3 w-1/12">
+          <td className="py-2 w-8">
             {index < params.length - 1 && (
               <Tooltip content="Delete">
                 <button
                   type="button"
                   onClick={() => removeParam(param.id)}
-                  className="p-1 rounded text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all duration-150 focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                  className="p-0.5 rounded text-muted hover:text-primary hover:bg-primary/10 transition-all"
                   title="Delete parameter"
                   aria-label={`Delete parameter ${param.key || "unnamed"}`}
                 >
@@ -169,13 +171,10 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
 
         {param.key && !isValidParamName(param.key) && (
           <tr>
-            <td colSpan={5} className="py-1 pl-16">
-              <div className="text-xs text-red-600 flex items-center space-x-2">
-                <div className="w-1 h-1 bg-red-600 rounded-full"></div>
-                <span>
-                  Invalid parameter name. Use only alphanumeric characters,
-                  hyphens, and underscores.
-                </span>
+            <td colSpan={5} className="py-1 pl-10">
+              <div className="text-[10px] text-primary flex items-center gap-1.5">
+                <div className="w-1 h-1 bg-primary rounded-full" />
+                <span>Invalid name. Use alphanumeric, hyphens, underscores.</span>
               </div>
             </td>
           </tr>
@@ -198,31 +197,15 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
     <div className={cn("flex flex-col h-full", className)}>
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto">
-          <div className="p-4">
+          <div className="p-3">
             <table className="w-full" aria-label="Parameters table">
               <thead>
-                <tr className="text-xs font-medium text-muted-foreground uppercase tracking-wider border-b border-border">
-                  <th
-                    scope="col"
-                    className="py-2 w-1/12 text-left"
-                    aria-label="Enabled"
-                  ></th>
-                  <th scope="col" className="py-2 w-5/12 text-left pl-3">
-                    Parameter Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="py-2 w-1/12 text-left"
-                    aria-label="Separator"
-                  ></th>
-                  <th scope="col" className="py-2 w-4/12 text-left pl-3">
-                    Parameter Value
-                  </th>
-                  <th
-                    scope="col"
-                    className="py-2 w-1/12 text-left"
-                    aria-label="Actions"
-                  ></th>
+                <tr className="text-[10px] font-medium text-muted uppercase tracking-wider border-b border-border">
+                  <th scope="col" className="py-1.5 w-8 text-left" aria-label="Enabled" />
+                  <th scope="col" className="py-1.5 text-left">Name</th>
+                  <th scope="col" className="py-1.5 w-6 text-left" aria-label="Separator" />
+                  <th scope="col" className="py-1.5 text-left">Value</th>
+                  <th scope="col" className="py-1.5 w-8 text-left" aria-label="Actions" />
                 </tr>
               </thead>
               <tbody>{params.map(renderParamRow)}</tbody>
@@ -230,17 +213,16 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
           </div>
         </div>
 
-        <div className="p-4 border-t border-border flex-shrink-0">
-          <div className="flex items-center space-x-2 mb-2">
-            <Link className="h-3.5 w-3.5 text-muted-foreground" />
-            <h4 className="text-xs font-medium text-foreground ">
+        <div className="px-3 py-2 border-t border-border shrink-0">
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <Link className="h-3 w-3 text-muted" />
+            <h4 className="text-[10px] font-medium text-muted uppercase tracking-wide">
               Generated URL
             </h4>
           </div>
-          <div className="p-3 bg-background rounded-lg border border-border">
-            <code className="text-xs text-primary break-all ">
-              {request.request.url ||
-                "Enter a URL to see the generated query string"}
+          <div className="p-2 bg-primary/5 rounded-md border border-border">
+            <code className="text-[11px] text-primary break-all font-mono">
+              {request.request.url || "Enter a URL to see the query string"}
             </code>
           </div>
         </div>

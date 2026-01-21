@@ -76,9 +76,9 @@ const ResponseBodyTab = memo(
     if (isHtml && bodyViewMode === "pretty") {
       return (
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-3 border-b border-border bg-muted flex-shrink-0">
-            <div className="flex items-center space-x-3">
-              <div className="w-28">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-secondary shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="w-24">
                 <Dropdown
                   options={VIEW_MODE_OPTIONS}
                   value={bodyViewMode}
@@ -86,17 +86,17 @@ const ResponseBodyTab = memo(
                     onViewModeChange(value as BodyViewType)
                   }
                   className="w-full"
-                  buttonClassName="py-1 px-2 text-xs min-w-[60px]"
+                  buttonClassName="h-7 py-1 px-2 text-xs"
                   optionsClassName="z-[60]"
                   showCheck={false}
                 />
               </div>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-1.5">
               <CopyButton
                 content={responseData?.body || ""}
                 title="Copy response body"
-                className="px-2 py-1"
+                className="px-2 py-1 text-xs"
               />
             </div>
           </div>
@@ -114,9 +114,9 @@ const ResponseBodyTab = memo(
 
     return (
       <div className="flex flex-col h-full">
-        <div className="flex items-center justify-between p-3 border-b border-border flex-shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-28">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-border shrink-0">
+          <div className="flex items-center gap-2">
+            <div className="w-24">
               <Dropdown
                 options={VIEW_MODE_OPTIONS}
                 value={bodyViewMode}
@@ -124,26 +124,26 @@ const ResponseBodyTab = memo(
                   onViewModeChange(value as BodyViewType)
                 }
                 className="w-full"
-                buttonClassName="py-1 px-2 text-xs min-w-[60px]"
+                buttonClassName="h-7 py-1 px-2 text-xs"
                 optionsClassName="z-[60]"
                 showCheck={false}
               />
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-1.5">
             <CopyButton
               content={responseData?.body || ""}
               title="Copy response body"
-              className="px-2 py-1"
+              className="px-2 py-1 text-xs"
             />
             <Tooltip content="Delete response" side="left">
               <button
                 type="button"
                 onClick={onDeleteResponse}
-                className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-red-600"
+                className="p-1 rounded-md hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
                 title="Delete response"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </Tooltip>
           </div>
@@ -162,7 +162,7 @@ const ResponseBodyTab = memo(
                   ? "json"
                   : "text"
             }
-            className="h-full p-4"
+            className="h-full p-3"
           />
         </div>
       </div>

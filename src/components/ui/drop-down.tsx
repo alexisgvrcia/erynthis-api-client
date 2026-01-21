@@ -73,10 +73,6 @@ const Dropdown = memo(
       }
     };
 
-    const buttonColorClass =
-      selectedOption?.color ||
-      "text-foreground bg-card border-border hover:bg-muted";
-
     return (
       <div className={cn("relative", className)} ref={dropdownRef}>
         <button
@@ -84,18 +80,18 @@ const Dropdown = memo(
           onClick={toggleDropdown}
           disabled={disabled}
           className={cn(
-            "px-3 py-2 rounded-md border text-sm font-medium cursor-pointer focus-ring hover:bg-accent hover:text-accent-foreground hover:border-primary/50 flex items-center w-full",
+            "px-2.5 py-1.5 h-8 rounded-md border border-border bg-background text-foreground text-xs font-medium cursor-pointer focus-ring hover:border-primary/40 flex items-center w-full transition-colors",
             customDisplay && typeof customDisplay !== "string"
               ? "justify-center"
               : "justify-between",
             disabled && "opacity-50 cursor-not-allowed",
-            buttonColorClass,
+            selectedOption?.color,
             buttonClassName,
           )}
         >
-          <div className="flex items-center space-x-2 min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
             {showIcon && selectedOption?.icon && (
-              <selectedOption.icon className="h-4 w-4 flex-shrink-0" />
+              <selectedOption.icon className="h-3.5 w-3.5 shrink-0" />
             )}
             {typeof displayText === "string" ? (
               <span className="truncate">{displayText}</span>
@@ -106,7 +102,7 @@ const Dropdown = memo(
           {!(customDisplay && typeof customDisplay !== "string") && (
             <ChevronDown
               className={cn(
-                "h-4 w-4 text-muted-foreground flex-shrink-0 ml-2",
+                "h-3.5 w-3.5 text-muted shrink-0 ml-1.5 transition-transform",
                 isOpen && "rotate-180",
               )}
             />
@@ -116,7 +112,7 @@ const Dropdown = memo(
         {isOpen && !disabled && (
           <div
             className={cn(
-              "absolute top-full mt-1 bg-card border border-border rounded-md shadow-lg z-50 max-h-80 overflow-y-auto w-full",
+              "absolute top-full mt-1 bg-background border border-border rounded-md shadow-lg z-50 max-h-60 overflow-y-auto w-full py-1",
               optionsClassName,
             )}
           >
@@ -126,20 +122,20 @@ const Dropdown = memo(
                 key={option.value}
                 onClick={() => handleOptionClick(option.value)}
                 className={cn(
-                  "w-full px-3 py-2 text-left text-sm font-medium hover:bg-muted hover:text-foreground hover:shadow-sm hover:bg-zinc-300/50 dark:hover:bg-zinc-600/50 flex items-center justify-between",
+                  "w-full px-2.5 py-1.5 text-left text-xs font-medium hover:bg-primary/10 transition-colors flex items-center justify-between",
                   value === option.value
-                    ? "bg-accent text-accent-foreground"
+                    ? "bg-primary/10 text-foreground"
                     : "text-foreground",
                 )}
               >
-                <div className="flex items-center space-x-2 min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   {showIcon && option.icon && (
-                    <option.icon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                    <option.icon className="h-3.5 w-3.5 shrink-0 text-muted" />
                   )}
                   <span className="truncate">{option.label}</span>
                 </div>
                 {showCheck && value === option.value && (
-                  <Check className="h-4 w-4 text-primary flex-shrink-0 ml-2" />
+                  <Check className="h-3.5 w-3.5 text-primary shrink-0 ml-1.5" />
                 )}
               </button>
             ))}

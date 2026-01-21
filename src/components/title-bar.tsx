@@ -74,12 +74,12 @@ const TitleBar = () => {
   return (
     <div
       data-tauri-drag-region
-      className={`relative flex select-none items-center justify-between bg-background border-b border-border flex-shrink-0 h-8`}
+      className="relative flex select-none items-center justify-between bg-background border-b border-border shrink-0 h-7"
     >
       <div data-tauri-drag-region className="flex items-center justify-center flex-1">
         <h1
           data-tauri-drag-region
-          className="text-xs font-medium text-foreground select-none cursor-default"
+          className="text-[11px] font-medium text-muted select-none cursor-default"
         >
           Erynthis
         </h1>
@@ -89,28 +89,28 @@ const TitleBar = () => {
         <div className="flex items-center">
           <button
             onClick={handleMinimize}
-            className="flex h-7 w-10 items-center justify-center transition-colors hover:bg-accent"
+            className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
             title="Minimize"
           >
-            <Minus className="h-3.5 w-3.5 text-foreground" />
+            <Minus className="h-3 w-3 text-muted" />
           </button>
           <button
             onClick={handleToggleMaximize}
-            className="flex h-7 w-10 items-center justify-center transition-colors hover:bg-accent"
+            className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
             title={isMaximized ? "Restore" : "Maximize"}
           >
             {isMaximized ? (
-              <Minimize2 className="h-3.5 w-3.5 text-foreground" />
+              <Minimize2 className="h-3 w-3 text-muted" />
             ) : (
-              <Maximize2 className="h-3.5 w-3.5 text-foreground" />
+              <Maximize2 className="h-3 w-3 text-muted" />
             )}
           </button>
           <button
             onClick={handleClose}
-            className="group flex h-7 w-10 items-center justify-center transition-colors hover:bg-red-600"
+            className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-destructive"
             title="Close"
           >
-            <X className="h-3.5 w-3.5 text-foreground group-hover:text-white" />
+            <X className="h-3 w-3 text-muted group-hover:text-white" />
           </button>
         </div>
       )}

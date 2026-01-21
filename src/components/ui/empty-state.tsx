@@ -7,11 +7,11 @@ interface EmptyStateProps {
 }
 
 const EmptyState = ({ icon: Icon, title, subtitle }: EmptyStateProps) => (
-  <div className="flex items-center justify-center h-full text-muted-foreground">
+  <div className="flex items-center justify-center h-full text-muted">
     <div className="text-center">
-      <Icon className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-      <p className="text-lg mb-2">{title}</p>
-      {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+      <Icon className="w-6 h-6 mx-auto mb-2 text-muted opacity-60" />
+      <p className="text-xs font-medium mb-0.5">{title}</p>
+      {subtitle && <p className="text-[10px] text-muted">{subtitle}</p>}
     </div>
   </div>
 );

@@ -86,36 +86,36 @@ const Modal = memo(
     return (
       <div
         ref={backdropRef}
-        className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
       >
         <section
           ref={modalRef}
           className={cn(
-            "bg-card rounded-lg border border-border shadow-lg mx-4",
+            "bg-background rounded-lg border border-border shadow-lg mx-4",
             getSizeClasses(),
             className,
           )}
         >
-          <div className="flex items-center justify-between p-6 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
             {showCloseButton && (
               <Tooltip content="Close" side="bottom">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground"
+                  className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
                   aria-label="Close modal"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </Tooltip>
             )}
           </div>
 
-          <div className="p-6">{children}</div>
+          <div className="p-4">{children}</div>
 
           {footer && (
-            <div className="flex justify-end items-center space-x-3 p-6 border-t border-border bg-muted/50">
+            <div className="flex justify-end items-center gap-2 px-4 py-3 border-t border-border bg-secondary">
               {footer}
             </div>
           )}

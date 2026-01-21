@@ -75,7 +75,7 @@ const ContextMenu = ({
     <div
       ref={menuRef}
       className={cn(
-        "fixed z-50 bg-card border border-border rounded-md shadow-lg py-1 animate-in fade-in-0 zoom-in-95",
+        "fixed z-50 bg-background border border-border rounded-md shadow-lg py-0.5 animate-in fade-in-0 zoom-in-95",
         className,
       )}
       style={{
@@ -89,21 +89,21 @@ const ContextMenu = ({
       {items.map((item, index) => (
         <div key={item.id}>
           {item.separator && index > 0 && (
-            <div className="border-t border-border my-1" />
+            <div className="border-t border-border my-0.5" />
           )}
           <button
             type="button"
             onClick={() => handleItemClick(item)}
             disabled={item.disabled}
             className={cn(
-              "w-full px-3 py-2 text-left flex items-center space-x-2 text-sm transition-colors",
+              "w-full px-2.5 py-1.5 text-left flex items-center gap-2 text-xs transition-colors",
               item.disabled
-                ? "text-muted-foreground cursor-not-allowed opacity-50"
-                : "hover:bg-muted hover:text-foreground hover:shadow-sm hover:bg-zinc-300/50 dark:hover:bg-zinc-600/50",
+                ? "text-muted cursor-not-allowed opacity-50"
+                : "text-foreground hover:bg-primary/10",
             )}
           >
             {item.icon && (
-              <item.icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+              <item.icon className="h-3.5 w-3.5 text-muted shrink-0" />
             )}
             <span>{item.label}</span>
           </button>

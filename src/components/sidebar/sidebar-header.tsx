@@ -71,14 +71,14 @@ const SidebarHeader = ({
 
   return (
     <>
-      <div className="px-2 pt-3 pb-1 border-b border-border flex-shrink-0">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-1 flex-1 min-w-0">
+      <div className="px-2 py-2 border-b border-border shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1 flex-1 min-w-0">
             <Tooltip content="Settings" side="right">
               <button
                 type="button"
                 onClick={onOpenEnvironmentModal}
-                className="p-1.5 rounded-md bg-muted text-muted-foreground hover:bg-accent flex-shrink-0"
+                className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors shrink-0"
                 title="Manage environments"
               >
                 <Settings className="h-3.5 w-3.5" />
@@ -92,21 +92,21 @@ const SidebarHeader = ({
               customDisplay={
                 activeEnvironment ? activeEnvironment.name : "No environment"
               }
-              className="flex-1 min-w-0 max-w-[140px]"
-              buttonClassName="px-2 py-1 text-xs rounded-md border border-border hover:bg-muted w-full min-w-0 truncate"
-              optionsClassName="left-0 w-52"
+              className="flex-1 min-w-0 max-w-[130px]"
+              buttonClassName="h-7 px-2 py-1 text-xs w-full min-w-0 truncate"
+              optionsClassName="left-0 w-48"
               showIcon={false}
             />
           </div>
 
-          <div className="flex items-center space-x-1 flex-shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <ToggleMode />
 
             <Tooltip content="Add" side="bottom">
               <button
                 type="button"
                 onClick={handleContextMenu}
-                className="p-1.5 rounded-md btn-primary w-7 h-7 flex items-center justify-center hover:opacity-90"
+                className="p-1 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                 title="Add new item"
               >
                 <Plus className="h-3.5 w-3.5" />

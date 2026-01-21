@@ -61,36 +61,36 @@ const RequestItem = ({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "group relative w-full p-3 rounded-lg cursor-pointer text-left",
+        "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left transition-colors",
         isActive
-          ? "bg-accent text-accent-foreground border border-border shadow-sm"
-          : "hover:bg-muted text-muted-foreground hover:text-foreground",
-        isDragged && "opacity-50 transform rotate-1",
+          ? "bg-primary/10 text-foreground"
+          : "hover:bg-primary/5 text-muted hover:text-foreground",
+        isDragged && "opacity-50 rotate-1",
         "select-none",
       )}
       aria-label={`Select request: ${displayText}`}
     >
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
-          className="flex items-center justify-center h-6 w-6 opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing rounded hover:bg-accent transition-colors duration-150"
+          className="flex items-center justify-center h-5 w-5 opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing rounded hover:bg-primary/10 transition-colors"
           onMouseDown={handleDragStart}
           onClick={(e) => e.stopPropagation()}
           aria-label={`Drag to reorder request: ${displayText}`}
         >
-          <GripVertical className="h-4 w-4 text-muted-foreground" />
+          <GripVertical className="h-3 w-3 text-muted" />
         </button>
 
         <span
           className={cn(
-            "text-xs px-2 py-1 rounded font-medium border",
+            "text-[10px] px-1.5 py-0.5 rounded font-semibold",
             getMethodColor(request.request.method),
           )}
         >
           {request.request.method}
         </span>
 
-        <span className="text-sm truncate flex-1 min-w-0" title={displayText}>
+        <span className="text-xs truncate flex-1 min-w-0" title={displayText}>
           {displayText}
         </span>
 
@@ -99,7 +99,7 @@ const RequestItem = ({
             <button
               type="button"
               onClick={handleDelete}
-              className="p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors duration-150 opacity-0 group-hover:opacity-100"
+              className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
               title="Delete request"
               aria-label={`Delete request: ${displayText}`}
             >

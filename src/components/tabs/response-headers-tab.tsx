@@ -13,22 +13,22 @@ const ResponseHeadersTab = ({ responseData }: ResponseHeadersTabProps) => {
   }
 
   return (
-    <div className="p-4 space-y-2 h-full overflow-auto">
+    <div className="p-3 space-y-1.5 h-full overflow-auto">
       {Object.entries(responseData?.headers || {}).map(([key, value]) => (
         <div
           key={key}
-          className="flex items-center justify-between p-3 bg-muted rounded-md hover:bg-accent group border border-border"
+          className="flex items-center justify-between px-2.5 py-2 bg-primary/5 rounded-md hover:bg-primary/10 group border border-border transition-colors"
         >
-          <div className="flex items-center space-x-3 min-w-0 flex-1">
-            <span className="text-sm font-medium text-foreground flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className="text-xs font-medium text-foreground shrink-0">
               {key}
             </span>
-            <span className="text-muted-foreground">:</span>
-            <span className="text-sm text-muted-foreground truncate">
+            <span className="text-muted text-xs">:</span>
+            <span className="text-xs text-muted truncate">
               {value}
             </span>
           </div>
-          <div className="opacity-0 group-hover:opacity-100">
+          <div className="opacity-0 group-hover:opacity-100 transition-opacity">
             <CopyButton
               content={`${key}: ${value}`}
               title="Copy header"

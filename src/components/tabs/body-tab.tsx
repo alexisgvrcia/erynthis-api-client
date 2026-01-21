@@ -120,8 +120,8 @@ const BodyTab = ({ className }: BodyTabProps) => {
   if (!request) {
     return (
       <div className={cn("flex flex-col h-full", className)}>
-        <div className="flex items-center justify-center h-full text-muted-foreground">
-          <p>No request selected</p>
+        <div className="flex items-center justify-center h-full text-muted">
+          <p className="text-xs">No request selected</p>
         </div>
       </div>
     );
@@ -134,7 +134,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
       onChange={handleBodyChange}
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
-      className="w-full h-full min-h-[400px] p-4 bg-background border-0 text-foreground placeholder-muted-foreground text-sm resize-none outline-none"
+      className="w-full h-full min-h-[300px] p-3 bg-background border-0 text-foreground placeholder-muted text-xs font-mono resize-none outline-none"
       spellCheck={false}
     />
   );
@@ -143,10 +143,10 @@ const BodyTab = ({ className }: BodyTabProps) => {
     switch (bodyType) {
       case "none":
         return (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-8">
-            <FileText className="h-12 w-12 mb-3 text-muted-foreground opacity-50" />
-            <p className="text-sm">No body content</p>
-            <p className="text-xs text-center mt-1 text-muted-foreground ">
+          <div className="flex flex-col items-center justify-center h-full text-muted p-6">
+            <FileText className="h-6 w-6 mb-2 text-muted opacity-60" />
+            <p className="text-xs font-medium">No body content</p>
+            <p className="text-[10px] text-center mt-0.5 text-muted">
               This request will be sent without body
             </p>
           </div>
@@ -184,17 +184,17 @@ const BodyTab = ({ className }: BodyTabProps) => {
 
       case "binary":
         return (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-8">
-            <Upload className="h-12 w-12 mb-3 text-muted-foreground opacity-50" />
-            <p className="text-sm mb-2 ">Binary Data</p>
+          <div className="flex flex-col items-center justify-center h-full text-muted p-6">
+            <Upload className="h-6 w-6 mb-2 text-muted opacity-60" />
+            <p className="text-xs font-medium mb-1.5">Binary Data</p>
             {binaryFile ? (
-              <div className="mb-4 p-3 bg-accent border border-border rounded-md">
-                <div className="flex items-center justify-between">
+              <div className="mb-3 p-2.5 bg-primary/5 border border-border rounded-md">
+                <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium text-accent-foreground ">
+                    <p className="text-xs font-medium text-foreground">
                       {binaryFile.name}
                     </p>
-                    <p className="text-xs text-muted-foreground ">
+                    <p className="text-[10px] text-muted">
                       {(binaryFile.size / 1024).toFixed(1)} KB
                     </p>
                   </div>
@@ -204,21 +204,21 @@ const BodyTab = ({ className }: BodyTabProps) => {
                       setBinaryFile(null);
                       setBody("");
                     }}
-                    className="text-primary hover:text-foreground text-sm "
+                    className="text-primary hover:text-foreground text-xs transition-colors"
                   >
                     Remove
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-center mb-4 text-muted-foreground ">
+              <p className="text-[10px] text-center mb-3 text-muted">
                 Select a file to upload
               </p>
             )}
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-2 btn-primary rounded-md text-sm "
+              className="px-3 py-1.5 bg-primary text-primary-foreground rounded-md text-xs hover:opacity-90 transition-opacity"
             >
               {binaryFile ? "Change File" : "Select File"}
             </button>
@@ -255,30 +255,28 @@ const BodyTab = ({ className }: BodyTabProps) => {
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
-      <div className="p-4 border-b border-border flex-shrink-0 relative z-20">
-        <div className="flex items-center space-x-3">
-          <div className="w-40">
-            <Dropdown
-              options={BODY_TYPES}
-              value={bodyType}
-              onChange={handleTypeChange}
-              placeholder="Select Type"
-              className="w-full"
-              optionsClassName="z-[60]"
-            />
-          </div>
+      <div className="px-3 py-2 border-b border-border shrink-0 relative z-20">
+        <div className="flex items-center gap-2">
+          <Dropdown
+            options={BODY_TYPES}
+            value={bodyType}
+            onChange={handleTypeChange}
+            placeholder="Select Type"
+            className="w-28"
+            buttonClassName="h-7 text-xs px-2"
+            optionsClassName="z-[60]"
+          />
 
           {shouldShowSubtypeDropdown() && (
-            <div className="w-40">
-              <Dropdown
-                options={subtypeOptions}
-                value={getCurrentSubtype()}
-                onChange={handleSubtypeChange}
-                placeholder="Select Format"
-                className="w-full"
-                optionsClassName="z-[60]"
-              />
-            </div>
+            <Dropdown
+              options={subtypeOptions}
+              value={getCurrentSubtype()}
+              onChange={handleSubtypeChange}
+              placeholder="Select Format"
+              className="w-28"
+              buttonClassName="h-7 text-xs px-2"
+              optionsClassName="z-[60]"
+            />
           )}
         </div>
       </div>

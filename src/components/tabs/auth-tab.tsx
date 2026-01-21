@@ -35,7 +35,7 @@ const InputField = memo<{
       <div>
         <label
           htmlFor={inputId}
-          className="block text-sm font-medium text-foreground mb-1"
+          className="block text-xs font-medium text-foreground mb-1"
         >
           {label}
         </label>
@@ -46,7 +46,7 @@ const InputField = memo<{
             onChange={(e) => onChange(field, e.target.value)}
             placeholder={placeholder}
             rows={rows}
-            className="w-full px-3 py-2 border border-border rounded-md text-sm text-foreground placeholder-muted-foreground bg-background focus-ring resize-none"
+            className="w-full px-2.5 py-1.5 border border-border rounded-md text-xs text-foreground placeholder-muted bg-background focus-ring resize-none font-mono"
           />
         ) : (
           <Input
@@ -55,8 +55,9 @@ const InputField = memo<{
             value={value}
             onChange={(e) => onChange(field, e.target.value)}
             placeholder={placeholder}
-            size="md"
+            size="sm"
             variant="default"
+            className="h-7"
           />
         )}
       </div>
@@ -68,7 +69,7 @@ const BasicAuthForm = memo<{
   credentials: AuthCredentials;
   onCredentialChange: (field: string, value: string) => void;
 }>(({ credentials, onCredentialChange }) => (
-  <div className="space-y-4">
+  <div className="space-y-3">
     <InputField
       label="Username"
       value={credentials.username}
@@ -92,11 +93,11 @@ const BearerAuthForm = memo(
     const tokenTypeId = "tokenType-dropdown";
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div>
           <label
             htmlFor={tokenTypeId}
-            className="block text-sm font-medium text-foreground mb-1"
+            className="block text-xs font-medium text-foreground mb-1"
           >
             Token Type
           </label>
@@ -105,6 +106,7 @@ const BearerAuthForm = memo(
             value={credentials.tokenType}
             onChange={(value) => onCredentialChange("tokenType", value)}
             className="w-full"
+            buttonClassName="h-7 text-xs"
             showCheck={false}
           />
         </div>
@@ -113,7 +115,7 @@ const BearerAuthForm = memo(
           value={credentials.token}
           field="token"
           placeholder="Enter your token"
-          rows={3}
+          rows={2}
           onChange={onCredentialChange}
         />
       </div>
@@ -126,11 +128,11 @@ const ApiKeyAuthForm = memo(
     const locationId = "apiKeyLocation-dropdown";
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div>
           <label
             htmlFor={locationId}
-            className="block text-sm font-medium text-foreground mb-1"
+            className="block text-xs font-medium text-foreground mb-1"
           >
             Key Location
           </label>
@@ -139,6 +141,7 @@ const ApiKeyAuthForm = memo(
             value={credentials.apiKeyLocation}
             onChange={(value) => onCredentialChange("apiKeyLocation", value)}
             className="w-full"
+            buttonClassName="h-7 text-xs"
             showCheck={false}
           />
         </div>
@@ -163,7 +166,7 @@ const ApiKeyAuthForm = memo(
 
 const OAuth2AuthForm = memo(
   ({ credentials, onCredentialChange }: FormProps) => (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <InputField
         label="Access Token"
         value={credentials.accessToken}
@@ -172,7 +175,7 @@ const OAuth2AuthForm = memo(
         rows={2}
         onChange={onCredentialChange}
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <InputField
           label="Token Type"
           value={credentials.tokenType}
@@ -204,7 +207,7 @@ const OAuth2AuthForm = memo(
         type="url"
         onChange={onCredentialChange}
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <InputField
           label="Client ID"
           value={credentials.clientId}
@@ -227,7 +230,7 @@ const OAuth2AuthForm = memo(
 
 const CustomAuthForm = memo(
   ({ credentials, onCredentialChange }: FormProps) => (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <InputField
         label="Header Name"
         value={credentials.customKey}
@@ -240,7 +243,7 @@ const CustomAuthForm = memo(
         value={credentials.customValue}
         field="customValue"
         placeholder="Custom header value"
-        rows={3}
+        rows={2}
         onChange={onCredentialChange}
       />
     </div>
@@ -431,19 +434,20 @@ const AuthTab = memo(({ className }: AuthTabProps) => {
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
-      <div className="p-4 border-b border-border flex-shrink-0 relative z-20">
+      <div className="px-3 py-2 border-b border-border shrink-0 relative z-20">
         <Dropdown
           options={AUTH_TYPES}
           value={requestItem.request.authType}
           onChange={handleAuthTypeChange}
           placeholder="Select auth type"
-          className="w-full"
+          className="w-40"
+          buttonClassName="h-7 text-xs px-2"
           optionsClassName="z-[60]"
         />
       </div>
 
       <div className="flex-1 min-h-0 overflow-hidden">
-        <div className="h-full p-4 overflow-y-auto">{authForm}</div>
+        <div className="h-full p-3 overflow-y-auto">{authForm}</div>
       </div>
     </div>
   );

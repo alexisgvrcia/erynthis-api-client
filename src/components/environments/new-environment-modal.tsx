@@ -80,11 +80,11 @@ const NewEnvironmentModal = ({
   );
 
   const modalFooter = (
-    <div className="flex space-x-3">
+    <div className="flex gap-2">
       <button
         type="button"
         onClick={onClose}
-        className="px-4 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-accent text-sm font-medium transition-colors duration-150"
+        className="px-3 py-1.5 bg-secondary text-muted rounded hover:bg-primary/10 hover:text-foreground text-xs font-medium transition-colors"
       >
         Cancel
       </button>
@@ -93,10 +93,10 @@ const NewEnvironmentModal = ({
         onClick={handleCreate}
         disabled={!isValidName || isDuplicate}
         className={cn(
-          "flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150",
+          "flex-1 px-3 py-1.5 rounded text-xs font-medium transition-colors",
           isValidName && !isDuplicate
-            ? "btn-primary hover:opacity-90"
-            : "bg-muted text-muted-foreground cursor-not-allowed opacity-50",
+            ? "bg-primary text-primary-foreground hover:bg-primary/90"
+            : "bg-secondary text-muted cursor-not-allowed opacity-50",
         )}
       >
         Create Environment
@@ -112,11 +112,11 @@ const NewEnvironmentModal = ({
       size="md"
       footer={modalFooter}
     >
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div>
           <label
             htmlFor="env-name"
-            className="block text-sm font-medium text-foreground mb-2"
+            className="block text-xs font-medium text-foreground mb-1.5"
           >
             Environment Name
           </label>
@@ -128,7 +128,7 @@ const NewEnvironmentModal = ({
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             placeholder="Enter environment name"
-            size="md"
+            size="sm"
             variant="default"
             error={!!error}
             maxLength={50}
@@ -136,12 +136,10 @@ const NewEnvironmentModal = ({
             spellCheck={false}
           />
           {error && (
-            <p className="mt-1 text-xs text-red-600 flex items-center space-x-1">
-              <span>{error}</span>
-            </p>
+            <p className="mt-1 text-[10px] text-destructive">{error}</p>
           )}
           {!error && environmentName.trim() && (
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-[10px] text-muted">
               {isDuplicate
                 ? "An environment with this name already exists"
                 : `Environment "${environmentName.trim()}" will be created`}

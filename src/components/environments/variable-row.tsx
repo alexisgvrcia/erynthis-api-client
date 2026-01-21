@@ -54,14 +54,14 @@ const VariableRow = ({
   );
 
   return (
-    <tr className="border-b border-border hover:bg-accent transition-colors duration-150">
-      <td className="py-3 pr-4">
+    <tr className="border-b border-border hover:bg-primary/5 transition-colors">
+      <td className="py-2 pr-3">
         <Tooltip content={`${variable.enabled ? "Disable" : "Enable"} variable`}>
           <button
             type="button"
             onClick={handleToggle}
             className={cn(
-              "w-4 h-4 rounded border-2 flex items-center justify-center transition-all duration-150 focus:ring-2 focus:ring-primary focus:ring-offset-2",
+              "w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-all",
               variable.enabled
                 ? "bg-primary border-primary text-primary-foreground"
                 : "border-border hover:border-primary",
@@ -70,15 +70,13 @@ const VariableRow = ({
             aria-label={`${variable.enabled ? "Disable" : "Enable"} variable ${variable.key || "unnamed"}`}
           >
             {variable.enabled && (
-              <span className="text-xs font-bold" aria-hidden="true">
-                ✓
-              </span>
+              <span className="text-[9px] font-bold" aria-hidden="true">✓</span>
             )}
           </button>
         </Tooltip>
       </td>
 
-      <td className="py-3 pr-4 w-5/12">
+      <td className="py-2 pr-3 w-5/12">
         <Input
           type="text"
           value={variable.key}
@@ -86,14 +84,14 @@ const VariableRow = ({
           onKeyDown={handleKeyDown}
           placeholder="VAR_NAME"
           variant="transparent"
-          size="sm"
+          size="xs"
           aria-label="Variable name"
           autoComplete="off"
           spellCheck={false}
         />
       </td>
 
-      <td className="py-3 pr-4 w-5/12">
+      <td className="py-2 pr-3 w-5/12">
         <Input
           type="text"
           value={variable.value}
@@ -101,18 +99,18 @@ const VariableRow = ({
           onKeyDown={handleKeyDown}
           placeholder="value"
           variant="transparent"
-          size="sm"
+          size="xs"
           aria-label="Variable value"
           autoComplete="off"
         />
       </td>
 
-      <td className="py-3 w-1/12">
+      <td className="py-2 w-1/12">
         {!isLast && (
           <button
             type="button"
             onClick={handleDelete}
-            className="p-1 rounded text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all duration-150 focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+            className="p-0.5 rounded text-muted hover:text-destructive hover:bg-primary/10 transition-all"
             title="Delete variable"
             aria-label={`Delete variable ${variable.key || "unnamed"}`}
           >

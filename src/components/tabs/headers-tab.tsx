@@ -63,9 +63,9 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
     (header: HttpHeader, index: number) => (
       <tr
         key={header.id}
-        className="border-b border-border hover:bg-accent transition-colors duration-150"
+        className="border-b border-border hover:bg-primary/5 transition-colors"
       >
-        <td className="py-3 pr-4 w-1/12">
+        <td className="py-2 pr-3 w-8">
           <Tooltip
             content={`${header.enabled ? "Disable" : "Enable"} header`}
             side="right"
@@ -74,7 +74,7 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
               type="button"
               onClick={() => toggleHeader(header.id)}
               className={cn(
-                "w-4 h-4 rounded border-2 flex items-center justify-center transition-all duration-150 focus:ring-2 focus:ring-primary focus:ring-offset-2",
+                "w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-all",
                 header.enabled
                   ? "bg-primary border-primary text-primary-foreground"
                   : "border-border hover:border-primary",
@@ -83,7 +83,7 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
               aria-label={`${header.enabled ? "Disable" : "Enable"} header ${header.key || "unnamed"}`}
             >
               {header.enabled && (
-                <span className="text-xs font-bold" aria-hidden="true">
+                <span className="text-[9px] font-bold" aria-hidden="true">
                   ✓
                 </span>
               )}
@@ -91,9 +91,10 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
           </Tooltip>
         </td>
 
-        <td className="py-3 pr-4 w-5/12">
+        <td className="py-2 pr-3">
           <Input
             type="text"
+            size="xs"
             value={header.key}
             onChange={(e) => handleHeaderKeyChange(header.id, e.target.value)}
             placeholder="Header name"
@@ -104,13 +105,14 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
           />
         </td>
 
-        <td className="py-3 pr-4 w-1/12 text-center">
-          <span className="text-muted-foreground font-medium">:</span>
+        <td className="py-2 pr-3 w-6 text-center">
+          <span className="text-muted text-xs">:</span>
         </td>
 
-        <td className="py-3 pr-4 w-4/12">
+        <td className="py-2 pr-3">
           <Input
             type="text"
+            size="xs"
             value={header.value}
             onChange={(e) => handleHeaderValueChange(header.id, e.target.value)}
             placeholder="Header value"
@@ -120,13 +122,13 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
           />
         </td>
 
-        <td className="py-3 w-1/12">
+        <td className="py-2 w-8">
           {index < headers.length - 1 && (
             <Tooltip content="Delete">
               <button
                 type="button"
                 onClick={() => removeHeader(header.id)}
-                className="p-1 rounded text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all duration-150 focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                className="p-0.5 rounded text-muted hover:text-primary hover:bg-primary/10 transition-all"
                 title="Delete header"
                 aria-label={`Delete header ${header.key || "unnamed"}`}
               >
@@ -151,31 +153,15 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
   return (
     <div className={cn("flex flex-col h-full", className)}>
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="p-4">
+        <div className="p-3">
           <table className="w-full" aria-label="Headers table">
             <thead>
-              <tr className="text-xs font-medium text-muted-foreground uppercase tracking-wider border-b border-border">
-                <th
-                  scope="col"
-                  className="py-2 w-1/12 text-left"
-                  aria-label="Enabled"
-                ></th>
-                <th scope="col" className="py-2 w-5/12 text-left pl-3">
-                  Header Name
-                </th>
-                <th
-                  scope="col"
-                  className="py-2 w-1/12 text-left"
-                  aria-label="Separator"
-                ></th>
-                <th scope="col" className="py-2 w-4/12 text-left pl-3">
-                  Header Value
-                </th>
-                <th
-                  scope="col"
-                  className="py-2 w-1/12 text-left"
-                  aria-label="Actions"
-                ></th>
+              <tr className="text-[10px] font-medium text-muted uppercase tracking-wider border-b border-border">
+                <th scope="col" className="py-1.5 w-8 text-left" aria-label="Enabled" />
+                <th scope="col" className="py-1.5 text-left">Name</th>
+                <th scope="col" className="py-1.5 w-6 text-left" aria-label="Separator" />
+                <th scope="col" className="py-1.5 text-left">Value</th>
+                <th scope="col" className="py-1.5 w-8 text-left" aria-label="Actions" />
               </tr>
             </thead>
             <tbody>{request.request.headers.map(renderHeaderRow)}</tbody>

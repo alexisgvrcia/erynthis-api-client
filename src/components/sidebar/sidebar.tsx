@@ -13,12 +13,12 @@ import RequestItem from "./request-item";
 import SidebarHeader from "./sidebar-header";
 
 interface SidebarProps {
-  visible: boolean;
-  onMouseLeave: () => void;
+  visible?: boolean;
+  onMouseLeave?: () => void;
   className?: string;
 }
 
-const Sidebar = ({ visible, onMouseLeave, className }: SidebarProps) => {
+const Sidebar = ({ className }: SidebarProps) => {
   const {
     requests,
     folders,
@@ -213,19 +213,6 @@ const Sidebar = ({ visible, onMouseLeave, className }: SidebarProps) => {
     setDragOverItem(null);
   }, []);
 
-  const hasOpenModals =
-    showEnvironmentModal || showFolderModal || contextMenu.isOpen;
-
-  const handleMouseLeave = useCallback(
-    (_e: React.MouseEvent) => {
-      if (hasOpenModals) {
-        return;
-      }
-      onMouseLeave();
-    },
-    [hasOpenModals, onMouseLeave],
-  );
-
   const contextMenuItems: ContextMenuItem[] = [
     {
       id: "request",
@@ -240,18 +227,14 @@ const Sidebar = ({ visible, onMouseLeave, className }: SidebarProps) => {
     },
   ];
 
-  if (!visible) return null;
-
   return (
     <>
       <nav
         className={cn(
-          "w-80 h-full mt-8 bg-card border-r border-border shadow-sm flex flex-col",
+          "h-full mt-8 bg-card border-r border-border shadow-sm flex flex-col",
           className,
         )}
-        onMouseLeave={handleMouseLeave}
         onContextMenu={handleContextMenu}
-        style={{ transition: "transform 300ms cubic-bezier(0.4, 0, 0.2, 1)" }}
         aria-label="Sidebar navigation"
       >
         <SidebarHeader

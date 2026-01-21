@@ -125,13 +125,13 @@ const FolderItem = ({
   }, [handleSaveEdit]);
 
   return (
-    <div className="mb-2 relative">
+    <div className="mb-1 relative">
       {draggedItem?.type === "request" && (
         <div
           className={cn(
-            "absolute inset-0 z-10 rounded-lg",
+            "absolute inset-0 z-10 rounded-md",
             dragOverItem === folder.id &&
-              "bg-accent/50 border-2 border-primary border-dashed",
+              "bg-primary/10 border border-primary border-dashed",
           )}
           data-drop-zone="true"
           data-folder-id={folder.id}
@@ -141,25 +141,25 @@ const FolderItem = ({
         />
       )}
 
-      <div className="group relative flex items-center space-x-2 p-2 rounded-lg hover:bg-muted transition-all duration-150">
+      <div className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-primary/5 transition-colors">
         <button
           type="button"
-          className="p-1 hover:bg-accent rounded transition-colors duration-150"
+          className="p-0.5 hover:bg-primary/10 rounded transition-colors"
           onClick={handleToggle}
           aria-label={`${folder.expanded ? "Collapse" : "Expand"} folder: ${folder.name}`}
           aria-expanded={folder.expanded}
         >
           {folder.expanded ? (
-            <ChevronDown className="h-3 w-3 transition-transform duration-150" />
+            <ChevronDown className="h-3 w-3 text-muted transition-transform" />
           ) : (
-            <ChevronRight className="h-3 w-3 transition-transform duration-150" />
+            <ChevronRight className="h-3 w-3 text-muted transition-transform" />
           )}
         </button>
 
-        <Folder className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+        <Folder className="h-3.5 w-3.5 text-muted shrink-0" />
 
         {isEditing ? (
-          <div className="flex items-center space-x-2 flex-1">
+          <div className="flex items-center gap-1.5 flex-1">
             <Input
               ref={editInputRef}
               type="text"
@@ -168,9 +168,9 @@ const FolderItem = ({
               onKeyDown={handleEditKeyDown}
               onBlur={handleEditBlur}
               onClick={handleEditInputClick}
-              className="flex-1 text-sm font-medium bg-transparent border-b border-border focus:border-primary outline-none transition-colors duration-150"
+              className="flex-1 text-xs font-medium"
               variant="transparent"
-              size="sm"
+              size="xs"
               aria-label="Edit folder name"
             />
             <Tooltip content="Save">
@@ -180,7 +180,7 @@ const FolderItem = ({
                   e.stopPropagation();
                   handleSaveEdit();
                 }}
-                className="p-1 rounded-md hover:bg-green-100 dark:hover:bg-green-900/30 text-muted-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors duration-150"
+                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-primary transition-colors"
                 title="Save changes"
                 aria-label="Save folder name"
               >
@@ -194,7 +194,7 @@ const FolderItem = ({
                   e.stopPropagation();
                   handleCancelEdit();
                 }}
-                className="p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors duration-150"
+                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
                 title="Cancel editing"
                 aria-label="Cancel editing"
               >
@@ -206,17 +206,17 @@ const FolderItem = ({
           <>
             <button
               type="button"
-              className="flex items-center space-x-2 flex-1 min-w-0 cursor-pointer text-left bg-transparent border-none outline-none"
+              className="flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer text-left bg-transparent border-none outline-none"
               onClick={handleToggle}
               aria-label={`${folder.expanded ? "Collapse" : "Expand"} folder: ${folder.name}`}
             >
               <span
-                className="text-sm font-medium truncate"
+                className="text-xs font-medium truncate text-foreground"
                 title={folder.name}
               >
                 {folder.name}
               </span>
-              <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+              <span className="text-[10px] text-muted bg-primary/10 px-1.5 py-0.5 rounded-full">
                 {folder.requests.length}
               </span>
             </button>
@@ -225,7 +225,7 @@ const FolderItem = ({
               <button
                 type="button"
                 onClick={handleStartEdit}
-                className="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-blue-100 dark:hover:bg-blue-900/30 text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-150"
+                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-all"
                 title="Edit folder name"
                 aria-label="Edit folder name"
               >
@@ -236,7 +236,7 @@ const FolderItem = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-all duration-150"
+                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-all"
                 title="Delete folder"
                 aria-label="Delete folder"
               >
@@ -248,7 +248,7 @@ const FolderItem = ({
       </div>
 
       {folder.expanded && folderRequests.length > 0 && (
-        <div className="ml-6 space-y-1 mt-1">
+        <div className="ml-5 space-y-0.5 mt-0.5">
           {folderRequests.map((request) => (
             <RequestItem
               key={request.id}

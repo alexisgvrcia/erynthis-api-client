@@ -38,7 +38,7 @@ const SyntaxHighlighter = memo(
     const fallbackContent = (
       <pre
         className={cn(
-          "text-sm text-foreground whitespace-pre-wrap break-all p-4",
+          "text-xs text-foreground whitespace-pre-wrap break-all p-3 font-mono",
           className,
         )}
       >
@@ -48,8 +48,8 @@ const SyntaxHighlighter = memo(
 
     if (isLoading) {
       return (
-        <div className={cn("flex items-center justify-center p-4", className)}>
-          <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+        <div className={cn("flex items-center justify-center p-3", className)}>
+          <div className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       );
     }

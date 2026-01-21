@@ -44,23 +44,23 @@ const CopyButton = memo(
         case "sm":
           return "w-3 h-3";
         case "md":
-          return "w-4 h-4";
+          return "w-3.5 h-3.5";
         case "lg":
-          return "w-5 h-5";
-        default:
           return "w-4 h-4";
+        default:
+          return "w-3.5 h-3.5";
       }
     };
 
     const getButtonClasses = () => {
-      const baseClasses = "p-1 rounded-md  flex items-center justify-center";
+      const baseClasses = "rounded flex items-center justify-center transition-colors";
       const sizeClasses = size === "sm" ? "p-0.5" : "p-1";
 
       if (variant === "ghost") {
-        return `${baseClasses} ${sizeClasses} hover:bg-muted text-muted-foreground hover:text-foreground`;
+        return `${baseClasses} ${sizeClasses} hover:bg-primary/10 text-muted hover:text-foreground`;
       }
 
-      return `${baseClasses} ${sizeClasses} hover:bg-muted text-muted-foreground hover:text-foreground`;
+      return `${baseClasses} ${sizeClasses} hover:bg-primary/10 text-muted hover:text-foreground`;
     };
 
     const buttonTitle = isCopied ? "Copied" : title;

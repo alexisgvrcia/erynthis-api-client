@@ -3,46 +3,22 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-    color-scheme: light;
-    --background: oklch(0.94 0.01 275);
-    --foreground: oklch(0.35 0.01 275);
-
-    --card: oklch(0.97 0.005 275);
-    --card-foreground: oklch(0.35 0.01 275);
-
-    --muted: oklch(0.97 0.005 275);
-    --muted-foreground: oklch(0.35 0.01 275);
-
-    --border: oklch(0.91 0.005 275);
-    --input: oklch(0.91 0.005 275);
-
-    --accent: oklch(0.98 0.003 275);
-    --accent-foreground: oklch(0.35 0.01 275);
-
-    --primary: oklch(0.28 0.02 275);
-    --primary-foreground: oklch(0.98 0.005 275);
+@theme {
+    --color-background: oklch(0.96 0.005 275);
+    --color-foreground: oklch(0.25 0.01 275);
+    --color-primary: oklch(0.35 0.02 275);
+    --color-primary-foreground: oklch(0.98 0.005 275);
+    --color-muted: oklch(0.55 0.01 275);
+    --color-border: oklch(0.88 0.005 275);
 }
 
 .dark {
-    color-scheme: dark;
-    --background: oklch(0.1344 0 0);
-    --foreground: oklch(0.72 0.01 275);
-
-    --card: oklch(0.1448 0 0);
-    --card-foreground: oklch(0.72 0.01 275);
-
-    --muted: oklch(0.1448 0 0);
-    --muted-foreground: oklch(0.72 0.01 275);
-
-    --border: oklch(0.18 0.005 275);
-    --input: oklch(0.18 0.005 275);
-
-    --accent: oklch(0.1 0.003 275);
-    --accent-foreground: oklch(0.72 0.01 275);
-
-    --primary: oklch(0.8 0.02 275);
-    --primary-foreground: oklch(0.1 0.005 275);
+    --color-background: oklch(0.12 0 0);
+    --color-foreground: oklch(0.78 0.01 275);
+    --color-primary: oklch(0.85 0.02 275);
+    --color-primary-foreground: oklch(0.12 0.005 275);
+    --color-muted: oklch(0.5 0.01 275);
+    --color-border: oklch(0.22 0.005 275);
 }
 
 @layer base {
@@ -52,7 +28,8 @@
 
     body {
         font-family: "Fira Mono", system-ui, sans-serif !important;
-        color: hsl(var(--foreground));
+        background-color: var(--color-background);
+        color: var(--color-foreground);
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -64,7 +41,7 @@
 
 @layer utilities {
     .syntax-highlighter {
-        font-size: 0.875rem;
+        font-size: 0.75rem;
         line-height: 1.5;
         display: flex;
         flex-direction: column;
@@ -72,7 +49,7 @@
 
     .syntax-highlighter pre {
         margin: 0;
-        padding: 1rem;
+        padding: 0.75rem;
         background: transparent !important;
         overflow-x: auto;
         white-space: pre-wrap;
@@ -92,76 +69,11 @@
         background-color: transparent !important;
     }
 
-    .bg-background {
-        background-color: var(--background);
-    }
-
-    .bg-card {
-        background-color: var(--card);
-    }
-
-    .bg-muted {
-        background-color: var(--muted);
-    }
-
-    .bg-accent {
-        background-color: var(--accent);
-    }
-
-    .bg-primary {
-        background-color: var(--primary);
-    }
-
-    .text-foreground {
-        color: var(--foreground);
-    }
-
-    .text-muted-foreground {
-        color: var(--muted-foreground);
-    }
-
-    .text-accent-foreground {
-        color: var(--accent-foreground);
-    }
-
-    .text-primary-foreground {
-        color: var(--primary-foreground);
-    }
-
-    .text-card-foreground {
-        color: var(--card-foreground);
-    }
-
-    .border-border {
-        border-color: var(--border);
-    }
-
-    .border-input {
-        border-color: var(--input);
-    }
-
-    .btn-primary {
-        background-color: var(--primary);
-        color: var(--primary-foreground);
-    }
-
-    .btn-secondary {
-        background-color: var(--accent);
-        color: var(--accent-foreground);
-    }
-
-    .input {
-        border-color: var(--input);
-        background-color: var(--background);
-    }
-
-    .muted {
-        background-color: var(--muted);
-        color: var(--muted-foreground);
-    }
-
     .focus-ring {
         outline: none;
-        border-color: var(--primary);
+    }
+
+    .focus-ring:focus {
+        border-color: var(--color-primary);
     }
 }

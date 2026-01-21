@@ -25,10 +25,10 @@ interface ResponsePanelProps {
 }
 
 const LoadingState = () => (
-  <div className="p-4 border-b border-border h-full flex items-center justify-center">
-    <div className="flex items-center space-x-3">
-      <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      <span className="text-sm text-foreground ml-2">Sending request...</span>
+  <div className="h-full flex items-center justify-center">
+    <div className="flex items-center gap-2.5">
+      <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <span className="text-xs text-muted">Sending request...</span>
     </div>
   </div>
 );
@@ -39,42 +39,40 @@ const ResponseHeader = memo<{
   responseSize: number;
   onClearResponse: () => void;
 }>(({ responseData, errorData, responseSize, onClearResponse }) => (
-  <div className="px-3 pt-4 pb-2 border-b border-border flex-shrink-0">
-    <div className="flex items-center justify-between mb-3">
-      <div className="flex items-center space-x-4">
+  <div className="px-3 py-2.5 border-b border-border shrink-0">
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3">
         <div
           className={cn(
-            "flex items-center space-x-2 px-2 py-1 rounded-md",
+            "flex items-center gap-1.5 px-2 py-1 rounded text-xs",
             getStatusColor(responseData?.status || errorData?.status || 0),
           )}
         >
-          <span className="font-medium">
+          <span className="font-semibold">
             {responseData?.status || errorData?.status}
           </span>
-          <span className="text-sm">
+          <span className="opacity-80">
             {responseData?.status_text || errorData?.error}
           </span>
         </div>
         {responseData && (
-          <div className="flex items-center space-x-3 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-[10px] text-muted">
             <span>{formatResponseTime(responseData.response_time)}</span>
-            <span>•</span>
+            <span className="opacity-50">•</span>
             <span>{formatFileSize(responseSize)}</span>
           </div>
         )}
       </div>
-      <div className="flex items-center space-x-2">
-        <Tooltip content="Delete all responses" side="left">
-          <button
-            type="button"
-            onClick={onClearResponse}
-            className="p-1 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground"
-            title="Clear responses"
-          >
-            <OctagonX className="w-4 h-4" />
-          </button>
-        </Tooltip>
-      </div>
+      <Tooltip content="Delete all responses" side="left">
+        <button
+          type="button"
+          onClick={onClearResponse}
+          className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
+          title="Clear responses"
+        >
+          <OctagonX className="w-3.5 h-3.5" />
+        </button>
+      </Tooltip>
     </div>
   </div>
 ));
@@ -106,36 +104,34 @@ const ResponseHistory = memo<{
     if (!requestItem || requestItem.responses.length <= 1) return null;
 
     return (
-      <div className="p-4 border-b border-border bg-background flex-shrink-0">
-        <div className="flex items-center space-x-2">
-          <span className="text-sm text-muted-foreground">History:</span>
-          <div className="w-48">
+      <div className="px-3 py-2 border-b border-border bg-secondary shrink-0">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] text-muted uppercase tracking-wide">History</span>
+          <div className="w-40">
             <Dropdown
               options={historyOptions}
               value={selectedResponseId || requestItem.responses[0].id}
               onChange={onResponseSelect}
               className="w-full"
-              buttonClassName="py-1 px-2 text-xs"
+              buttonClassName="h-7 py-1 px-2 text-xs"
               optionsClassName="z-[60]"
               showCheck={false}
             />
           </div>
-          <div className="flex items-center space-x-2">
-            <Tooltip content="Delete response">
-              <button
-                type="button"
-                onClick={() => {
-                  if (requestItem && selectedResponse) {
-                    onDeleteResponse(requestItem.id, selectedResponse.id);
-                  }
-                }}
-                className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-red-600"
-                title="Delete response"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </Tooltip>
-          </div>
+          <Tooltip content="Delete response">
+            <button
+              type="button"
+              onClick={() => {
+                if (requestItem && selectedResponse) {
+                  onDeleteResponse(requestItem.id, selectedResponse.id);
+                }
+              }}
+              className="p-1 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
+              title="Delete response"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </Tooltip>
         </div>
       </div>
     );
@@ -158,17 +154,17 @@ const ResponseTabs = memo<{
   if (!responseData) return null;
 
   return (
-    <div className="flex border-b border-border flex-shrink-0">
+    <div className="flex border-b border-border shrink-0">
       {tabs.map((tab) => (
         <button
           type="button"
           key={tab.id}
           onClick={() => onTabChange(tab.id)}
           className={cn(
-            "px-4 py-2 text-sm font-medium",
+            "px-3 py-2 text-xs font-medium transition-colors",
             activeTab === tab.id
               ? "text-foreground border-b-2 border-primary"
-              : "text-muted-foreground hover:text-foreground hover:bg-accent",
+              : "text-muted hover:text-foreground hover:bg-primary/5",
           )}
         >
           {tab.label}
@@ -252,7 +248,7 @@ const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
 
   if (!responseData && !errorData && requestItem.responses.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center text-muted-foreground p-8">
+      <div className="flex-1 flex items-center justify-center p-6">
         <EmptyState
           icon={CloudUpload}
           title="No response yet"

@@ -7,31 +7,29 @@ const WelcomeScreen = () => {
 
   return (
     <main className="flex-1 flex items-center justify-center">
-      <div className="text-center max-w-md mx-auto p-8">
-        <div className="mb-8">
-          <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-primary to-primary/70 rounded-2xl flex items-center justify-center">
-            <Zap className="h-10 w-10 text-black dark:text-white" />
+      <div className="text-center max-w-sm mx-auto p-6">
+        <div className="mb-6">
+          <div className="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-primary to-primary/70 rounded-xl flex items-center justify-center">
+            <Zap className="h-7 w-7 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground mb-2">
+          <h1 className="text-lg font-semibold text-foreground mb-1">
             Erynthis API Client
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted text-xs">
             Modern and elegant HTTP client
           </p>
         </div>
 
-        <div className="space-y-4 mb-8">
-          <button
-            type="button"
-            onClick={createRequest}
-            className="w-full flex items-center justify-center space-x-3 p-4 rounded-lg bg-card border border-border hover:bg-accent"
-          >
-            <Plus className="h-5 w-5 text-primary" />
-            <span className="text-foreground font-medium">
-              Create your first request
-            </span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={createRequest}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-secondary border border-border hover:bg-primary/10 transition-colors"
+        >
+          <Plus className="h-4 w-4 text-primary" />
+          <span className="text-foreground text-xs font-medium">
+            Create your first request
+          </span>
+        </button>
       </div>
     </main>
   );

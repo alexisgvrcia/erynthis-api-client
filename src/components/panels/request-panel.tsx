@@ -150,27 +150,27 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
 
   return (
     <div className={cn("flex flex-col", className)}>
-      <div className="p-4 border-b border-border relative z-50">
-        <div className="flex items-center space-x-3">
-          <div className="w-32">
-            <Dropdown
-              options={httpMethods}
-              value={request.request.method}
-              onChange={handleMethodChange}
-              customDisplay={getCurrentDisplayMethod()}
-              className="w-full"
-            />
-          </div>
+      <div className="px-3 py-2.5 border-b border-border relative z-50">
+        <div className="flex items-center gap-2">
+          <Dropdown
+            options={httpMethods}
+            value={request.request.method}
+            onChange={handleMethodChange}
+            customDisplay={getCurrentDisplayMethod()}
+            className="w-24"
+            buttonClassName="h-8 text-xs px-2.5"
+          />
 
-          <div className="flex-1 relative">
+          <div className="flex-1">
             <Input
-              size="md"
+              size="sm"
               type="text"
               value={request.request.url}
               onChange={handleUrlChange}
               onKeyDown={handleKeyPress}
               placeholder="Enter request URL..."
               variant="default"
+              className="h-8"
             />
           </div>
 
@@ -178,26 +178,26 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
             <button
               type="button"
               onClick={handleExecuteRequest}
-              className="px-4 py-2 rounded-md font-medium min-w-[40px] flex items-center justify-center space-x-2 btn-primary hover:opacity-90"
+              className="h-8 px-3 rounded-md text-xs font-medium flex items-center justify-center bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5" />
             </button>
           </Tooltip>
         </div>
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">
-        <div className="flex border-b border-border flex-shrink-0">
+        <div className="flex border-b border-border shrink-0">
           {TABS.map((tab) => (
             <button
               type="button"
               key={tab.id}
               onClick={() => setActiveRequestTab(tab.id)}
               className={cn(
-                "px-4 py-3 text-sm font-medium relative",
+                "px-3 py-2 text-xs font-medium relative transition-colors",
                 request.request.activeRequestTab === tab.id
                   ? "text-foreground border-b-2 border-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent",
+                  : "text-muted hover:text-foreground hover:bg-primary/5",
               )}
             >
               {tab.label}
@@ -211,51 +211,53 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
       <Modal
         isOpen={isCustomModalOpen}
         onClose={closeCustomModal}
-        title="Configurar Método Custom"
+        title="Custom Method"
         footer={
           <>
             <button
               type="button"
               onClick={handleCustomMethodCancel}
-              className="px-4 py-2 text-sm font-medium btn-secondary rounded-md"
+              className="px-3 py-1.5 text-xs font-medium text-foreground border border-border rounded-md hover:bg-primary/5 transition-colors"
             >
-              Cancelar
+              Cancel
             </button>
             <button
               type="button"
               onClick={handleCustomMethodSave}
               disabled={!isCustomMethodValid}
               className={cn(
-                "px-4 py-2 text-sm font-medium rounded-md",
+                "px-3 py-1.5 text-xs font-medium rounded-md transition-opacity",
                 isCustomMethodValid
-                  ? "btn-primary hover:opacity-90"
-                  : "bg-muted text-muted-foreground cursor-not-allowed opacity-50",
+                  ? "bg-primary text-primary-foreground hover:opacity-90"
+                  : "bg-border text-muted cursor-not-allowed",
               )}
             >
-              Guardar
+              Save
             </button>
           </>
         }
       >
-        <div className="mb-4">
+        <div className="mb-3">
           <label
             htmlFor="customMethod"
-            className="block text-sm font-medium text-foreground mb-2"
+            className="block text-xs font-medium text-foreground mb-1.5"
           >
             Method name
           </label>
           <Input
             id="customMethod"
             type="text"
+            size="sm"
             value={tempCustomMethod}
             onChange={(e) => handleCustomMethodChange(e.target.value)}
-            placeholder="Ej: TRACE, CONNECT, etc."
+            placeholder="e.g. TRACE, CONNECT"
             variant="default"
             maxLength={15}
             onKeyDown={handleCustomMethodKeyDown}
+            className="h-7"
           />
-          <p className="mt-1 text-xs text-muted-foreground">
-            Maximum 15 characters. It will be converted to uppercase.
+          <p className="mt-1 text-[10px] text-muted">
+            Max 15 characters. Will be converted to uppercase.
           </p>
         </div>
       </Modal>

@@ -11,7 +11,7 @@ export default function ToggleMode() {
       <button
         type="button"
         onClick={toggleTheme}
-        className="p-1.5 rounded-md bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+        className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
         title={`Switch to ${isDarkMode ? "light" : "dark"} mode`}
       >
         <div className="relative w-3.5 h-3.5">

@@ -23,11 +23,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     const variantClasses = {
       default: [
         "bg-background border border-border rounded-md",
-        "focus:border-primary focus:ring-2 focus:ring-primary/20",
+        "focus:border-primary focus:ring-1 focus:ring-primary/30",
       ],
       transparent: [
         "bg-transparent border-none rounded",
-        "focus:bg-accent focus:ring-2 focus:ring-primary focus:ring-offset-1",
+        "focus:bg-primary/5 focus:ring-1 focus:ring-primary/30",
       ],
     };
 
@@ -35,15 +35,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          "w-full text-foreground placeholder-muted-foreground outline-none",
+          "w-full text-foreground placeholder-muted outline-none transition-colors",
           "disabled:cursor-not-allowed disabled:opacity-50",
           sizeClasses[size],
           variantClasses[variant],
-          error && [
-            variant === "default" &&
-              "border-red-500 focus:border-red-500 focus:ring-red-500/20",
-            variant === "transparent" && "text-red-600 focus:ring-red-500",
-          ],
+          error && "border-primary focus:border-primary focus:ring-primary/30",
           className,
         )}
         {...props}

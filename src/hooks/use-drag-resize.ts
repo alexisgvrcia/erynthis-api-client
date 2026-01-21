@@ -9,7 +9,7 @@ interface UseDragResizeProps {
 }
 
 interface UseDragResizeReturn {
-  containerRef: React.RefObject<HTMLDivElement>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
   handleMouseDown: (e: React.MouseEvent) => void;
 }
 
