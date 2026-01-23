@@ -231,7 +231,7 @@ const Sidebar = ({ className }: SidebarProps) => {
     <>
       <nav
         className={cn(
-          "h-full mt-8 bg-card border-r border-border shadow-sm flex flex-col",
+          "h-full mt-2 bg-card border-r border-border shadow-sm flex flex-col",
           className,
         )}
         onContextMenu={handleContextMenu}

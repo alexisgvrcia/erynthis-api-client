@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { memo, useCallback, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/utils";
 import Tooltip from "./tooltip";
 
@@ -83,10 +84,10 @@ const Modal = memo(
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
       <div
         ref={backdropRef}
-        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
       >
         <section
           ref={modalRef}
@@ -120,7 +121,8 @@ const Modal = memo(
             </div>
           )}
         </section>
-      </div>
+      </div>,
+      document.body,
     );
   },
 );
