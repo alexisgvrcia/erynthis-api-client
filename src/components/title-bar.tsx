@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { platform } from "@tauri-apps/plugin-os";
 import { Maximize2, Minimize2, Minus, Settings, X } from "lucide-react";
@@ -43,6 +44,14 @@ const TitleBar = () => {
     };
 
     initWindow();
+
+    const unlistenPromise = listen("open-settings", () => {
+      setIsSettingsOpen(true);
+    });
+
+    return () => {
+      unlistenPromise.then((unlisten) => unlisten());
+    };
   }, []);
 
   const handleMinimize = async () => {
@@ -77,7 +86,7 @@ const TitleBar = () => {
     <>
       <div
         data-tauri-drag-region
-        className="relative flex select-none items-center justify-between bg-background border-b border-border shrink-0 h-7 px-2"
+        className="relative z-50 flex select-none items-center justify-between bg-background border-b border-border shrink-0 h-9 px-2"
       >
         <div
           data-tauri-drag-region

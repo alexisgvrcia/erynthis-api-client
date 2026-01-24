@@ -23,7 +23,7 @@
         "fullscreen": false,
         "center": true,
         "shadow": true,
-        "trafficLightPosition": { "x": 15, "y": 17 }
+        "trafficLightPosition": { "x": 15, "y": 20 }
       }
     ],
     "security": {

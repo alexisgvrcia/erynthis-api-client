@@ -4,13 +4,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    color-scheme: light;
     --color-background: oklch(0.96 0.005 275);
     --color-foreground: oklch(0.25 0.01 275);
     --color-primary: oklch(0.35 0.02 275);
     --color-primary-foreground: oklch(0.98 0.005 275);
     --color-muted: oklch(0.55 0.01 275);
     --color-border: oklch(0.88 0.005 275);
+}
+
+:root {
+    color-scheme: light;
 }
 
 .dark {

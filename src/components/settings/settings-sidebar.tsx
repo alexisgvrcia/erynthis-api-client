@@ -28,10 +28,6 @@ const SettingsSidebar = ({
         className,
       )}
     >
-      <div className="px-3 py-2.5 border-b border-border shrink-0">
-        <h2 className="text-xs font-semibold text-foreground">Settings</h2>
-      </div>
-
       <div className="flex-1 overflow-y-auto min-h-0 py-2">
         {SETTINGS_TABS.map((tab) => (
           <button
