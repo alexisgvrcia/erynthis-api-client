@@ -11,13 +11,13 @@ export default function ToggleMode() {
       <button
         type="button"
         onClick={toggleTheme}
-        className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
+        className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground"
         title={`Switch to ${isDarkMode ? "light" : "dark"} mode`}
       >
         <div className="relative w-3.5 h-3.5">
           <Sun
             className={cn(
-              "absolute inset-0 w-3.5 h-3.5 transition-all duration-200",
+              "absolute inset-0 w-3.5 h-3.5",
               isDarkMode
                 ? "opacity-0 rotate-90 scale-75"
                 : "opacity-100 rotate-0 scale-100",
@@ -25,7 +25,7 @@ export default function ToggleMode() {
           />
           <Moon
             className={cn(
-              "absolute inset-0 w-3.5 h-3.5 transition-all duration-200",
+              "absolute inset-0 w-3.5 h-3.5",
               isDarkMode
                 ? "opacity-100 rotate-0 scale-100"
                 : "opacity-0 -rotate-90 scale-75",

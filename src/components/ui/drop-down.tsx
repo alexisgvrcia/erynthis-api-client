@@ -80,7 +80,7 @@ const Dropdown = memo(
           onClick={toggleDropdown}
           disabled={disabled}
           className={cn(
-            "px-2.5 py-1.5 h-8 rounded-md border border-border bg-background text-foreground text-xs font-medium cursor-pointer focus-ring hover:border-primary/40 flex items-center w-full transition-colors",
+            "px-2.5 py-1.5 h-8 rounded-md border border-border/60 bg-background text-foreground text-xs font-medium cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary/10 hover:border-border flex items-center w-full",
             customDisplay && typeof customDisplay !== "string"
               ? "justify-center"
               : "justify-between",
@@ -102,7 +102,7 @@ const Dropdown = memo(
           {!(customDisplay && typeof customDisplay !== "string") && (
             <ChevronDown
               className={cn(
-                "h-3.5 w-3.5 text-muted shrink-0 ml-1.5 transition-transform",
+                "h-3.5 w-3.5 text-muted shrink-0 ml-1.5",
                 isOpen && "rotate-180",
               )}
             />
@@ -122,7 +122,7 @@ const Dropdown = memo(
                 key={option.value}
                 onClick={() => handleOptionClick(option.value)}
                 className={cn(
-                  "w-full px-2.5 py-1.5 text-left text-xs font-medium hover:bg-primary/10 transition-colors flex items-center justify-between",
+                  "w-full px-2.5 py-1.5 text-left text-xs font-medium hover:bg-primary/10 flex items-center justify-between",
                   value === option.value
                     ? "bg-primary/10 text-foreground"
                     : "text-foreground",

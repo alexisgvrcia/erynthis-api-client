@@ -149,55 +149,60 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
   if (!request) return null;
 
   return (
-    <div className={cn("flex flex-col", className)}>
-      <div className="px-3 py-2.5 border-b border-border relative z-50">
+    <div className={cn("flex flex-col h-full bg-background", className)}>
+      <div className="px-4 py-3 bg-background">
         <div className="flex items-center gap-2">
-          <Dropdown
-            options={httpMethods}
-            value={request.request.method}
-            onChange={handleMethodChange}
-            customDisplay={getCurrentDisplayMethod()}
-            className="w-24"
-            buttonClassName="h-8 text-xs px-2.5"
-          />
-
-          <div className="flex-1">
-            <Input
-              size="sm"
-              type="text"
-              value={request.request.url}
-              onChange={handleUrlChange}
-              onKeyDown={handleKeyPress}
-              placeholder="Enter request URL..."
-              variant="default"
-              className="h-8"
+          <div className="shrink-0">
+            <Dropdown
+              options={httpMethods}
+              value={request.request.method}
+              onChange={handleMethodChange}
+              customDisplay={getCurrentDisplayMethod()}
+              className="w-28"
+              buttonClassName="h-9 text-xs font-semibold text-foreground transition-colors"
             />
           </div>
 
-          <Tooltip content="Send Request" side="bottom">
-            <button
-              type="button"
-              onClick={handleExecuteRequest}
-              className="h-8 px-3 rounded-md text-xs font-medium flex items-center justify-center bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-            >
-              <Send className="h-3.5 w-3.5" />
-            </button>
-          </Tooltip>
+          <div className="flex-1 relative group">
+            <div className="relative flex items-center">
+              <Input
+                size="sm"
+                type="text"
+                value={request.request.url}
+                onChange={handleUrlChange}
+                onKeyDown={handleKeyPress}
+                placeholder="https://api.example.com/v1/resource"
+                variant="default"
+                className="h-9 pr-10 font-mono text-sm transition-colors focus:ring-1 focus:border-primary/40 placeholder:text-muted-foreground/50"
+              />
+              <div className="absolute right-1 top-1/2 -translate-y-1/2">
+                <Tooltip content="Send Request (Ctrl+Enter)" side="bottom">
+                  <button
+                    type="button"
+                    onClick={handleExecuteRequest}
+                    className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background shadow-sm transition-all active:scale-95"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                  </button>
+                </Tooltip>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">
-        <div className="flex border-b border-border shrink-0">
+        <div className="flex border-b border-border/40 px-4">
           {TABS.map((tab) => (
             <button
               type="button"
               key={tab.id}
               onClick={() => setActiveRequestTab(tab.id)}
               className={cn(
-                "px-3 py-2 text-xs font-medium relative transition-colors",
+                "px-4 py-2 text-xs font-medium relative transition-colors duration-200",
                 request.request.activeRequestTab === tab.id
-                  ? "text-foreground border-b-2 border-primary"
-                  : "text-muted hover:text-foreground hover:bg-primary/5",
+                  ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-primary"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {tab.label}
@@ -205,7 +210,9 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
           ))}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-visible">{renderActiveTab}</div>
+        <div className="flex-1 min-h-0 overflow-hidden bg-background">
+          {renderActiveTab}
+        </div>
       </div>
 
       <Modal
@@ -217,7 +224,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
             <button
               type="button"
               onClick={handleCustomMethodCancel}
-              className="px-3 py-1.5 text-xs font-medium text-foreground border border-border rounded-md hover:bg-primary/5 transition-colors"
+              className="px-3 py-1.5 text-xs font-medium text-foreground border border-border rounded-md hover:bg-primary/5"
             >
               Cancel
             </button>
@@ -226,7 +233,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
               onClick={handleCustomMethodSave}
               disabled={!isCustomMethodValid}
               className={cn(
-                "px-3 py-1.5 text-xs font-medium rounded-md transition-opacity",
+                "px-3 py-1.5 text-xs font-medium rounded-md",
                 isCustomMethodValid
                   ? "bg-primary text-primary-foreground hover:opacity-90"
                   : "bg-border text-muted cursor-not-allowed",
@@ -256,7 +263,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
             onKeyDown={handleCustomMethodKeyDown}
             className="h-7"
           />
-          <p className="mt-1 text-[10px] text-muted">
+          <p className="mt-1 text-xs text-muted">
             Max 15 characters. Will be converted to uppercase.
           </p>
         </div>

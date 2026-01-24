@@ -220,9 +220,10 @@ const EnvironmentModal = ({ isOpen, onClose }: EnvironmentModalProps) => {
         onClose={onClose}
         title="Environment Manager"
         size="xl"
-        className="w-full max-w-3xl h-[80vh]"
+        className="w-full max-w-3xl h-[80vh] flex flex-col"
+        contentClassName="p-0 flex-1 min-h-0"
       >
-        <div className="flex h-full -m-4">
+        <div className="flex h-full min-h-full">
           <EnvironmentSidebar
             environments={environments}
             activeTab={activeTab}

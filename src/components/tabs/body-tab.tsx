@@ -1,4 +1,4 @@
-import { FileText, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useCallback, useRef } from "react";
 import Dropdown from "@/components/ui/drop-down";
 import Input from "@/components/ui/input";
@@ -134,7 +134,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
       onChange={handleBodyChange}
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
-      className="w-full h-full min-h-[300px] p-3 bg-background border-0 text-foreground placeholder-muted text-xs font-mono resize-none outline-none"
+      className="w-full h-full min-h-80 p-4 bg-transparent border-0 text-foreground placeholder:text-muted-foreground text-sm font-mono resize-none focus:outline-none leading-relaxed"
       spellCheck={false}
     />
   );
@@ -143,18 +143,19 @@ const BodyTab = ({ className }: BodyTabProps) => {
     switch (bodyType) {
       case "none":
         return (
-          <div className="flex flex-col items-center justify-center h-full text-muted p-6">
-            <FileText className="h-6 w-6 mb-2 text-muted opacity-60" />
-            <p className="text-xs font-medium">No body content</p>
-            <p className="text-[10px] text-center mt-0.5 text-muted">
-              This request will be sent without body
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-6">
+            <p className="text-sm font-medium text-foreground">
+              No body content
+            </p>
+            <p className="text-xs text-center mt-1 opacity-70">
+              This request will be sent without a body
             </p>
           </div>
         );
 
       case "text":
         return (
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col h-full relative group">
             <div className="flex-1 min-h-0">
               {renderTextArea(
                 textSubtype === "json"
@@ -184,50 +185,57 @@ const BodyTab = ({ className }: BodyTabProps) => {
 
       case "binary":
         return (
-          <div className="flex flex-col items-center justify-center h-full text-muted p-6">
-            <Upload className="h-6 w-6 mb-2 text-muted opacity-60" />
-            <p className="text-xs font-medium mb-1.5">Binary Data</p>
-            {binaryFile ? (
-              <div className="mb-3 p-2.5 bg-primary/5 border border-border rounded-md">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-medium text-foreground">
-                      {binaryFile.name}
-                    </p>
-                    <p className="text-[10px] text-muted">
-                      {(binaryFile.size / 1024).toFixed(1)} KB
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBinaryFile(null);
-                      setBody("");
-                    }}
-                    className="text-primary hover:text-foreground text-xs transition-colors"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <p className="text-[10px] text-center mb-3 text-muted">
-                Select a file to upload
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-6">
+            <div className="w-full max-w-sm p-8 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center bg-muted/5">
+              <Upload className="h-10 w-10 mb-4 text-muted-foreground/50" />
+              <p className="text-sm font-medium text-foreground mb-2">
+                Binary Data
               </p>
-            )}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 bg-primary text-primary-foreground rounded-md text-xs hover:opacity-90 transition-opacity"
-            >
-              {binaryFile ? "Change File" : "Select File"}
-            </button>
-            <Input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
+
+              {binaryFile ? (
+                <div className="w-full mb-4 p-3 bg-background border border-border rounded-lg shadow-sm">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {binaryFile.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {(binaryFile.size / 1024).toFixed(1)} KB
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBinaryFile(null);
+                        setBody("");
+                      }}
+                      className="text-destructive hover:text-destructive/80 text-xs font-medium"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-center mb-4 text-muted-foreground">
+                  Select a file to upload as body
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 shadow-sm active:scale-95"
+              >
+                {binaryFile ? "Change File" : "Select File"}
+              </button>
+              <Input
+                ref={fileInputRef}
+                type="file"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+            </div>
           </div>
         );
 
@@ -255,15 +263,15 @@ const BodyTab = ({ className }: BodyTabProps) => {
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
-      <div className="px-3 py-2 border-b border-border shrink-0 relative z-20">
-        <div className="flex items-center gap-2">
+      <div className="px-4 py-3 border-b border-border/40 shrink-0 relative z-20">
+        <div className="flex items-center gap-3">
           <Dropdown
             options={BODY_TYPES}
             value={bodyType}
             onChange={handleTypeChange}
             placeholder="Select Type"
-            className="w-28"
-            buttonClassName="h-7 text-xs px-2"
+            className="w-32"
+            buttonClassName="h-8 text-xs px-2.5 transition-colors"
             optionsClassName="z-[60]"
           />
 
@@ -273,15 +281,15 @@ const BodyTab = ({ className }: BodyTabProps) => {
               value={getCurrentSubtype()}
               onChange={handleSubtypeChange}
               placeholder="Select Format"
-              className="w-28"
-              buttonClassName="h-7 text-xs px-2"
+              className="w-32"
+              buttonClassName="h-8 text-xs px-2.5 transition-colors"
               optionsClassName="z-[60]"
             />
           )}
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden bg-background">
         {getBodyTypeContent()}
       </div>
     </div>

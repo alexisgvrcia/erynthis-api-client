@@ -11,6 +11,7 @@ interface EnvironmentSidebarProps {
   onEnvironmentSelect: (envId: string) => void;
   onEnvironmentDelete: (envId: string) => void;
   onNewEnvironment: () => void;
+  className?: string;
 }
 
 const EnvironmentSidebar = ({
@@ -21,6 +22,7 @@ const EnvironmentSidebar = ({
   onEnvironmentSelect,
   onEnvironmentDelete,
   onNewEnvironment,
+  className,
 }: EnvironmentSidebarProps) => {
   const handleGlobalsClick = useCallback(() => {
     onTabChange("globals");
@@ -43,10 +45,17 @@ const EnvironmentSidebar = ({
   );
 
   return (
-    <div className="w-52 bg-secondary rounded-l-lg flex flex-col border-r border-border shrink-0">
+    <div
+      className={cn(
+        "w-52 bg-secondary rounded-l-lg flex flex-col border-r border-border shrink-0 h-full",
+        className,
+      )}
+    >
       <div className="px-3 py-2.5 border-b border-border shrink-0">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold text-foreground">Environments</h2>
+          <h2 className="text-xs font-semibold text-foreground">
+            Environments
+          </h2>
           <button
             type="button"
             onClick={onNewEnvironment}
@@ -94,7 +103,10 @@ const EnvironmentSidebar = ({
               aria-label={`Environment: ${env.name}`}
             >
               <div className="flex-1 min-w-0 pr-6">
-                <span className="text-xs font-medium truncate block" title={env.name}>
+                <span
+                  className="text-xs font-medium truncate block"
+                  title={env.name}
+                >
                   {env.name}
                 </span>
                 <span className="text-[10px] text-muted mt-0.5 block">

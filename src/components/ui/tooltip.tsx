@@ -6,9 +6,15 @@ interface TooltipProps {
   content: string;
   children: React.ReactNode;
   side?: "top" | "bottom" | "left" | "right";
+  sideOffset?: number;
 }
 
-const Tooltip = ({ content, children, side = "top" }: TooltipProps) => {
+const Tooltip = ({
+  content,
+  children,
+  side = "top",
+  sideOffset = 8,
+}: TooltipProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -17,7 +23,7 @@ const Tooltip = ({ content, children, side = "top" }: TooltipProps) => {
     if (!triggerRef.current) return;
 
     const rect = triggerRef.current.getBoundingClientRect();
-    const padding = 8;
+    const padding = sideOffset;
     let x = 0;
     let y = 0;
 
@@ -41,7 +47,7 @@ const Tooltip = ({ content, children, side = "top" }: TooltipProps) => {
     }
 
     setPosition({ x, y });
-  }, [side]);
+  }, [side, sideOffset]);
 
   const showTooltip = useCallback(() => {
     setIsVisible(true);

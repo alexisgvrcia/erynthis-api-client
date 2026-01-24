@@ -11,7 +11,7 @@ const EmptyState = ({ icon: Icon, title, subtitle }: EmptyStateProps) => (
     <div className="text-center">
       <Icon className="w-6 h-6 mx-auto mb-2 text-muted opacity-60" />
       <p className="text-xs font-medium mb-0.5">{title}</p>
-      {subtitle && <p className="text-[10px] text-muted">{subtitle}</p>}
+      {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
     </div>
   </div>
 );

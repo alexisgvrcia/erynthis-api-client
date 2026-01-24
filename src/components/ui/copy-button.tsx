@@ -9,6 +9,7 @@ interface CopyButtonProps {
   className?: string;
   size?: "sm" | "md" | "lg";
   variant?: "default" | "ghost";
+  tooltipSide?: "top" | "right" | "bottom" | "left";
 }
 
 const CopyButton = memo(
@@ -18,6 +19,7 @@ const CopyButton = memo(
     className = "",
     size = "md",
     variant = "default",
+    tooltipSide,
   }: CopyButtonProps) => {
     const [isCopied, setIsCopied] = useState(false);
 
@@ -53,7 +55,7 @@ const CopyButton = memo(
     };
 
     const getButtonClasses = () => {
-      const baseClasses = "rounded flex items-center justify-center transition-colors";
+      const baseClasses = "rounded flex items-center justify-center";
       const sizeClasses = size === "sm" ? "p-0.5" : "p-1";
 
       if (variant === "ghost") {
@@ -66,7 +68,7 @@ const CopyButton = memo(
     const buttonTitle = isCopied ? "Copied" : title;
 
     return (
-      <Tooltip content={buttonTitle}>
+      <Tooltip content={buttonTitle} side={tooltipSide}>
         <button
           type="button"
           onClick={handleCopy}

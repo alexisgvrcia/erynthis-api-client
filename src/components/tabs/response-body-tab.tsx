@@ -76,7 +76,7 @@ const ResponseBodyTab = memo(
     if (isHtml && bodyViewMode === "pretty") {
       return (
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-secondary shrink-0">
+          <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-background shrink-0">
             <div className="flex items-center gap-2">
               <div className="w-24">
                 <Dropdown
@@ -86,7 +86,7 @@ const ResponseBodyTab = memo(
                     onViewModeChange(value as BodyViewType)
                   }
                   className="w-full"
-                  buttonClassName="h-7 py-1 px-2 text-xs"
+                  buttonClassName="h-8 text-xs px-2.5 transition-colors"
                   optionsClassName="z-[60]"
                   showCheck={false}
                 />
@@ -114,7 +114,7 @@ const ResponseBodyTab = memo(
 
     return (
       <div className="flex flex-col h-full">
-        <div className="flex items-center justify-between px-3 py-2 border-b border-border shrink-0">
+        <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-24">
               <Dropdown
@@ -124,7 +124,7 @@ const ResponseBodyTab = memo(
                   onViewModeChange(value as BodyViewType)
                 }
                 className="w-full"
-                buttonClassName="h-7 py-1 px-2 text-xs"
+                buttonClassName="h-8 text-xs px-2.5 transition-colors"
                 optionsClassName="z-[60]"
                 showCheck={false}
               />

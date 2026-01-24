@@ -32,6 +32,7 @@ interface FolderItemProps {
   onDragStart: (e: React.MouseEvent, type: ItemsType, id: string) => void;
   onDragOver: (targetId: string) => void;
   onDragLeave: () => void;
+  isDragging: boolean;
 }
 
 const FolderItem = ({
@@ -48,6 +49,7 @@ const FolderItem = ({
   onDragStart,
   onDragOver,
   onDragLeave,
+  isDragging,
 }: FolderItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editingName, setEditingName] = useState("");
@@ -216,9 +218,6 @@ const FolderItem = ({
               >
                 {folder.name}
               </span>
-              <span className="text-[10px] text-muted bg-primary/10 px-1.5 py-0.5 rounded-full">
-                {folder.requests.length}
-              </span>
             </button>
 
             <Tooltip content="Edit">
@@ -255,6 +254,7 @@ const FolderItem = ({
               request={request}
               isActive={activeRequestId === request.id}
               isDragged={draggedItem?.id === request.id}
+              isDragging={isDragging}
               onSelect={onSelectRequest}
               onDelete={onDeleteRequest}
               onDragStart={onDragStart}

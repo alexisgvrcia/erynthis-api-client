@@ -1,17 +1,11 @@
-import { CloudUpload, OctagonX, Trash2 } from "lucide-react";
+import { CloudUpload } from "lucide-react";
 import { memo, useMemo, useState } from "react";
 import ResponseBodyTab from "@/components/tabs/response-body-tab";
 import ResponseHeadersTab from "@/components/tabs/response-headers-tab";
-import Dropdown from "@/components/ui/drop-down";
 import EmptyState from "@/components/ui/empty-state";
-import Tooltip from "@/components/ui/tooltip";
 import { RESPONSE_TABS } from "@/constants";
 import { useHttpStore } from "@/store/http-store";
-import type {
-  BodyViewType,
-  RequestItem,
-  ResponseHistoryItem,
-} from "@/types/data";
+import type { BodyViewType, DropdownOption } from "@/types/data";
 import type { HttpError, HttpResponse } from "@/types/http";
 import {
   cn,
@@ -19,6 +13,7 @@ import {
   formatResponseTime,
   getStatusColor,
 } from "@/utils";
+import HistoryMenu from "./history-menu";
 
 interface ResponsePanelProps {
   className?: string;
@@ -38,104 +33,56 @@ const ResponseHeader = memo<{
   errorData: HttpError | null;
   responseSize: number;
   onClearResponse: () => void;
-}>(({ responseData, errorData, responseSize, onClearResponse }) => (
-  <div className="px-3 py-2.5 border-b border-border shrink-0">
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <div
-          className={cn(
-            "flex items-center gap-1.5 px-2 py-1 rounded text-xs",
-            getStatusColor(responseData?.status || errorData?.status || 0),
-          )}
-        >
-          <span className="font-semibold">
-            {responseData?.status || errorData?.status}
-          </span>
-          <span className="opacity-80">
-            {responseData?.status_text || errorData?.error}
-          </span>
-        </div>
-        {responseData && (
-          <div className="flex items-center gap-2 text-[10px] text-muted">
-            <span>{formatResponseTime(responseData.response_time)}</span>
-            <span className="opacity-50">•</span>
-            <span>{formatFileSize(responseSize)}</span>
-          </div>
-        )}
-      </div>
-      <Tooltip content="Delete all responses" side="left">
-        <button
-          type="button"
-          onClick={onClearResponse}
-          className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
-          title="Clear responses"
-        >
-          <OctagonX className="w-3.5 h-3.5" />
-        </button>
-      </Tooltip>
-    </div>
-  </div>
-));
-
-const ResponseHistory = memo<{
-  requestItem: RequestItem;
+  historyOptions: DropdownOption[];
   selectedResponseId: string;
-  selectedResponse: RequestItem["responses"][number] | undefined;
   onResponseSelect: (id: string) => void;
-  onDeleteResponse: (requestId: string, responseId: string) => void;
+  onDeleteResponse: (id: string) => void;
 }>(
   ({
-    requestItem,
+    responseData,
+    errorData,
+    responseSize,
+    onClearResponse,
+    historyOptions,
     selectedResponseId,
-    selectedResponse,
     onResponseSelect,
     onDeleteResponse,
-  }) => {
-    const historyOptions = useMemo(() => {
-      if (!requestItem?.responses || requestItem.responses.length === 0)
-        return [];
-
-      return requestItem.responses.map((response: ResponseHistoryItem) => ({
-        value: response.id,
-        label: `${response.response?.status || response.error?.status || 404} - ${formatResponseTime(response.response?.response_time ?? 0)}`,
-      }));
-    }, [requestItem?.responses]);
-
-    if (!requestItem || requestItem.responses.length <= 1) return null;
-
-    return (
-      <div className="px-3 py-2 border-b border-border bg-secondary shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] text-muted uppercase tracking-wide">History</span>
-          <div className="w-40">
-            <Dropdown
-              options={historyOptions}
-              value={selectedResponseId || requestItem.responses[0].id}
-              onChange={onResponseSelect}
-              className="w-full"
-              buttonClassName="h-7 py-1 px-2 text-xs"
-              optionsClassName="z-[60]"
-              showCheck={false}
-            />
+  }) => (
+    <div className="px-4 py-3 border-b border-border/40 shrink-0 bg-background relative z-20">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              "flex items-center gap-1.5 px-2 py-1 rounded text-xs",
+              getStatusColor(responseData?.status || errorData?.status || 0),
+            )}
+          >
+            <span className="font-semibold">
+              {responseData?.status || errorData?.status}
+            </span>
+            <span className="opacity-80">
+              {responseData?.status_text || errorData?.error}
+            </span>
           </div>
-          <Tooltip content="Delete response">
-            <button
-              type="button"
-              onClick={() => {
-                if (requestItem && selectedResponse) {
-                  onDeleteResponse(requestItem.id, selectedResponse.id);
-                }
-              }}
-              className="p-1 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
-              title="Delete response"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </Tooltip>
+          {responseData && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>{formatResponseTime(responseData.response_time)}</span>
+              <span className="opacity-50">•</span>
+              <span>{formatFileSize(responseSize)}</span>
+            </div>
+          )}
         </div>
+
+        <HistoryMenu
+          options={historyOptions}
+          value={selectedResponseId}
+          onSelect={onResponseSelect}
+          onClearAll={onClearResponse}
+          onDelete={onDeleteResponse}
+        />
       </div>
-    );
-  },
+    </div>
+  ),
 );
 
 const ResponseTabs = memo<{
@@ -154,17 +101,17 @@ const ResponseTabs = memo<{
   if (!responseData) return null;
 
   return (
-    <div className="flex border-b border-border shrink-0">
+    <div className="flex border-b border-border/40 shrink-0 px-4">
       {tabs.map((tab) => (
         <button
           type="button"
           key={tab.id}
           onClick={() => onTabChange(tab.id)}
           className={cn(
-            "px-3 py-2 text-xs font-medium transition-colors",
+            "px-4 py-2 text-xs font-medium relative transition-colors duration-200",
             activeTab === tab.id
-              ? "text-foreground border-b-2 border-primary"
-              : "text-muted hover:text-foreground hover:bg-primary/5",
+              ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-primary"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {tab.label}
@@ -187,6 +134,17 @@ const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
 
   const requestItem = getSelectedRequest();
   const selectedResponseId = requestItem?.selectedResponseId;
+
+  const historyOptions = useMemo(() => {
+    if (!requestItem?.responses || requestItem.responses.length === 0)
+      return [];
+
+    return requestItem.responses.map((response) => ({
+      value: response.id,
+      label: `${response.response?.status || response.error?.status || 404} - ${formatResponseTime(response.response?.response_time ?? 0)}`,
+    }));
+  }, [requestItem?.responses]);
+
   const selectedResponse = useMemo(
     () =>
       requestItem?.responses?.find((r) => r.id === selectedResponseId) ||
@@ -210,6 +168,12 @@ const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
   const handleDeleteResponse = () => {
     if (requestItem && selectedResponse) {
       deleteResponse(requestItem.id, selectedResponse.id);
+    }
+  };
+
+  const handleDeleteSpecificResponse = (responseId: string) => {
+    if (requestItem) {
+      deleteResponse(requestItem.id, responseId);
     }
   };
 
@@ -267,16 +231,13 @@ const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
             errorData={errorData}
             responseSize={responseSize}
             onClearResponse={clearResponse}
+            historyOptions={historyOptions}
+            selectedResponseId={
+              selectedResponseId || requestItem?.responses[0]?.id || ""
+            }
+            onResponseSelect={handleResponseSelect}
+            onDeleteResponse={handleDeleteSpecificResponse}
           />
-          {requestItem && requestItem.responses.length > 1 && (
-            <ResponseHistory
-              requestItem={requestItem}
-              selectedResponseId={selectedResponseId || ""}
-              selectedResponse={selectedResponse}
-              onResponseSelect={handleResponseSelect}
-              onDeleteResponse={deleteResponse}
-            />
-          )}
         </>
       )}
 

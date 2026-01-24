@@ -75,7 +75,7 @@ const ContextMenu = ({
     <div
       ref={menuRef}
       className={cn(
-        "fixed z-50 bg-background border border-border rounded-md shadow-lg py-0.5 animate-in fade-in-0 zoom-in-95",
+        "fixed z-50 bg-background border border-border rounded-md shadow-lg py-0.5",
         className,
       )}
       style={{
@@ -96,7 +96,7 @@ const ContextMenu = ({
             onClick={() => handleItemClick(item)}
             disabled={item.disabled}
             className={cn(
-              "w-full px-2.5 py-1.5 text-left flex items-center gap-2 text-xs transition-colors",
+              "w-full px-2.5 py-1.5 text-left flex items-center gap-2 text-xs",
               item.disabled
                 ? "text-muted cursor-not-allowed opacity-50"
                 : "text-foreground hover:bg-primary/10",

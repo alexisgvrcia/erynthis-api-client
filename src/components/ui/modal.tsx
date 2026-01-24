@@ -15,6 +15,7 @@ interface ModalProps {
   closeOnEscape?: boolean;
   showCloseButton?: boolean;
   className?: string;
+  contentClassName?: string;
 }
 
 const Modal = memo(
@@ -29,6 +30,7 @@ const Modal = memo(
     closeOnEscape = true,
     showCloseButton = true,
     className = "",
+    contentClassName = "",
   }: ModalProps) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const backdropRef = useRef<HTMLDivElement>(null);
@@ -97,14 +99,14 @@ const Modal = memo(
             className,
           )}
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
             <h3 className="text-sm font-semibold text-foreground">{title}</h3>
             {showCloseButton && (
               <Tooltip content="Close" side="bottom">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
+                  className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4" />
@@ -113,7 +115,7 @@ const Modal = memo(
             )}
           </div>
 
-          <div className="p-4">{children}</div>
+          <div className={cn("p-4", contentClassName)}>{children}</div>
 
           {footer && (
             <div className="flex justify-end items-center gap-2 px-4 py-3 border-t border-border bg-secondary">

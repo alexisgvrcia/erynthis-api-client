@@ -14,7 +14,6 @@ import SidebarHeader from "./sidebar-header";
 
 interface SidebarProps {
   visible?: boolean;
-  onMouseLeave?: () => void;
   className?: string;
 }
 
@@ -31,6 +30,8 @@ const Sidebar = ({ className }: SidebarProps) => {
     toggleFolder,
     updateNameToFolder,
     moveRequestBetween,
+    moveRequestInFolder,
+    reorderUnorganizedRequests,
   } = useHttpStore();
 
   const [draggedItem, setDraggedItem] = useState<{
@@ -39,11 +40,7 @@ const Sidebar = ({ className }: SidebarProps) => {
     sourceFolder?: string | null;
   } | null>(null);
   const [dragOverItem, setDragOverItem] = useState<string | null>(null);
-  const [dragPreview, setDragPreview] = useState<{
-    x: number;
-    y: number;
-    visible: boolean;
-  }>({ x: 0, y: 0, visible: false });
+
   const [isDragging, setIsDragging] = useState(false);
 
   const [showFolderModal, setShowFolderModal] = useState(false);
@@ -137,53 +134,122 @@ const Sidebar = ({ className }: SidebarProps) => {
 
   const handleDragStart = useCallback(
     (e: React.MouseEvent, type: ItemsType, id: string) => {
-      e.preventDefault();
       e.stopPropagation();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let hasStartedDrag = false;
+      let lastValidTarget: HTMLElement | null = null;
 
       const sourceFolder =
         folders.find((folder) => folder.requests.includes(id))?.id || null;
 
-      setDraggedItem({ type, id, sourceFolder });
-      setIsDragging(true);
-      setDragPreview({
-        x: e.clientX,
-        y: e.clientY,
-        visible: true,
-      });
-
       const handleMouseMove = (e: MouseEvent) => {
-        setDragPreview({
-          x: e.clientX,
-          y: e.clientY,
-          visible: true,
-        });
+        if (!hasStartedDrag) {
+          const dx = Math.abs(e.clientX - startX);
+          const dy = Math.abs(e.clientY - startY);
+
+          if (dx > 5 || dy > 5) {
+            hasStartedDrag = true;
+            setDraggedItem({ type, id, sourceFolder });
+            setIsDragging(true);
+          }
+        } else {
+          const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
+          const target = elementBelow?.closest(
+            "[data-drop-position]",
+          ) as HTMLElement;
+          if (target) {
+            lastValidTarget = target;
+          }
+        }
       };
 
       const handleMouseUp = (e: MouseEvent) => {
-        setIsDragging(false);
-        setDraggedItem(null);
-        setDragOverItem(null);
-        setDragPreview({ x: 0, y: 0, visible: false });
-
         document.removeEventListener("mousemove", handleMouseMove);
         document.removeEventListener("mouseup", handleMouseUp);
 
-        const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
-        if (elementBelow) {
-          const dropZone = elementBelow.closest("[data-drop-zone]");
-          if (dropZone) {
-            const folderId = dropZone.getAttribute("data-folder-id");
-            if (folderId && folderId !== sourceFolder) {
-              moveRequestBetween(id, sourceFolder, folderId, 0);
+        if (hasStartedDrag) {
+          setIsDragging(false);
+          setDraggedItem(null);
+          setDragOverItem(null);
+
+          const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
+          if (elementBelow) {
+            const dropZone = elementBelow.closest("[data-drop-zone]");
+            let requestTarget = elementBelow.closest(
+              "[data-drop-position]",
+            ) as HTMLElement;
+
+            if (!requestTarget && lastValidTarget) {
+              requestTarget = lastValidTarget;
             }
-          } else {
-            if (sourceFolder) {
-              moveRequestBetween(
-                id,
-                sourceFolder,
-                null,
-                unorganizedRequests.length,
-              );
+
+            if (dropZone) {
+              const folderId = dropZone.getAttribute("data-folder-id");
+              if (folderId && folderId !== sourceFolder) {
+                moveRequestBetween(id, sourceFolder, folderId, 0);
+              }
+            } else if (requestTarget) {
+              const targetId = requestTarget.getAttribute("data-request-id");
+              const position = requestTarget.getAttribute("data-drop-position");
+
+              if (targetId && position && targetId !== id) {
+                const targetFolder =
+                  folders.find((f) => f.requests.includes(targetId))?.id ||
+                  null;
+
+                const targetList = targetFolder
+                  ? folders.find((f) => f.id === targetFolder)?.requests || []
+                  : unorganizedRequests.map((r) => r.id);
+
+                let targetIndex = targetList.indexOf(targetId);
+
+                if (position === "bottom") {
+                  targetIndex += 1;
+                }
+
+                if (sourceFolder === targetFolder) {
+                  const sourceList = targetFolder
+                    ? folders.find((f) => f.id === targetFolder)?.requests
+                    : unorganizedRequests.map((r) => r.id);
+                  const sourceIndex = sourceList?.indexOf(id);
+
+                  if (
+                    sourceIndex !== undefined &&
+                    sourceIndex !== -1 &&
+                    sourceIndex < targetIndex
+                  ) {
+                    targetIndex -= 1;
+                  }
+                }
+
+                if (!sourceFolder && !targetFolder) {
+                  reorderUnorganizedRequests(id, targetIndex);
+                } else if (
+                  sourceFolder &&
+                  targetFolder &&
+                  sourceFolder === targetFolder
+                ) {
+                  moveRequestInFolder(id, sourceFolder, targetIndex);
+                } else {
+                  moveRequestBetween(
+                    id,
+                    sourceFolder,
+                    targetFolder,
+                    targetIndex,
+                  );
+                }
+              }
+            } else {
+              if (sourceFolder) {
+                moveRequestBetween(
+                  id,
+                  sourceFolder,
+                  null,
+                  unorganizedRequests.length,
+                );
+              }
             }
           }
         }
@@ -192,7 +258,13 @@ const Sidebar = ({ className }: SidebarProps) => {
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
     },
-    [folders, moveRequestBetween, unorganizedRequests.length],
+    [
+      folders,
+      moveRequestBetween,
+      moveRequestInFolder,
+      reorderUnorganizedRequests,
+      unorganizedRequests,
+    ],
   );
 
   const handleDragOver = useCallback(
@@ -231,7 +303,7 @@ const Sidebar = ({ className }: SidebarProps) => {
     <>
       <nav
         className={cn(
-          "h-full mt-2 bg-card border-r border-border shadow-sm flex flex-col",
+          "h-full mt-2 bg-background border-r border-border shadow-sm flex flex-col",
           className,
         )}
         onContextMenu={handleContextMenu}
@@ -257,6 +329,7 @@ const Sidebar = ({ className }: SidebarProps) => {
                   activeRequestId={activeRequestId}
                   draggedItem={draggedItem}
                   dragOverItem={dragOverItem}
+                  isDragging={isDragging}
                   onToggle={toggleFolder}
                   onEdit={handleEditFolder}
                   onDelete={handleDeleteFolder}
@@ -276,6 +349,7 @@ const Sidebar = ({ className }: SidebarProps) => {
                       request={request}
                       isActive={activeRequestId === request.id}
                       isDragged={draggedItem?.id === request.id}
+                      isDragging={isDragging}
                       onSelect={setActiveRequest}
                       onDelete={handleDeleteRequest}
                       onDragStart={handleDragStart}
@@ -302,22 +376,6 @@ const Sidebar = ({ className }: SidebarProps) => {
             </div>
           )}
         </section>
-
-        {dragPreview.visible && draggedItem && (
-          <div
-            className="fixed pointer-events-none z-50 bg-accent text-accent-foreground px-3 py-2 rounded-lg shadow-lg border opacity-80"
-            style={{
-              left: dragPreview.x + 10,
-              top: dragPreview.y + 10,
-            }}
-          >
-            {draggedItem.type === "request" && (
-              <div className="flex items-center space-x-2">
-                <span className="text-sm">Request</span>
-              </div>
-            )}
-          </div>
-        )}
       </nav>
 
       <ContextMenu
