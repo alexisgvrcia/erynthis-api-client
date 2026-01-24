@@ -52,7 +52,7 @@ export interface FolderItem {
 }
 
 export interface Settings {
-  theme: "light" | "dark";
+  theme: "light" | "dark" | "system";
 }
 
 export type AuthType =

@@ -1,7 +1,13 @@
-import { createContext, type ReactNode, useContext, useEffect } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useUIStore } from "@/store/ui-store";
 
-type Theme = "light" | "dark";
+type Theme = "light" | "dark" | "system";
 
 interface ThemeContextType {
   theme: Theme;
@@ -18,9 +24,27 @@ interface ThemeProviderProps {
 
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const { settings, updateSettings } = useUIStore();
+  const [systemTheme, setSystemTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemTheme(mediaQuery.matches ? "dark" : "light");
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setSystemTheme(e.matches ? "dark" : "light");
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   const toggleTheme = () => {
-    const newTheme = settings.theme === "light" ? "dark" : "light";
+    let currentEffectiveTheme = settings.theme;
+    if (settings.theme === "system") {
+      currentEffectiveTheme = systemTheme;
+    }
+
+    const newTheme = currentEffectiveTheme === "light" ? "dark" : "light";
     updateSettings({ theme: newTheme });
   };
 
@@ -28,19 +52,21 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     updateSettings({ theme });
   };
 
+  const isDarkMode =
+    settings.theme === "dark" ||
+    (settings.theme === "system" && systemTheme === "dark");
+
   useEffect(() => {
-    if (settings.theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [settings.theme]);
+    const root = document.documentElement;
+    root.classList.remove("light", "dark");
+    root.classList.add(isDarkMode ? "dark" : "light");
+  }, [isDarkMode]);
 
   const value: ThemeContextType = {
     theme: settings.theme,
     toggleTheme,
     setTheme,
-    isDarkMode: settings.theme === "dark",
+    isDarkMode,
   };
 
   return (

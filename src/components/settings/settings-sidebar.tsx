@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { SETTINGS_TABS, type SettingsTabId } from "@/constants/config";
+import { SETTINGS_TABS } from "@/constants/config";
+import type { SettingsTabId } from "@/types/config";
 import { cn } from "@/utils";
 
 interface SettingsSidebarProps {

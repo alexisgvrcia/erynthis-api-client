@@ -1,15 +1,7 @@
 import { Palette, Settings } from "lucide-react";
 import AppearanceSection from "@/components/settings/sections/appearance";
 import GeneralSection from "@/components/settings/sections/general";
-
-export type SettingsTabId = "general" | "appearance";
-
-export interface SettingsTab {
-  id: SettingsTabId;
-  label: string;
-  icon: React.ElementType;
-  component: React.ComponentType;
-}
+import type { SettingsTab } from "@/types/config";
 
 export const SETTINGS_TABS: SettingsTab[] = [
   {

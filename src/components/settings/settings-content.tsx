@@ -1,4 +1,5 @@
-import { SETTINGS_TABS, type SettingsTabId } from "@/constants/config";
+import { SETTINGS_TABS } from "@/constants/config";
+import type { SettingsTabId } from "@/types/config";
 
 interface SettingsContentProps {
   activeTab: SettingsTabId;

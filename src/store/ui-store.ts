@@ -20,7 +20,7 @@ export const useUIStore = create<UIStore>()(
       sidebarWidth: 320,
       sidebarExpanded: true,
       settings: {
-        theme: "light" as "light" | "dark",
+        theme: "light" as "light" | "dark" | "system",
       },
       setDragScale: (scale) => set({ dragScale: scale }),
       setSidebarWidth: (width) => set({ sidebarWidth: width }),

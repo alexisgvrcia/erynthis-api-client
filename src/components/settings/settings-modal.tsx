@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Modal from "@/components/ui/modal";
-import type { SettingsTabId } from "@/constants/config";
+import type { SettingsTabId } from "@/types/config";
 import SettingsContent from "./settings-content";
 import SettingsSidebar from "./settings-sidebar";
 
