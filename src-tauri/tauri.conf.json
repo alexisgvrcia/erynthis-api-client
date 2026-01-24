@@ -16,14 +16,14 @@
         "width": 1200,
         "height": 800,
         "hiddenTitle": true,
-        "transparent": false,
+        "transparent": true,
         "decorations": true,
         "titleBarStyle": "Overlay",
         "resizable": true,
         "fullscreen": false,
         "center": true,
         "shadow": true,
-        "trafficLightPosition": { "x": 15, "y": 15 }
+        "trafficLightPosition": { "x": 15, "y": 17 }
       }
     ],
     "security": {
