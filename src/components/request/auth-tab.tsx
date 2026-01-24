@@ -275,7 +275,9 @@ const AuthTab = memo(({ className }: AuthTabProps) => {
         h.key.toLowerCase() === credentials.customKey.toLowerCase(),
     );
 
-    authHeaders.forEach((header) => removeHeader(header.id));
+    authHeaders.forEach((header) => {
+      removeHeader(header.id);
+    });
 
     let headerKey = "";
     let headerValue = "";

@@ -76,7 +76,10 @@ const TitleBar = () => {
       data-tauri-drag-region
       className="relative flex select-none items-center justify-between bg-background border-b border-border shrink-0 h-7"
     >
-      <div data-tauri-drag-region className="flex items-center justify-center flex-1">
+      <div
+        data-tauri-drag-region
+        className="flex items-center justify-center flex-1"
+      >
         <h1
           data-tauri-drag-region
           className="text-[11px] font-medium text-muted select-none cursor-default"
@@ -88,6 +91,7 @@ const TitleBar = () => {
       {isLinux && (
         <div className="flex items-center">
           <button
+            type="button"
             onClick={handleMinimize}
             className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
             title="Minimize"
@@ -95,6 +99,7 @@ const TitleBar = () => {
             <Minus className="h-3 w-3 text-muted" />
           </button>
           <button
+            type="button"
             onClick={handleToggleMaximize}
             className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
             title={isMaximized ? "Restore" : "Maximize"}
@@ -106,6 +111,7 @@ const TitleBar = () => {
             )}
           </button>
           <button
+            type="button"
             onClick={handleClose}
             className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-destructive"
             title="Close"

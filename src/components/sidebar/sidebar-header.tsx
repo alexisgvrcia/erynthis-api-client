@@ -7,7 +7,7 @@ import Tooltip from "@/components/ui/tooltip";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useEnvironmentStore } from "@/store/environment-store";
 import type { DropdownOption } from "@/types/data";
-import EnvironmentMenu from "./environment-menu";
+import EnvironmentMenu from "../menus/environment-menu";
 
 interface SidebarHeaderProps {
   onOpenEnvironmentModal: () => void;

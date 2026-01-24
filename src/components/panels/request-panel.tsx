@@ -1,9 +1,9 @@
 import { Send } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
-import AuthTab from "@/components/tabs/auth-tab";
-import BodyTab from "@/components/tabs/body-tab";
-import HeadersTab from "@/components/tabs/headers-tab";
-import ParamsTab from "@/components/tabs/params-tab";
+import AuthTab from "@/components/request/auth-tab";
+import BodyTab from "@/components/request/body-tab";
+import HeadersTab from "@/components/request/headers-tab";
+import ParamsTab from "@/components/request/params-tab";
 import Dropdown from "@/components/ui/drop-down";
 import Input from "@/components/ui/input";
 import Modal from "@/components/ui/modal";

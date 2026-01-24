@@ -73,7 +73,7 @@ const RequestItem = ({
     : request.name || "Untitled Request";
 
   return (
-    <div
+    <li
       className="relative"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -130,7 +130,7 @@ const RequestItem = ({
       {dragPosition === "bottom" && (
         <div className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-primary z-50 pointer-events-none" />
       )}
-    </div>
+    </li>
   );
 };
 
