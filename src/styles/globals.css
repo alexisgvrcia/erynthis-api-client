@@ -96,12 +96,4 @@
     .syntax-highlighter .shiki {
         background-color: transparent !important;
     }
-
-    .focus-ring {
-        outline: none;
-    }
-
-    .focus-ring:focus {
-        border-color: var(--color-primary);
-    }
 }

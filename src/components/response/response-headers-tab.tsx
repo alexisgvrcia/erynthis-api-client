@@ -23,8 +23,8 @@ const ResponseHeadersTab = ({ responseData }: ResponseHeadersTabProps) => {
             <span className="text-xs font-semibold text-foreground/80 shrink-0">
               {key}
             </span>
-            <span className="text-muted-foreground/40 text-xs">:</span>
-            <span className="text-xs text-foreground/70 truncate font-mono">
+            <span className="text-muted/40 text-xs">:</span>
+            <span className="text-xs text-muted/70 truncate font-mono">
               {value}
             </span>
           </div>
