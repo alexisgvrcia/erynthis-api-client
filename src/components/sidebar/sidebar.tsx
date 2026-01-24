@@ -303,7 +303,7 @@ const Sidebar = ({ className }: SidebarProps) => {
     <>
       <nav
         className={cn(
-          "h-full mt-2 bg-background border-r border-border shadow-sm flex flex-col",
+          "h-full bg-background border-r border-border shadow-sm flex flex-col",
           className,
         )}
         onContextMenu={handleContextMenu}

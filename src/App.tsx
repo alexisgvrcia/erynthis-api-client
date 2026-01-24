@@ -94,7 +94,7 @@ const App = () => {
             {sidebarExpanded && (
               <motion.div
                 {...sidebarAnimations.mobile}
-                className="fixed left-0 top-5 bottom-0 z-40 w-80 min-w-72 max-w-[90%]"
+                className="fixed left-0 top-9 bottom-0 z-40 w-80 min-w-72 max-w-[90%]"
               >
                 <Sidebar className="h-full shadow-xl" />
               </motion.div>
