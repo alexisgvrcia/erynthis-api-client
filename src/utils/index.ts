@@ -1,4 +1,3 @@
-import { httpMethods } from "@/constants";
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -17,13 +16,6 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 
 export const generateId = (name: string = ""): string => {
   return `${name !== "" ? `${name}_` : ""}${crypto.randomUUID().slice(2, 9)}`;
-};
-
-export const getMethodColor = (method: string): string => {
-  return (
-    httpMethods.find((m) => m.value.toLowerCase() === method.toLowerCase())
-      ?.color || "text-muted-foreground bg-muted border-border"
-  );
 };
 
 export const formatResponseTime = (time: number): string => {
