@@ -210,7 +210,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
                         setBinaryFile(null);
                         setBody("");
                       }}
-                      className="text-destructive hover:text-destructive/80 text-xs font-medium"
+                      className="text-foreground hover:text-muted/80 text-xs font-medium"
                     >
                       Remove
                     </button>
@@ -225,7 +225,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 shadow-sm active:scale-95"
+                className="px-4 py-2 bg-primary/20 text-foreground rounded-md text-sm font-medium hover:opacity-90 shadow-sm active:scale-95"
               >
                 {binaryFile ? "Change File" : "Select File"}
               </button>

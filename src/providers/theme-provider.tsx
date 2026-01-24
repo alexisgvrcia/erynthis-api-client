@@ -99,7 +99,13 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
 
     const border = getColor("panel.border") || getColor("sideBar.border") || getColor("focusBorder");
     if (border) {
-      const borderColor = hexToRgba(border, 0.1);
+      let borderColor = border;
+      if (themeId.startsWith("vesper")) {
+        borderColor = hexToRgba(border, 0.1);
+      }
+      if (themeId.startsWith("one-light")) {
+        borderColor = hexToRgba(border, 0.2);
+      }
       root.style.setProperty("--color-border", borderColor);
     }
 
