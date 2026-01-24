@@ -6,6 +6,7 @@ type Theme = "light" | "dark";
 interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
+  setTheme: (theme: Theme) => void;
   isDarkMode: boolean;
 }
 
@@ -23,6 +24,10 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     updateSettings({ theme: newTheme });
   };
 
+  const setTheme = (theme: Theme) => {
+    updateSettings({ theme });
+  };
+
   useEffect(() => {
     if (settings.theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -34,6 +39,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const value: ThemeContextType = {
     theme: settings.theme,
     toggleTheme,
+    setTheme,
     isDarkMode: settings.theme === "dark",
   };
 

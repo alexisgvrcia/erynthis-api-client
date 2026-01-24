@@ -2,7 +2,6 @@ import { Folder, Plus, Settings } from "lucide-react";
 import { useCallback } from "react";
 import type { ContextMenuItem } from "@/components/ui/context-menu";
 import ContextMenu from "@/components/ui/context-menu";
-import ToggleMode from "@/components/ui/toggle-mode";
 import Tooltip from "@/components/ui/tooltip";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useEnvironmentStore } from "@/store/environment-store";
@@ -80,8 +79,6 @@ const SidebarHeader = ({
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
-            <ToggleMode />
-
             <Tooltip content="Add" side="bottom">
               <button
                 type="button"

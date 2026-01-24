@@ -1,7 +1,8 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { platform } from "@tauri-apps/plugin-os";
-import { Maximize2, Minimize2, Minus, X } from "lucide-react";
+import { Maximize2, Minimize2, Minus, Settings, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import SettingsModal from "@/components/settings/settings-modal";
 
 const TitleBar = () => {
   const [currentPlatform, setCurrentPlatform] = useState<string>(() => {
@@ -19,6 +20,7 @@ const TitleBar = () => {
 
   const [isMaximized, setIsMaximized] = useState(false);
   const [currentWindow, setCurrentWindow] = useState<any>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
     const initWindow = async () => {
@@ -72,55 +74,73 @@ const TitleBar = () => {
   const isLinux = currentPlatform === "linux";
 
   return (
-    <div
-      data-tauri-drag-region
-      className="relative flex select-none items-center justify-between bg-background border-b border-border shrink-0 h-7"
-    >
+    <>
       <div
         data-tauri-drag-region
-        className="flex items-center justify-center flex-1"
+        className="relative flex select-none items-center justify-between bg-background border-b border-border shrink-0 h-7 px-2"
       >
-        <h1
+        <div
           data-tauri-drag-region
-          className="text-[11px] font-medium text-muted select-none cursor-default"
+          className="flex items-center justify-center flex-1"
         >
-          Erynthis
-        </h1>
-      </div>
+          <h1
+            data-tauri-drag-region
+            className="text-[11px] font-medium text-muted select-none cursor-default"
+          >
+            Erynthis
+          </h1>
+        </div>
 
-      {isLinux && (
         <div className="flex items-center">
           <button
             type="button"
-            onClick={handleMinimize}
-            className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
-            title="Minimize"
+            onClick={() => setIsSettingsOpen(true)}
+            className="flex h-7 w-7 items-center justify-center transition-colors hover:bg-primary/10 rounded mr-1"
+            title="Settings"
           >
-            <Minus className="h-3 w-3 text-muted" />
+            <Settings className="h-3.5 w-3.5 text-muted hover:text-foreground" />
           </button>
-          <button
-            type="button"
-            onClick={handleToggleMaximize}
-            className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
-            title={isMaximized ? "Restore" : "Maximize"}
-          >
-            {isMaximized ? (
-              <Minimize2 className="h-3 w-3 text-muted" />
-            ) : (
-              <Maximize2 className="h-3 w-3 text-muted" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-destructive"
-            title="Close"
-          >
-            <X className="h-3 w-3 text-muted group-hover:text-white" />
-          </button>
+
+          {isLinux && (
+            <div className="flex items-center ml-2">
+              <button
+                type="button"
+                onClick={handleMinimize}
+                className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
+                title="Minimize"
+              >
+                <Minus className="h-3 w-3 text-muted" />
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleMaximize}
+                className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
+                title={isMaximized ? "Restore" : "Maximize"}
+              >
+                {isMaximized ? (
+                  <Minimize2 className="h-3 w-3 text-muted" />
+                ) : (
+                  <Maximize2 className="h-3 w-3 text-muted" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-destructive"
+                title="Close"
+              >
+                <X className="h-3 w-3 text-muted group-hover:text-white" />
+              </button>
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
+    </>
   );
 };
 
