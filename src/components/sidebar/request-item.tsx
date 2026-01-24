@@ -90,7 +90,7 @@ const RequestItem = ({
         className={cn(
           "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left transition-colors",
           isActive
-            ? "bg-primary/10 text-foreground"
+            ? "bg-primary/5 text-foreground"
             : "hover:bg-muted/5 text-muted-foreground hover:text-foreground",
           isDragged && "opacity-40",
           "select-none",

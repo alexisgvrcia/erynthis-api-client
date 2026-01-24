@@ -1,5 +1,6 @@
 import { createHighlighter, type Highlighter } from "shiki";
 import { create } from "zustand";
+import { THEMES } from "@/constants/config";
 
 interface ShikiStore {
   highlighter: Highlighter | null;
@@ -22,7 +23,7 @@ export const useShikiStore = create<ShikiStore>((set, get) => ({
 
     try {
       const hl = await createHighlighter({
-        themes: ["github-dark", "github-light"],
+        themes: THEMES.map((t) => t.theme),
         langs: ["json", "html", "text"],
       });
 

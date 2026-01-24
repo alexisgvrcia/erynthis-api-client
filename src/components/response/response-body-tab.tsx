@@ -62,7 +62,7 @@ const ResponseBodyTab = memo(
         contentType.includes("text/html") ||
         (body
           ? body.trim().toLowerCase().startsWith("<!doctype html>") ||
-            body.trim().toLowerCase().startsWith("<html")
+          body.trim().toLowerCase().startsWith("<html")
           : false)
       );
     }, [responseData, getContentType]);
@@ -94,7 +94,7 @@ const ResponseBodyTab = memo(
             </div>
             <div className="flex items-center gap-1.5">
               <CopyButton
-                content={responseData?.body || ""}
+                content={responseData?.body_pretty || responseData?.body || ""}
                 title="Copy response body"
                 className="px-2 py-1 text-xs"
               />
@@ -132,7 +132,7 @@ const ResponseBodyTab = memo(
           </div>
           <div className="flex items-center gap-1.5">
             <CopyButton
-              content={responseData?.body || ""}
+              content={responseData?.body_pretty || responseData?.body || ""}
               title="Copy response body"
               className="px-2 py-1 text-xs"
             />

@@ -29,6 +29,10 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
     }
 
     body {
@@ -95,5 +99,11 @@
 
     .syntax-highlighter .shiki {
         background-color: transparent !important;
+    }
+
+    .syntax-highlighter,
+    .syntax-highlighter * {
+        user-select: text !important;
+        -webkit-user-select: text !important;
     }
 }

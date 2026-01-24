@@ -94,7 +94,7 @@ const TitleBar = () => {
         >
           <h1
             data-tauri-drag-region
-            className="text-[11px] font-medium text-muted select-none cursor-default"
+            className="text-[11px] font-medium text-primary select-none cursor-default"
           >
             Erynthis
           </h1>

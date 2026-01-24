@@ -21,6 +21,8 @@ export const useUIStore = create<UIStore>()(
       sidebarExpanded: true,
       settings: {
         theme: "light" as "light" | "dark" | "system",
+        lightTheme: "erynthis-light",
+        darkTheme: "erynthis-dark",
       },
       setDragScale: (scale) => set({ dragScale: scale }),
       setSidebarWidth: (width) => set({ sidebarWidth: width }),
@@ -39,6 +41,18 @@ export const useUIStore = create<UIStore>()(
         sidebarExpanded: state.sidebarExpanded,
         settings: state.settings,
       }),
+      merge: (persistedState: any, currentState) => {
+        return {
+          ...currentState,
+          ...persistedState,
+          settings: {
+            theme: "light",
+            lightTheme: "erynthis-light",
+            darkTheme: "erynthis-dark",
+            ...persistedState?.settings,
+          },
+        };
+      },
     },
   ),
 );

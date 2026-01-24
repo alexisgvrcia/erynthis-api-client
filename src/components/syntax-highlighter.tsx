@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo } from "react";
 import { useTheme } from "@/providers/theme-provider";
 import { useShikiStore } from "@/store/shiki-store";
+import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/utils";
 
 interface SyntaxHighlighterProps {
@@ -12,13 +13,14 @@ interface SyntaxHighlighterProps {
 const SyntaxHighlighter = memo(
   ({ code, language = "text", className = "" }: SyntaxHighlighterProps) => {
     const { highlighter, isLoading, initHighlighter } = useShikiStore();
+    const { settings } = useUIStore();
     const { isDarkMode } = useTheme();
 
     useEffect(() => {
       initHighlighter();
     }, [initHighlighter]);
 
-    const theme = isDarkMode ? "github-dark" : "github-light";
+    const theme = isDarkMode ? settings.darkTheme : settings.lightTheme;
 
     const highlightedCode = useMemo(() => {
       if (isLoading || !highlighter || !code.trim()) {
