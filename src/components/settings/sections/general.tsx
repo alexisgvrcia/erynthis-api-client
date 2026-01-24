@@ -1,8 +1,8 @@
-import { useState } from "react";
 import Switch from "@/components/ui/switch";
+import { useUIStore } from "@/store/ui-store";
 
 const GeneralSection = () => {
-  const [autoUpdate, setAutoUpdate] = useState(false);
+  const { settings, updateSettings } = useUIStore();
 
   return (
     <div className="space-y-6">
@@ -14,8 +14,8 @@ const GeneralSection = () => {
           </span>
         </div>
         <Switch
-          checked={autoUpdate}
-          onCheckedChange={setAutoUpdate}
+          checked={settings.autoUpdate}
+          onCheckedChange={(value) => updateSettings({ autoUpdate: value })}
           aria-label="Toggle auto update"
         />
       </div>

@@ -23,6 +23,7 @@ export const useUIStore = create<UIStore>()(
         theme: "light" as "light" | "dark" | "system",
         lightTheme: "erynthis-light",
         darkTheme: "erynthis-dark",
+        autoUpdate: true,
       },
       setDragScale: (scale) => set({ dragScale: scale }),
       setSidebarWidth: (width) => set({ sidebarWidth: width }),
@@ -49,6 +50,7 @@ export const useUIStore = create<UIStore>()(
             theme: "light",
             lightTheme: "erynthis-light",
             darkTheme: "erynthis-dark",
+            autoUpdate: true,
             ...persistedState?.settings,
           },
         };

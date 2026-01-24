@@ -36,7 +36,7 @@
     }
 
     body {
-        font-family: "Fira Mono", system-ui, sans-serif !important;
+        font-family: "Fira Mono", sans-serif;
         background-color: var(--color-background);
         color: var(--color-foreground);
         text-rendering: optimizeLegibility;
@@ -48,8 +48,8 @@
     }
 
     *::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+        width: 4px;
+        height: 4px;
     }
 
     *::-webkit-scrollbar-track {

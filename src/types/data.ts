@@ -55,6 +55,7 @@ export interface Settings {
   theme: "light" | "dark" | "system";
   lightTheme: string;
   darkTheme: string;
+  autoUpdate: boolean;
 }
 
 export type AuthType =

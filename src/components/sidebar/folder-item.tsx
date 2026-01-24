@@ -133,7 +133,7 @@ const FolderItem = ({
           className={cn(
             "absolute inset-0 z-10 rounded-md",
             dragOverItem === folder.id &&
-              "bg-primary/10 border border-primary border-dashed",
+            "bg-primary/10 border border-primary border-dashed",
           )}
           data-drop-zone="true"
           data-folder-id={folder.id}
@@ -247,7 +247,9 @@ const FolderItem = ({
       </div>
 
       {folder.expanded && folderRequests.length > 0 && (
-        <div className="ml-5 space-y-0.5 mt-0.5">
+        <div className="relative ml-2 pl-3 mt-0.5 space-y-0.5">
+          <div className="absolute left-0 top-0 bottom-2 w-px bg-border/50" />
+
           {folderRequests.map((request) => (
             <RequestItem
               key={request.id}
