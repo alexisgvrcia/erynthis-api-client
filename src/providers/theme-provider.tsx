@@ -6,6 +6,8 @@ import {
   useState,
 } from "react";
 import { useUIStore } from "@/store/ui-store";
+import { THEMES } from "@/constants/config";
+import { hexToRgba } from "@/utils";
 
 type Theme = "light" | "dark" | "system";
 
@@ -60,7 +62,48 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(isDarkMode ? "dark" : "light");
-  }, [isDarkMode]);
+
+    const themeId = isDarkMode ? settings.darkTheme : settings.lightTheme;
+
+    if (themeId && themeId.startsWith("erynthis")) {
+      root.style.removeProperty("--color-background");
+      root.style.removeProperty("--color-foreground");
+      root.style.removeProperty("--color-primary");
+      root.style.removeProperty("--color-primary-foreground");
+      root.style.removeProperty("--color-muted");
+      root.style.removeProperty("--color-border");
+      return;
+    }
+
+    const themeConfig = THEMES.find((t) => t.id === themeId);
+    if (!themeConfig) return;
+
+    const colors = (themeConfig.theme as any).colors || {};
+
+    const getColor = (key: string, fallback?: string) => colors[key] || fallback;
+
+    const bg = getColor("editor.background");
+    if (bg) root.style.setProperty("--color-background", bg);
+
+    const fg = getColor("editor.foreground");
+    if (fg) root.style.setProperty("--color-foreground", fg);
+
+    const primary = getColor("activityBar.foreground") || getColor("textLink.foreground");
+    if (primary) root.style.setProperty("--color-primary", primary);
+
+    const primaryFg = getColor("activityBarBadge.foreground") || (isDarkMode ? "#000000" : "#FFFFFF");
+    if (primaryFg) root.style.setProperty("--color-primary-foreground", primaryFg);
+
+    const muted = getColor("tab.inactiveForeground") || getColor("descriptionForeground");
+    if (muted) root.style.setProperty("--color-muted", muted);
+
+    const border = getColor("panel.border") || getColor("sideBar.border") || getColor("focusBorder");
+    if (border) {
+      const borderColor = hexToRgba(border, 0.1);
+      root.style.setProperty("--color-border", borderColor);
+    }
+
+  }, [isDarkMode, settings.darkTheme, settings.lightTheme]);
 
   const value: ThemeContextType = {
     theme: settings.theme,
