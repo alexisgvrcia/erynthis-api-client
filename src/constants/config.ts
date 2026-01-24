@@ -1,6 +1,6 @@
 import { Palette, Settings } from "lucide-react";
-import AppearanceSection from "./sections/appearance";
-import GeneralSection from "./sections/general";
+import AppearanceSection from "@/components/settings/sections/appearance";
+import GeneralSection from "@/components/settings/sections/general";
 
 export type SettingsTabId = "general" | "appearance";
 

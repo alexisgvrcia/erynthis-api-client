@@ -126,7 +126,7 @@ const TitleBar = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-destructive"
+                className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary"
                 title="Close"
               >
                 <X className="h-3 w-3 text-muted group-hover:text-white" />

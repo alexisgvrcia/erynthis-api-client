@@ -135,7 +135,7 @@ const HistoryMenu = memo(
                         <button
                           type="button"
                           onClick={(e) => handleDeleteClick(e, option.value)}
-                          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-all"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary/15 text-muted-foreground hover:text-primary transition-all"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>

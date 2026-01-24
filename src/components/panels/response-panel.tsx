@@ -1,5 +1,6 @@
 import { CloudUpload } from "lucide-react";
 import { memo, useMemo, useState } from "react";
+import HistoryMenu from "@/components/menus/history-menu";
 import ResponseBodyTab from "@/components/response/response-body-tab";
 import ResponseHeadersTab from "@/components/response/response-headers-tab";
 import EmptyState from "@/components/ui/empty-state";
@@ -13,7 +14,6 @@ import {
   formatResponseTime,
   getStatusColor,
 } from "@/utils";
-import HistoryMenu from "../menus/history-menu";
 
 interface ResponsePanelProps {
   className?: string;

@@ -1,10 +1,10 @@
 import { Link, X } from "lucide-react";
 import { useCallback, useEffect } from "react";
 import Input from "@/components/ui/input";
+import Tooltip from "@/components/ui/tooltip";
 import { useHttpStore } from "@/store/http-store";
 import type { HttpParam } from "@/types/http";
 import { cn } from "@/utils";
-import Tooltip from "../ui/tooltip";
 
 interface ParamsTabProps {
   className?: string;

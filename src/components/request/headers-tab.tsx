@@ -1,10 +1,10 @@
 import { X } from "lucide-react";
 import { useCallback, useEffect } from "react";
 import Input from "@/components/ui/input";
+import Tooltip from "@/components/ui/tooltip";
 import { useHttpHeaders } from "@/hooks/use-http-headers";
 import type { HttpHeader } from "@/types/http";
 import { cn } from "@/utils";
-import Tooltip from "../ui/tooltip";
 
 interface HeadersTabProps {
   className?: string;

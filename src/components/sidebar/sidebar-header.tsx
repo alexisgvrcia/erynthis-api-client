@@ -1,12 +1,12 @@
 import { Folder, Plus, Settings } from "lucide-react";
 import { useCallback } from "react";
+import EnvironmentMenu from "@/components/menus/environment-menu";
 import type { ContextMenuItem } from "@/components/ui/context-menu";
 import ContextMenu from "@/components/ui/context-menu";
 import Tooltip from "@/components/ui/tooltip";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useEnvironmentStore } from "@/store/environment-store";
 import type { DropdownOption } from "@/types/data";
-import EnvironmentMenu from "../menus/environment-menu";
 
 interface SidebarHeaderProps {
   onOpenEnvironmentModal: () => void;
