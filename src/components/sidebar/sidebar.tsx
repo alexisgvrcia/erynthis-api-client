@@ -11,6 +11,7 @@ import { cn } from "@/utils";
 import FolderItem from "./folder-item";
 import RequestItem from "./request-item";
 import SidebarHeader from "./sidebar-header";
+import UpdateStatusFooter from "./update-status-footer";
 
 interface SidebarProps {
   visible?: boolean;
@@ -376,6 +377,8 @@ const Sidebar = ({ className }: SidebarProps) => {
             </div>
           )}
         </section>
+
+        <UpdateStatusFooter />
       </nav>
 
       <ContextMenu
