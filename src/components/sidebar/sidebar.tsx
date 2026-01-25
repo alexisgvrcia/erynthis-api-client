@@ -362,14 +362,14 @@ const Sidebar = ({ className }: SidebarProps) => {
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-8">
               <div className="text-center">
-                <p className="text-lg mb-2">No requests yet</p>
-                <p className="text-sm mb-4">
+                <p className="text-sm mb-2">No requests yet</p>
+                <p className="text-xs mb-4">
                   Create your first HTTP request or folder
                 </p>
                 <button
                   type="button"
                   onClick={handleCreateRequest}
-                  className="px-4 py-2 btn-primary rounded-md text-sm hover:opacity-90"
+                  className="px-4 py-2 btn-primary rounded-md text-xs hover:opacity-90"
                 >
                   Create Request
                 </button>

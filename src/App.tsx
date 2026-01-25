@@ -13,6 +13,7 @@ import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/utils";
 import { overlayAnimations, sidebarAnimations } from "@/utils/animations";
 import { useAutoUpdater } from "@/hooks/use-auto-updater";
+import { useHotkeys } from "@/hooks/use-hotkeys";
 
 const App = () => {
   const { dragScale, setDragScale, sidebarWidth, setSidebarWidth, sidebarExpanded, toggleSidebar } = useUIStore();
@@ -22,6 +23,7 @@ const App = () => {
 
   const { activeRequestId } = useHttpStore();
   useAutoUpdater();
+  useHotkeys();
 
   const { containerRef, handleMouseDown } = useDragResize({
     setDragScale,

@@ -23,3 +23,19 @@ export const usePlatform = () => {
 
   return currentPlatform;
 };
+
+export const isMac = () => {
+  const platform = usePlatform();
+  return platform === "macos";
+};
+
+export const isWindows = () => {
+  const platform = usePlatform();
+  return platform === "windows";
+};
+
+export const isLinux = () => {
+  const platform = usePlatform();
+  return platform === "linux";
+};
+  

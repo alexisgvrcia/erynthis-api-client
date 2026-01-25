@@ -27,8 +27,8 @@ const TitleBar = () => {
     initWindow();
 
     const unlistenPromise = listen("open-settings", () => {
-      setIsSettingsOpen(true);
-    });
+        setIsSettingsOpen(true);
+      });
 
     return () => {
       unlistenPromise.then((unlisten) => unlisten());
