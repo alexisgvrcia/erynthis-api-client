@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import RequestPanel from "@/components/panels/request-panel";
 import ResponsePanel from "@/components/panels/response-panel";
 import Sidebar from "@/components/sidebar/sidebar";
@@ -32,47 +32,30 @@ const App = () => {
   useAutoUpdater();
   useHotkeys();
 
-  const { containerRef, handleMouseDown } = useDragResize({
-    setDragScale,
+  const {
+    containerRef: panelContainerRef,
+    handleMouseDown: handlePanelMouseDown,
+  } = useDragResize({
+    onResize: setDragScale,
     isDragging,
     setIsDragging,
     minWidth: 30,
     maxWidth: 90,
+    mode: "percentage",
+  });
+
+  const { handleMouseDown: handleSidebarResizeMouseDown } = useDragResize({
+    onResize: setSidebarWidth,
+    isDragging: isSidebarDragging,
+    setIsDragging: setIsSidebarDragging,
+    minWidth: 200,
+    maxWidth: 500,
+    mode: "pixel",
   });
 
   const handleTabChange = useCallback((tab: "request" | "response") => {
     setActiveTab(tab);
   }, []);
-
-  const handleSidebarMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsSidebarDragging(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isSidebarDragging) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const newWidth = Math.max(200, Math.min(500, e.clientX));
-      setSidebarWidth(newWidth);
-    };
-
-    const handleMouseUp = () => {
-      setIsSidebarDragging(false);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    };
-  }, [isSidebarDragging, setSidebarWidth]);
 
   return (
     <ThemeProvider>
@@ -124,13 +107,13 @@ const App = () => {
                 "w-[1px] bg-border hover:bg-primary/50 cursor-col-resize shrink-0 z-20",
                 isSidebarDragging && "bg-primary/50",
               )}
-              onMouseDown={handleSidebarMouseDown}
+              onMouseDown={handleSidebarResizeMouseDown}
             />
           </div>
 
           <div
             className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0"
-            ref={containerRef}
+            ref={panelContainerRef}
           >
             {activeRequestId ? (
               <>
@@ -182,7 +165,7 @@ const App = () => {
                     "hidden md:block w-[1px] bg-border hover:bg-primary/50 cursor-col-resize z-20",
                     isDragging && "bg-primary/50",
                   )}
-                  onMouseDown={handleMouseDown}
+                  onMouseDown={handlePanelMouseDown}
                 />
 
                 <div

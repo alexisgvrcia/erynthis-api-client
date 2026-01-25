@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef } from "react";
 
 interface UseDragResizeProps {
-  setDragScale: (scale: number) => void;
+  onResize: (value: number) => void;
   minWidth?: number;
   maxWidth?: number;
   isDragging: boolean;
   setIsDragging: (isDragging: boolean) => void;
+  mode?: "percentage" | "pixel";
 }
 
 interface UseDragResizeReturn {
@@ -14,11 +15,12 @@ interface UseDragResizeReturn {
 }
 
 export const useDragResize = ({
-  setDragScale,
+  onResize,
   minWidth = 47,
   maxWidth = 70,
   isDragging,
   setIsDragging,
+  mode = "percentage",
 }: UseDragResizeProps): UseDragResizeReturn => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -32,16 +34,23 @@ export const useDragResize = ({
 
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
-      if (!isDragging || !containerRef.current) return;
+      if (!isDragging) return;
 
-      const container = containerRef.current;
-      const rect = container.getBoundingClientRect();
-      const newLeftWidth = ((e.clientX - rect.left) / rect.width) * 100;
+      let newValue: number;
 
-      const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newLeftWidth));
-      setDragScale(clampedWidth);
+      if (mode === "pixel") {
+        newValue = e.clientX;
+      } else {
+        if (!containerRef.current) return;
+        const container = containerRef.current;
+        const rect = container.getBoundingClientRect();
+        newValue = ((e.clientX - rect.left) / rect.width) * 100;
+      }
+
+      const clampedValue = Math.max(minWidth, Math.min(maxWidth, newValue));
+      onResize(clampedValue);
     },
-    [isDragging, setDragScale, minWidth, maxWidth],
+    [isDragging, onResize, minWidth, maxWidth, mode],
   );
 
   const handleMouseUp = useCallback(() => {
