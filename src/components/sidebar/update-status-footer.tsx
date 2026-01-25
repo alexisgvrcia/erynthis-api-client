@@ -1,5 +1,5 @@
 import { useAutoUpdater } from "@/hooks/use-auto-updater";
-import { Loader2, Download, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import { Download, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
 
 const UpdateStatusFooter = () => {
     const { status, progress, error, check, install, restart } = useAutoUpdater();

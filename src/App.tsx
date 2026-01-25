@@ -27,7 +27,7 @@ const App = () => {
     setDragScale,
     isDragging,
     setIsDragging,
-    minWidth: 10,
+    minWidth: 30,
     maxWidth: 90,
   });
 

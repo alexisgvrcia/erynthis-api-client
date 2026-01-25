@@ -147,9 +147,6 @@ const BodyTab = ({ className }: BodyTabProps) => {
             <p className="text-sm font-medium text-foreground">
               No body content
             </p>
-            <p className="text-xs text-center mt-1 opacity-70">
-              This request will be sent without a body
-            </p>
           </div>
         );
 
