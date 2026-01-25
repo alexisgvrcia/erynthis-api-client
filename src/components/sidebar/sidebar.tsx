@@ -366,13 +366,6 @@ const Sidebar = ({ className }: SidebarProps) => {
                 <p className="text-xs mb-4">
                   Create your first HTTP request or folder
                 </p>
-                <button
-                  type="button"
-                  onClick={handleCreateRequest}
-                  className="px-4 py-2 btn-primary rounded-md text-xs hover:opacity-90"
-                >
-                  Create Request
-                </button>
               </div>
             </div>
           )}
