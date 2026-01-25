@@ -41,7 +41,7 @@ export const useDragResize = ({
       const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newLeftWidth));
       setDragScale(clampedWidth);
     },
-    [isDragging, setDragScale, minWidth, maxWidth, containerRef],
+    [isDragging, setDragScale, minWidth, maxWidth],
   );
 
   const handleMouseUp = useCallback(() => {

@@ -20,25 +20,6 @@ export const useAutoUpdater = () => {
   const [progress, setProgress] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
 
-  const check = useCallback(async () => {
-    try {
-      setStatus("CHECKING");
-      setError(null);
-      const update = await checkForUpdates();
-      if (update) {
-        setUpdateAvailable(update);
-        setStatus("AVAILABLE");
-        handleInstall(update);
-      } else {
-        setStatus("UP_TO_DATE");
-        setTimeout(() => setStatus("IDLE"), 3000);
-      }
-    } catch {
-      setError("Failed to check for updates");
-      setStatus("ERROR");
-    }
-  }, []);
-
   const handleInstall = useCallback(async (update: Update) => {
     try {
       setStatus("DOWNLOADING");
@@ -70,6 +51,25 @@ export const useAutoUpdater = () => {
       setStatus("ERROR");
     }
   }, []);
+
+  const check = useCallback(async () => {
+    try {
+      setStatus("CHECKING");
+      setError(null);
+      const update = await checkForUpdates();
+      if (update) {
+        setUpdateAvailable(update);
+        setStatus("AVAILABLE");
+        handleInstall(update);
+      } else {
+        setStatus("UP_TO_DATE");
+        setTimeout(() => setStatus("IDLE"), 3000);
+      }
+    } catch {
+      setError("Failed to check for updates");
+      setStatus("ERROR");
+    }
+  }, [handleInstall]);
 
   const install = useCallback(async () => {
     if (updateAvailable) {
