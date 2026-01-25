@@ -85,7 +85,7 @@ const TitleBar = () => {
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
-            className="flex h-7 w-7 items-center justify-center hover:bg-primary/10 rounded mr-1"
+            className="flex h-7 w-7 items-center justify-center rounded mr-1"
           >
             <Settings className="h-3.5 w-3.5 text-muted hover:text-foreground" />
           </button>

@@ -1,8 +1,9 @@
 import { Check, History, Trash2 } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useState, useRef } from "react";
 import Tooltip from "@/components/ui/tooltip";
 import type { DropdownOption } from "@/types/data";
 import { cn } from "@/utils";
+import { useOutsideClick } from "@/hooks/use-outside-click";
 
 interface HistoryMenuProps {
   options: DropdownOption[];
@@ -27,20 +28,7 @@ const HistoryMenu = memo(
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const handleClickOutside = useCallback((event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    }, []);
-
-    useEffect(() => {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () =>
-        document.removeEventListener("mousedown", handleClickOutside);
-    }, [handleClickOutside]);
+    useOutsideClick(dropdownRef, () => setIsOpen(false), isOpen);
 
     const handleOptionClick = useCallback(
       (optionValue: string) => {
