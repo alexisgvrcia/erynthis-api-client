@@ -9,6 +9,7 @@ use commands::{make_http_request, parse_form_data_command};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             menu::init(app)?;

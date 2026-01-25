@@ -1,24 +1,12 @@
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { platform } from "@tauri-apps/plugin-os";
 import { Maximize2, Minimize2, Minus, Settings, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { usePlatform } from "@/hooks/use-platform";
 import SettingsModal from "@/components/settings/settings-modal";
 
 const TitleBar = () => {
-  const [currentPlatform, setCurrentPlatform] = useState<string>(() => {
-    if (typeof navigator !== "undefined") {
-      if (navigator.userAgent.includes("Mac")) {
-        return "macos";
-      } else if (navigator.userAgent.includes("Linux")) {
-        return "linux";
-      } else {
-        return "windows";
-      }
-    }
-    return "other";
-  });
-
+  const currentPlatform = usePlatform();
   const [isMaximized, setIsMaximized] = useState(false);
   const [currentWindow, setCurrentWindow] = useState<any>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -27,13 +15,6 @@ const TitleBar = () => {
     const initWindow = async () => {
       const window = getCurrentWindow();
       setCurrentWindow(window);
-
-      try {
-        const platformName = platform();
-        setCurrentPlatform(platformName);
-      } catch (error) {
-        console.error("Error getting platform:", error);
-      }
 
       try {
         const maximized = await window.isMaximized();

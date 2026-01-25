@@ -83,12 +83,19 @@ const RequestItem = ({
       {dragPosition === "top" && (
         <div className="absolute -top-0.5 left-0 right-0 h-0.5 bg-primary z-50 pointer-events-none" />
       )}
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={handleClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            handleClick();
+            e.preventDefault();
+          }
+        }}
         onMouseDown={handleDragStart}
         className={cn(
-          "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left transition-colors",
+          "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20",
           isActive
             ? "bg-primary/5 text-foreground"
             : "hover:bg-muted/5 text-muted-foreground hover:text-foreground",
@@ -125,7 +132,7 @@ const RequestItem = ({
             </button>
           </Tooltip>
         </div>
-      </button>
+      </div>
       {dragPosition === "bottom" && (
         <div className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-primary z-50 pointer-events-none" />
       )}
