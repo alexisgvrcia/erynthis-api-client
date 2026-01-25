@@ -79,13 +79,13 @@ const SidebarHeader = ({
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
-            <Tooltip content="Add" side="bottom">
+            <Tooltip content="Add" side="top">
               <button
                 type="button"
                 onClick={handleContextMenu}
-                className="p-1 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                className="p-1 rounded text-primary-foreground hover:bg-muted/10 transition-colors"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="text-primary h-3.5 w-3.5" />
               </button>
             </Tooltip>
           </div>
