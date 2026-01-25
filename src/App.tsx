@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu } from "lucide-react";
 import { useCallback, useState } from "react";
 import RequestPanel from "@/components/panels/request-panel";
@@ -13,7 +12,6 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { useHttpStore } from "@/store/http-store";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/utils";
-import { overlayAnimations, sidebarAnimations } from "@/utils/animations";
 
 const App = () => {
   const {
@@ -74,26 +72,22 @@ const App = () => {
         </div>
 
         <div className="md:hidden">
-          <AnimatePresence>
-            {sidebarExpanded && (
-              <motion.div
-                {...overlayAnimations}
-                className="fixed inset-x-0 bottom-0 top-7 z-30 bg-black/50"
-                onClick={toggleSidebar}
-              />
+          <div
+            className={cn(
+              "fixed inset-x-0 bottom-0 top-7 z-30 bg-black/50 transition-opacity duration-300 ease-out",
+              sidebarExpanded ? "opacity-100" : "opacity-0 pointer-events-none",
             )}
-          </AnimatePresence>
+            onClick={toggleSidebar}
+          />
 
-          <AnimatePresence>
-            {sidebarExpanded && (
-              <motion.div
-                {...sidebarAnimations.mobile}
-                className="fixed left-0 top-9 bottom-0 z-40 w-80 min-w-72 max-w-[90%]"
-              >
-                <Sidebar className="h-full shadow-xl" />
-              </motion.div>
+          <div
+            className={cn(
+              "fixed left-0 top-9 bottom-0 z-40 w-80 min-w-72 max-w-[90%] transition-transform duration-300 ease-out",
+              sidebarExpanded ? "translate-x-0" : "-translate-x-full",
             )}
-          </AnimatePresence>
+          >
+            <Sidebar className="h-full shadow-xl" />
+          </div>
         </div>
 
         <div className="flex-1 flex overflow-hidden min-h-0">
