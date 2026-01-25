@@ -114,9 +114,7 @@ const RequestItem = ({
             {request.request.method}
           </span>
 
-          <span className="text-xs truncate flex-1 min-w-0">
-            {displayText}
-          </span>
+          <span className="text-xs truncate flex-1 min-w-0">{displayText}</span>
 
           <Tooltip content="Delete">
             <button

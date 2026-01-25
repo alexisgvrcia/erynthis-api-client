@@ -2,8 +2,8 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Maximize2, Minimize2, Minus, Settings, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { usePlatform } from "@/hooks/use-platform";
 import SettingsModal from "@/components/settings/settings-modal";
+import { usePlatform } from "@/hooks/use-platform";
 
 const TitleBar = () => {
   const currentPlatform = usePlatform();
@@ -27,8 +27,8 @@ const TitleBar = () => {
     initWindow();
 
     const unlistenPromise = listen("open-settings", () => {
-        setIsSettingsOpen(true);
-      });
+      setIsSettingsOpen(true);
+    });
 
     return () => {
       unlistenPromise.then((unlisten) => unlisten());

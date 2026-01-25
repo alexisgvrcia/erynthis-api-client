@@ -10,7 +10,8 @@ const getFallbackPlatform = (): Platform => {
 };
 
 export const usePlatform = () => {
-  const [currentPlatform, setCurrentPlatform] = useState<Platform>(getFallbackPlatform);
+  const [currentPlatform, setCurrentPlatform] =
+    useState<Platform>(getFallbackPlatform);
 
   useEffect(() => {
     try {
@@ -38,4 +39,3 @@ export const isLinux = () => {
   const platform = usePlatform();
   return platform === "linux";
 };
-  

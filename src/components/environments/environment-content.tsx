@@ -42,7 +42,9 @@ const EnvironmentContent = ({
   const renderEmptyState = () => (
     <div className="flex flex-col items-center justify-center h-full py-12">
       <Settings className="h-8 w-8 mx-auto mb-3 text-muted opacity-50" />
-      <p className="text-xs font-medium text-foreground">Select an Environment</p>
+      <p className="text-xs font-medium text-foreground">
+        Select an Environment
+      </p>
     </div>
   );
 

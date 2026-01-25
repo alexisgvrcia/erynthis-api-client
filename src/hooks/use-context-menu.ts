@@ -51,15 +51,18 @@ export const useContextMenu = (): UseContextMenuReturn => {
   }, []);
 
   const closeContextMenu = useCallback(() => {
-    setContextMenu(prev => ({
+    setContextMenu((prev) => ({
       ...prev,
       isOpen: false,
     }));
   }, []);
 
-  const handleContextMenu = useCallback((event: React.MouseEvent) => {
-    openContextMenu(event);
-  }, [openContextMenu]);
+  const handleContextMenu = useCallback(
+    (event: React.MouseEvent) => {
+      openContextMenu(event);
+    },
+    [openContextMenu],
+  );
 
   return {
     contextMenu,

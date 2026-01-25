@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { sendHttpRequest } from "@/services/http";
 import type {
-    BodyType,
+  BodyType,
   FolderItem,
   FormSubtype,
   RequestItem,
@@ -48,9 +48,7 @@ export interface HttpStore {
   setTimeout: (timeout: number) => void;
   setBody: (body: string) => void;
   setAuthType: (auth: string) => void;
-  setBodyType: (
-    bodyType: BodyType,
-  ) => void;
+  setBodyType: (bodyType: BodyType) => void;
   setTextSubtype: (textSubtype: TextSubtype) => void;
   setFormSubtype: (formSubtype: FormSubtype) => void;
   setBinaryFile: (file: File | null) => void;

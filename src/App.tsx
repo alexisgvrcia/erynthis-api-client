@@ -6,17 +6,24 @@ import ResponsePanel from "@/components/panels/response-panel";
 import Sidebar from "@/components/sidebar/sidebar";
 import TitleBar from "@/components/title-bar";
 import WelcomeScreen from "@/components/welcome";
+import { useAutoUpdater } from "@/hooks/use-auto-updater";
 import { useDragResize } from "@/hooks/use-drag-resize";
+import { useHotkeys } from "@/hooks/use-hotkeys";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { useHttpStore } from "@/store/http-store";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/utils";
 import { overlayAnimations, sidebarAnimations } from "@/utils/animations";
-import { useAutoUpdater } from "@/hooks/use-auto-updater";
-import { useHotkeys } from "@/hooks/use-hotkeys";
 
 const App = () => {
-  const { dragScale, setDragScale, sidebarWidth, setSidebarWidth, sidebarExpanded, toggleSidebar } = useUIStore();
+  const {
+    dragScale,
+    setDragScale,
+    sidebarWidth,
+    setSidebarWidth,
+    sidebarExpanded,
+    toggleSidebar,
+  } = useUIStore();
   const [activeTab, setActiveTab] = useState<"request" | "response">("request");
   const [isDragging, setIsDragging] = useState(false);
   const [isSidebarDragging, setIsSidebarDragging] = useState(false);
@@ -108,10 +115,7 @@ const App = () => {
 
         <div className="flex-1 flex overflow-hidden min-h-0">
           <div className="hidden md:flex h-full shrink-0">
-            <div
-              style={{ width: sidebarWidth }}
-              className="shrink-0 h-full"
-            >
+            <div style={{ width: sidebarWidth }} className="shrink-0 h-full">
               <Sidebar className="h-full" />
             </div>
             <button
@@ -163,9 +167,11 @@ const App = () => {
                   className={cn(
                     "flex-col min-w-0 h-full",
                     activeTab === "request" ? "flex" : "hidden",
-                    "md:flex md:w-[var(--req-width)] md:border-r md:border-border"
+                    "md:flex md:w-[var(--req-width)] md:border-r md:border-border",
                   )}
-                  style={{ "--req-width": `${dragScale}%` } as React.CSSProperties}
+                  style={
+                    { "--req-width": `${dragScale}%` } as React.CSSProperties
+                  }
                 >
                   <RequestPanel />
                 </div>
@@ -183,9 +189,13 @@ const App = () => {
                   className={cn(
                     "flex-col min-w-0 h-full",
                     activeTab === "response" ? "flex" : "hidden",
-                    "md:flex md:w-[var(--res-width)]"
+                    "md:flex md:w-[var(--res-width)]",
                   )}
-                  style={{ "--res-width": `${100 - dragScale}%` } as React.CSSProperties}
+                  style={
+                    {
+                      "--res-width": `${100 - dragScale}%`,
+                    } as React.CSSProperties
+                  }
                 >
                   <ResponsePanel />
                 </div>

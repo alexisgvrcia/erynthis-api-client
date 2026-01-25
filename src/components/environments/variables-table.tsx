@@ -21,8 +21,12 @@ const VariablesTable = ({
   if (!hasVariables) {
     return (
       <div className="text-center py-8">
-        <p className="text-xs font-medium text-foreground mb-0.5">No variables yet</p>
-        <p className="text-[10px] text-muted">Variables will appear here as you add them</p>
+        <p className="text-xs font-medium text-foreground mb-0.5">
+          No variables yet
+        </p>
+        <p className="text-[10px] text-muted">
+          Variables will appear here as you add them
+        </p>
       </div>
     );
   }
@@ -31,10 +35,22 @@ const VariablesTable = ({
     <table className="w-full" aria-label="Variables table">
       <thead>
         <tr className="text-[10px] font-medium text-muted uppercase tracking-wide border-b border-border">
-          <th scope="col" className="py-1.5 w-1/12 text-left" aria-label="Enabled" />
-          <th scope="col" className="py-1.5 w-5/12 text-left">Variable</th>
-          <th scope="col" className="py-1.5 w-5/12 text-left">Value</th>
-          <th scope="col" className="py-1.5 w-1/12 text-left" aria-label="Actions" />
+          <th
+            scope="col"
+            className="py-1.5 w-1/12 text-left"
+            aria-label="Enabled"
+          />
+          <th scope="col" className="py-1.5 w-5/12 text-left">
+            Variable
+          </th>
+          <th scope="col" className="py-1.5 w-5/12 text-left">
+            Value
+          </th>
+          <th
+            scope="col"
+            className="py-1.5 w-1/12 text-left"
+            aria-label="Actions"
+          />
         </tr>
       </thead>
       <tbody>

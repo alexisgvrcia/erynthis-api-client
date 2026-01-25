@@ -5,8 +5,8 @@ import {
   useEffect,
   useState,
 } from "react";
-import { useUIStore } from "@/store/ui-store";
 import { THEMES } from "@/constants/config";
+import { useUIStore } from "@/store/ui-store";
 import { hexToRgba } from "@/utils";
 
 type Theme = "light" | "dark" | "system";
@@ -80,7 +80,8 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
 
     const colors = (themeConfig.theme as any).colors || {};
 
-    const getColor = (key: string, fallback?: string) => colors[key] || fallback;
+    const getColor = (key: string, fallback?: string) =>
+      colors[key] || fallback;
 
     const bg = getColor("editor.background");
     if (bg) root.style.setProperty("--color-background", bg);
@@ -88,16 +89,24 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     const fg = getColor("editor.foreground");
     if (fg) root.style.setProperty("--color-foreground", fg);
 
-    const primary = getColor("activityBar.foreground") || getColor("textLink.foreground");
+    const primary =
+      getColor("activityBar.foreground") || getColor("textLink.foreground");
     if (primary) root.style.setProperty("--color-primary", primary);
 
-    const primaryFg = getColor("activityBarBadge.foreground") || (isDarkMode ? "#000000" : "#FFFFFF");
-    if (primaryFg) root.style.setProperty("--color-primary-foreground", primaryFg);
+    const primaryFg =
+      getColor("activityBarBadge.foreground") ||
+      (isDarkMode ? "#000000" : "#FFFFFF");
+    if (primaryFg)
+      root.style.setProperty("--color-primary-foreground", primaryFg);
 
-    const muted = getColor("tab.inactiveForeground") || getColor("descriptionForeground");
+    const muted =
+      getColor("tab.inactiveForeground") || getColor("descriptionForeground");
     if (muted) root.style.setProperty("--color-muted", muted);
 
-    const border = getColor("panel.border") || getColor("sideBar.border") || getColor("focusBorder");
+    const border =
+      getColor("panel.border") ||
+      getColor("sideBar.border") ||
+      getColor("focusBorder");
     if (border) {
       let borderColor = border;
       if (themeId.startsWith("vesper")) {
@@ -108,7 +117,6 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
       }
       root.style.setProperty("--color-border", borderColor);
     }
-
   }, [isDarkMode, settings.darkTheme, settings.lightTheme]);
 
   const value: ThemeContextType = {

@@ -2,8 +2,10 @@ import type React from "react";
 import { forwardRef } from "react";
 import { cn } from "@/utils";
 
-interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+interface InputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "size"
+> {
   size?: "xs" | "sm" | "md";
   variant?: "default" | "transparent";
   error?: boolean;

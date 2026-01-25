@@ -91,6 +91,7 @@ const Tooltip = ({
   return (
     <>
       <div
+        role="tooltip"
         ref={triggerRef}
         className="inline-block"
         onMouseEnter={showTooltip}
@@ -104,7 +105,7 @@ const Tooltip = ({
           <div
             id="tooltip-content"
             role="tooltip"
-            className={`fixed z-[9999] px-2 py-1 text-[10px] text-foreground bg-background border border-border rounded whitespace-nowrap shadow-md pointer-events-none ${getTransformStyles()}`}
+            className={`fixed z-1000 px-2 py-1 text-[10px] text-foreground bg-background border border-border rounded whitespace-nowrap shadow-md pointer-events-none ${getTransformStyles()}`}
             style={{
               left: `${position.x}px`,
               top: `${position.y}px`,

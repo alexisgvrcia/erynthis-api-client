@@ -1,9 +1,9 @@
 import { Trash2 } from "lucide-react";
 import { useCallback } from "react";
 import Input from "@/components/ui/input";
+import Tooltip from "@/components/ui/tooltip";
 import type { Variable } from "@/types/data";
 import { cn } from "@/utils";
-import Tooltip from "@/components/ui/tooltip";
 
 interface VariableRowProps {
   variable: Variable;
@@ -56,7 +56,9 @@ const VariableRow = ({
   return (
     <tr className="border-b border-border hover:bg-primary/5 transition-colors">
       <td className="py-2 pr-3">
-        <Tooltip content={`${variable.enabled ? "Disable" : "Enable"} variable`}>
+        <Tooltip
+          content={`${variable.enabled ? "Disable" : "Enable"} variable`}
+        >
           <button
             type="button"
             onClick={handleToggle}
@@ -69,7 +71,9 @@ const VariableRow = ({
             aria-label={`${variable.enabled ? "Disable" : "Enable"} variable ${variable.key || "unnamed"}`}
           >
             {variable.enabled && (
-              <span className="text-[9px] font-bold" aria-hidden="true">✓</span>
+              <span className="text-[9px] font-bold" aria-hidden="true">
+                ✓
+              </span>
             )}
           </button>
         </Tooltip>

@@ -133,7 +133,7 @@ const FolderItem = ({
           className={cn(
             "absolute inset-0 z-10 rounded-md",
             dragOverItem === folder.id &&
-            "bg-primary/10 border border-primary border-dashed",
+              "bg-primary/10 border border-primary border-dashed",
           )}
           data-drop-zone="true"
           data-folder-id={folder.id}
@@ -210,9 +210,7 @@ const FolderItem = ({
               onClick={handleToggle}
               aria-label={`${folder.expanded ? "Collapse" : "Expand"} folder: ${folder.name}`}
             >
-              <span
-                className="text-xs font-medium truncate text-foreground"
-              >
+              <span className="text-xs font-medium truncate text-foreground">
                 {folder.name}
               </span>
             </button>

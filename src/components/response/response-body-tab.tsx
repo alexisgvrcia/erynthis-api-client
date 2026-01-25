@@ -62,7 +62,7 @@ const ResponseBodyTab = memo(
         contentType.includes("text/html") ||
         (body
           ? body.trim().toLowerCase().startsWith("<!doctype html>") ||
-          body.trim().toLowerCase().startsWith("<html")
+            body.trim().toLowerCase().startsWith("<html")
           : false)
       );
     }, [responseData, getContentType]);
