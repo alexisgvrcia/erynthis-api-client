@@ -174,7 +174,7 @@ const App = () => {
                     } as React.CSSProperties
                   }
                 >
-                  <ResponsePanel />
+                  <ResponsePanel isDragging={isDragging} />
                 </div>
               </>
             ) : (

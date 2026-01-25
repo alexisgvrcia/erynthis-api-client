@@ -17,6 +17,7 @@ import {
 
 interface ResponsePanelProps {
   className?: string;
+  isDragging?: boolean;
 }
 
 const LoadingState = () => (
@@ -121,7 +122,7 @@ const ResponseTabs = memo<{
   );
 });
 
-const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
+const ResponsePanel = memo(({ className, isDragging = false }: ResponsePanelProps) => {
   const {
     getSelectedRequest,
     isLoading,
@@ -187,6 +188,7 @@ const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
             onViewModeChange={setBodyViewMode}
             onDeleteResponse={handleDeleteResponse}
             requestUrl={requestItem?.request.url || ""}
+            isDragging={isDragging}
           />
         );
       case "headers":
@@ -199,6 +201,7 @@ const ResponsePanel = memo(({ className }: ResponsePanelProps) => {
             onViewModeChange={setBodyViewMode}
             onDeleteResponse={handleDeleteResponse}
             requestUrl={requestItem?.request.url || ""}
+            isDragging={isDragging}
           />
         );
     }

@@ -1,3 +1,4 @@
+import { cn } from "@/utils";
 import { FileWarning, Trash2 } from "lucide-react";
 import { memo, useCallback } from "react";
 import SyntaxHighlighter from "@/components/syntax-highlighter";
@@ -15,6 +16,7 @@ interface ResponseBodyTabProps {
   onViewModeChange: (mode: BodyViewType) => void;
   onDeleteResponse: () => void;
   requestUrl: string;
+  isDragging?: boolean;
 }
 
 const ResponseBodyTab = memo(
@@ -24,6 +26,7 @@ const ResponseBodyTab = memo(
     onViewModeChange,
     onDeleteResponse,
     requestUrl,
+    isDragging = false,
   }: ResponseBodyTabProps) => {
     const processHtmlContent = useCallback(
       (htmlContent: string): string => {
@@ -100,10 +103,13 @@ const ResponseBodyTab = memo(
               />
             </div>
           </div>
-          <div className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 relative">
+            {isDragging && (
+              <div className="absolute inset-0 z-50 bg-transparent" />
+            )}
             <iframe
               srcDoc={processHtmlContent(responseData?.body || "")}
-              className="w-full h-full border-0"
+              className={cn("w-full h-full border-0", isDragging && "pointer-events-none")}
               sandbox="allow-scripts allow-same-origin"
               title="HTML Preview"
             />
