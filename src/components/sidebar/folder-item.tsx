@@ -183,7 +183,6 @@ const FolderItem = ({
                   handleSaveEdit();
                 }}
                 className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-primary transition-colors"
-                title="Save changes"
                 aria-label="Save folder name"
               >
                 <Check className="h-3 w-3" />
@@ -197,7 +196,6 @@ const FolderItem = ({
                   handleCancelEdit();
                 }}
                 className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
-                title="Cancel editing"
                 aria-label="Cancel editing"
               >
                 <X className="h-3 w-3" />
@@ -214,7 +212,6 @@ const FolderItem = ({
             >
               <span
                 className="text-xs font-medium truncate text-foreground"
-                title={folder.name}
               >
                 {folder.name}
               </span>
@@ -225,7 +222,6 @@ const FolderItem = ({
                 type="button"
                 onClick={handleStartEdit}
                 className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-all"
-                title="Edit folder name"
                 aria-label="Edit folder name"
               >
                 <Edit2 className="h-3 w-3" />
@@ -236,7 +232,6 @@ const FolderItem = ({
                 type="button"
                 onClick={handleDelete}
                 className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-all"
-                title="Delete folder"
                 aria-label="Delete folder"
               >
                 <Trash2 className="h-3 w-3" />

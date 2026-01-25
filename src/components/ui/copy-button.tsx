@@ -73,7 +73,6 @@ const CopyButton = memo(
           type="button"
           onClick={handleCopy}
           className={cn(getButtonClasses(), className)}
-          title={buttonTitle}
           disabled={isCopied}
         >
           <div className="relative">

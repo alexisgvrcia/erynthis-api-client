@@ -66,7 +66,6 @@ const VariableRow = ({
                 ? "bg-primary border-primary text-primary-foreground"
                 : "border-border hover:border-primary",
             )}
-            title={`${variable.enabled ? "Disable" : "Enable"} variable`}
             aria-label={`${variable.enabled ? "Disable" : "Enable"} variable ${variable.key || "unnamed"}`}
           >
             {variable.enabled && (
@@ -111,7 +110,6 @@ const VariableRow = ({
             type="button"
             onClick={handleDelete}
             className="p-0.5 rounded text-muted hover:text-destructive hover:bg-primary/10 transition-all"
-            title="Delete variable"
             aria-label={`Delete variable ${variable.key || "unnamed"}`}
           >
             <Trash2 className="h-3 w-3" />

@@ -107,7 +107,7 @@ const RequestItem = ({
             {request.request.method}
           </span>
 
-          <span className="text-xs truncate flex-1 min-w-0" title={displayText}>
+          <span className="text-xs truncate flex-1 min-w-0">
             {displayText}
           </span>
 
@@ -119,7 +119,6 @@ const RequestItem = ({
                 "p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors opacity-0 group-hover:opacity-100",
                 isDragging && "opacity-0 pointer-events-none",
               )}
-              title="Delete request"
               aria-label={`Delete request: ${displayText}`}
             >
               <Trash2 className="h-3 w-3" />

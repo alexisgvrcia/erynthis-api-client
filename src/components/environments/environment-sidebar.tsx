@@ -60,7 +60,6 @@ const EnvironmentSidebar = ({
             type="button"
             onClick={onNewEnvironment}
             className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
-            title="Create new environment"
             aria-label="Create new environment"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -119,7 +118,6 @@ const EnvironmentSidebar = ({
               type="button"
               onClick={(e) => handleDeleteClick(e, env.id)}
               className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-all"
-              title={`Delete environment: ${env.name}`}
               aria-label={`Delete environment: ${env.name}`}
             >
               <Trash2 className="h-3 w-3" />

@@ -108,7 +108,6 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
                     ? "bg-primary border-primary text-primary-foreground"
                     : "border-border hover:border-primary",
                 )}
-                title={`${param.enabled ? "Disable" : "Enable"} parameter`}
                 aria-label={`${param.enabled ? "Disable" : "Enable"} parameter ${param.key || "unnamed"}`}
               >
                 {param.enabled && (
@@ -161,7 +160,6 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
                   type="button"
                   onClick={() => removeParam(param.id)}
                   className="p-0.5 rounded text-muted hover:text-primary hover:bg-primary/10"
-                  title="Delete parameter"
                   aria-label={`Delete parameter ${param.key || "unnamed"}`}
                 >
                   <X className="h-3 w-3" />

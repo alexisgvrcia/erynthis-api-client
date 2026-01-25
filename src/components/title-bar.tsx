@@ -105,7 +105,6 @@ const TitleBar = () => {
             type="button"
             onClick={() => setIsSettingsOpen(true)}
             className="flex h-7 w-7 items-center justify-center transition-colors hover:bg-primary/10 rounded mr-1"
-            title="Settings"
           >
             <Settings className="h-3.5 w-3.5 text-muted hover:text-foreground" />
           </button>
@@ -116,7 +115,6 @@ const TitleBar = () => {
                 type="button"
                 onClick={handleMinimize}
                 className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
-                title="Minimize"
               >
                 <Minus className="h-3 w-3 text-muted" />
               </button>
@@ -124,7 +122,6 @@ const TitleBar = () => {
                 type="button"
                 onClick={handleToggleMaximize}
                 className="flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
-                title={isMaximized ? "Restore" : "Maximize"}
               >
                 {isMaximized ? (
                   <Minimize2 className="h-3 w-3 text-muted" />
@@ -136,7 +133,6 @@ const TitleBar = () => {
                 type="button"
                 onClick={handleClose}
                 className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary"
-                title="Close"
               >
                 <X className="h-3 w-3 text-muted group-hover:text-white" />
               </button>

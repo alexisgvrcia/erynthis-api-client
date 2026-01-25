@@ -141,7 +141,6 @@ const ResponseBodyTab = memo(
                 type="button"
                 onClick={onDeleteResponse}
                 className="p-1 rounded-md hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
-                title="Delete response"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

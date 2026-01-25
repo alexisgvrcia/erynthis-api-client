@@ -79,7 +79,6 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
                   ? "bg-primary border-primary text-primary-foreground"
                   : "border-border hover:border-primary",
               )}
-              title={`${header.enabled ? "Disable" : "Enable"} header`}
               aria-label={`${header.enabled ? "Disable" : "Enable"} header ${header.key || "unnamed"}`}
             >
               {header.enabled && (
@@ -131,7 +130,6 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
                 type="button"
                 onClick={() => removeHeader(header.id)}
                 className="p-0.5 rounded text-muted hover:text-primary hover:bg-primary/10"
-                title="Delete header"
                 aria-label={`Delete header ${header.key || "unnamed"}`}
               >
                 <X className="h-3 w-3" />

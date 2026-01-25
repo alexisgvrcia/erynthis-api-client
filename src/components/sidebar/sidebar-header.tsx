@@ -84,7 +84,6 @@ const SidebarHeader = ({
                 type="button"
                 onClick={handleContextMenu}
                 className="p-1 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                title="Add new item"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
