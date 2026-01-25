@@ -75,7 +75,7 @@ const TitleBar = () => {
         >
           <h1
             data-tauri-drag-region
-            className="text-[11px] font-medium text-primary select-none cursor-default"
+            className="text-xs font-medium text-primary select-none cursor-default"
           >
             Erynthis
           </h1>
@@ -113,7 +113,7 @@ const TitleBar = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary"
+                className="group flex h-7 w-9 items-center justify-center transition-colors hover:bg-primary/10"
               >
                 <X className="h-3 w-3 text-muted group-hover:text-white" />
               </button>
