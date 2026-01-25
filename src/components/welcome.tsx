@@ -22,11 +22,11 @@ const WelcomeScreen = () => {
         <div className="mt-8 grid gap-2 text-left">
           <div className="flex items-center justify-between text-xs text-foreground-primary">
             <span>New Request</span>
-            <span className="font-mono bg-muted/20 px-1.5 py-0.5 rounded border border-border flex items-center gap-1 min-h-[24px]">
+            <span className="font-mono bg-muted/20 px-1.5 py-0.5 rounded border border-border flex items-center gap-1 min-h-6">
               {mac ? (
                 <Command className="w-3 h-3" />
               ) : (
-                <span className="text-[10px] font-bold">Ctrl</span>
+                <span className="text-xs font-bold">Ctrl</span>
               )}
               <span>+</span>
               <span className="font-bold">N</span>
@@ -34,11 +34,11 @@ const WelcomeScreen = () => {
           </div>
           <div className="flex items-center justify-between text-xs text-foreground-primary">
             <span>Send Request</span>
-            <span className="font-mono bg-muted/20 px-1.5 py-0.5 rounded border border-border flex items-center gap-1 min-h-[24px]">
+            <span className="font-mono bg-muted/20 px-1.5 py-0.5 rounded border border-border flex items-center gap-1 min-h-6">
               {mac ? (
                 <Command className="w-3 h-3" />
               ) : (
-                <span className="text-[10px] font-bold">Ctrl</span>
+                <span className="text-xs font-bold">Ctrl</span>
               )}
               <span>+</span>
               <CornerDownLeft className="w-3 h-3" />

@@ -59,7 +59,7 @@ const EnvironmentSidebar = ({
           <button
             type="button"
             onClick={onNewEnvironment}
-            className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors"
+            className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground"
             aria-label="Create new environment"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ const EnvironmentSidebar = ({
         <button
           type="button"
           className={cn(
-            "w-full px-3 py-2 border-b border-border cursor-pointer transition-colors text-left",
+            "w-full px-3 py-2 border-b border-border cursor-pointer text-left",
             activeTab === "globals"
               ? "bg-primary/10 text-foreground"
               : "text-muted hover:bg-primary/5 hover:text-foreground",
@@ -89,7 +89,7 @@ const EnvironmentSidebar = ({
           <div
             key={env.id}
             className={cn(
-              "group relative border-b border-border transition-colors",
+              "group relative border-b border-border",
               activeTab === "environments" && selectedEnvId === env.id
                 ? "bg-primary/10 text-foreground"
                 : "text-muted hover:bg-primary/5 hover:text-foreground",
@@ -97,7 +97,7 @@ const EnvironmentSidebar = ({
           >
             <button
               type="button"
-              className="w-full px-3 py-2 cursor-pointer transition-colors text-left"
+              className="w-full px-3 py-2 cursor-pointer text-left"
               onClick={() => handleEnvironmentClick(env.id)}
               aria-label={`Environment: ${env.name}`}
             >
@@ -108,7 +108,7 @@ const EnvironmentSidebar = ({
                 >
                   {env.name}
                 </span>
-                <span className="text-[10px] text-muted mt-0.5 block">
+                <span className="text-xs text-muted mt-0.5 block">
                   {env.variables?.length || 0} variables
                 </span>
               </div>
@@ -117,7 +117,7 @@ const EnvironmentSidebar = ({
             <button
               type="button"
               onClick={(e) => handleDeleteClick(e, env.id)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-all"
+              className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive"
               aria-label={`Delete environment: ${env.name}`}
             >
               <Trash2 className="h-3 w-3" />

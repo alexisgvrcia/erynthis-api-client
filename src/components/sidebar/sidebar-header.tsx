@@ -1,4 +1,4 @@
-import { Folder, Plus, Settings } from "lucide-react";
+import { Folder, GlobeIcon, Plus } from "lucide-react";
 import { useCallback } from "react";
 import EnvironmentMenu from "@/components/menus/environment-menu";
 import type { ContextMenuItem } from "@/components/ui/context-menu";
@@ -50,7 +50,7 @@ const SidebarHeader = ({
     {
       id: "request",
       label: "HTTP Request",
-      icon: Settings,
+      icon: GlobeIcon,
       onClick: onCreateRequest,
     },
     {
@@ -83,7 +83,7 @@ const SidebarHeader = ({
               <button
                 type="button"
                 onClick={handleContextMenu}
-                className="p-1 rounded text-primary-foreground hover:bg-muted/10 transition-colors"
+                className="p-1 rounded text-primary-foreground hover:bg-muted/10"
               >
                 <Plus className="text-primary h-3.5 w-3.5" />
               </button>

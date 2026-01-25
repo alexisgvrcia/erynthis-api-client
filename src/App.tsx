@@ -66,7 +66,7 @@ const App = () => {
           <button
             type="button"
             onClick={toggleSidebar}
-            className="p-2 rounded-lg hover:bg-muted text-muted-foreground"
+            className="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -104,7 +104,7 @@ const App = () => {
             <button
               type="button"
               className={cn(
-                "w-[1px] bg-border hover:bg-primary/50 cursor-col-resize shrink-0 z-20",
+                "w-px bg-border hover:bg-primary/50 cursor-col-resize shrink-0 z-20",
                 isSidebarDragging && "bg-primary/50",
               )}
               onMouseDown={handleSidebarResizeMouseDown}
@@ -162,7 +162,7 @@ const App = () => {
                 <button
                   type="button"
                   className={cn(
-                    "hidden md:block w-[1px] bg-border hover:bg-primary/50 cursor-col-resize z-20",
+                    "hidden md:block w-px bg-border hover:bg-primary/50 cursor-col-resize z-20",
                     isDragging && "bg-primary/50",
                   )}
                   onMouseDown={handlePanelMouseDown}

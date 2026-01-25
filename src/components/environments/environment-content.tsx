@@ -85,7 +85,7 @@ const EnvironmentContent = ({
               {getTitle()}
             </h1>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] text-muted">
+              <span className="text-xs text-muted">
                 {activeTab === "environments" && selectedEnv
                   ? selectedEnv.variables?.length
                   : activeTab === "globals"
@@ -93,8 +93,8 @@ const EnvironmentContent = ({
                     : 0}{" "}
                 variables
               </span>
-              <span className="text-[10px] text-muted opacity-50">•</span>
-              <span className="text-[10px] text-muted">
+              <span className="text-xs text-muted opacity-50">•</span>
+              <span className="text-xs text-muted">
                 {activeTab === "environments" && selectedEnv
                   ? selectedEnv.variables?.filter((v) => v.enabled).length || 0
                   : activeTab === "globals"

@@ -54,7 +54,7 @@ const VariableRow = ({
   );
 
   return (
-    <tr className="border-b border-border hover:bg-primary/5 transition-colors">
+    <tr className="border-b border-border hover:bg-primary/5">
       <td className="py-2 pr-3">
         <Tooltip
           content={`${variable.enabled ? "Disable" : "Enable"} variable`}
@@ -63,7 +63,7 @@ const VariableRow = ({
             type="button"
             onClick={handleToggle}
             className={cn(
-              "w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-all",
+              "w-3.5 h-3.5 rounded-sm border flex items-center justify-center",
               variable.enabled
                 ? "bg-primary border-primary text-primary-foreground"
                 : "border-border hover:border-primary",
@@ -71,7 +71,7 @@ const VariableRow = ({
             aria-label={`${variable.enabled ? "Disable" : "Enable"} variable ${variable.key || "unnamed"}`}
           >
             {variable.enabled && (
-              <span className="text-[9px] font-bold" aria-hidden="true">
+              <span className="text-xs font-bold" aria-hidden="true">
                 ✓
               </span>
             )}
@@ -113,7 +113,7 @@ const VariableRow = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="p-0.5 rounded text-muted hover:text-destructive hover:bg-primary/10 transition-all"
+            className="p-0.5 rounded text-muted hover:text-destructive hover:bg-primary/10"
             aria-label={`Delete variable ${variable.key || "unnamed"}`}
           >
             <Trash2 className="h-3 w-3" />

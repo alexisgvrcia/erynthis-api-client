@@ -143,18 +143,18 @@ const FolderItem = ({
         />
       )}
 
-      <div className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-primary/5 transition-colors">
+      <div className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-primary/5">
         <button
           type="button"
-          className="p-0.5 hover:bg-primary/10 rounded transition-colors"
+          className="p-0.5 hover:bg-primary/10 rounded"
           onClick={handleToggle}
           aria-label={`${folder.expanded ? "Collapse" : "Expand"} folder: ${folder.name}`}
           aria-expanded={folder.expanded}
         >
           {folder.expanded ? (
-            <ChevronDown className="h-3 w-3 text-muted transition-transform" />
+            <ChevronDown className="h-3 w-3 text-muted" />
           ) : (
-            <ChevronRight className="h-3 w-3 text-muted transition-transform" />
+            <ChevronRight className="h-3 w-3 text-muted" />
           )}
         </button>
 
@@ -182,7 +182,7 @@ const FolderItem = ({
                   e.stopPropagation();
                   handleSaveEdit();
                 }}
-                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-primary transition-colors"
+                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-primary"
                 aria-label="Save folder name"
               >
                 <Check className="h-3 w-3" />
@@ -195,7 +195,7 @@ const FolderItem = ({
                   e.stopPropagation();
                   handleCancelEdit();
                 }}
-                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
+                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive"
                 aria-label="Cancel editing"
               >
                 <X className="h-3 w-3" />
@@ -219,7 +219,7 @@ const FolderItem = ({
               <button
                 type="button"
                 onClick={handleStartEdit}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-all"
+                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-foreground"
                 aria-label="Edit folder name"
               >
                 <Edit2 className="h-3 w-3" />
@@ -229,7 +229,7 @@ const FolderItem = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-all"
+                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive"
                 aria-label="Delete folder"
               >
                 <Trash2 className="h-3 w-3" />

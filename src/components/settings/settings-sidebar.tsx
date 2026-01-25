@@ -34,7 +34,7 @@ const SettingsSidebar = ({
             key={tab.id}
             type="button"
             className={cn(
-              "w-full px-3 py-2 cursor-pointer transition-colors text-left flex items-center gap-2",
+              "w-full px-3 py-2 cursor-pointer text-left flex items-center gap-2",
               activeTab === tab.id
                 ? "bg-primary/10 text-foreground"
                 : "text-muted hover:bg-primary/5 hover:text-foreground",

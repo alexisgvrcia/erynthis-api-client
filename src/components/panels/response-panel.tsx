@@ -108,9 +108,9 @@ const ResponseTabs = memo<{
           key={tab.id}
           onClick={() => onTabChange(tab.id)}
           className={cn(
-            "px-4 py-2 text-xs font-medium relative transition-colors duration-200",
+            "px-4 py-2 text-xs font-medium relative",
             activeTab === tab.id
-              ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-primary"
+              ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

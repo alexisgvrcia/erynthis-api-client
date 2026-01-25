@@ -268,7 +268,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
             onChange={handleTypeChange}
             placeholder="Select Type"
             className="w-32"
-            buttonClassName="h-8 text-xs px-2.5 transition-colors"
+            buttonClassName="h-8 text-xs px-2.5"
             optionsClassName="z-[60]"
           />
 
@@ -279,7 +279,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
               onChange={handleSubtypeChange}
               placeholder="Select Format"
               className="w-32"
-              buttonClassName="h-8 text-xs px-2.5 transition-colors"
+              buttonClassName="h-8 text-xs px-2.5"
               optionsClassName="z-[60]"
             />
           )}

@@ -18,7 +18,7 @@ const UpdateStatusFooter = () => {
           <button
             type="button"
             onClick={install}
-            className="h-7 w-full px-2 py-1 bg-primary text-primary-foreground rounded text-xs hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+            className="h-7 w-full px-2 py-1 bg-primary text-primary-foreground rounded text-xs hover:opacity-90 flex items-center justify-center gap-2"
           >
             <Download className="w-3.5 h-3.5" />
             Download & Install
@@ -37,7 +37,7 @@ const UpdateStatusFooter = () => {
           </div>
           <div className="h-1 w-full bg-secondary rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary transition-all duration-300 ease-out"
+              className="h-full bg-primary ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -53,7 +53,7 @@ const UpdateStatusFooter = () => {
           <button
             type="button"
             onClick={restart}
-            className="h-7 w-full px-2 py-1 bg-primary text-primary-foreground rounded text-xs hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+            className="h-7 w-full px-2 py-1 bg-primary text-primary-foreground rounded text-xs hover:opacity-90 flex items-center justify-center gap-2"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Restart now

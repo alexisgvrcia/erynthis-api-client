@@ -24,7 +24,7 @@ const VariablesTable = ({
         <p className="text-xs font-medium text-foreground mb-0.5">
           No variables yet
         </p>
-        <p className="text-[10px] text-muted">
+        <p className="text-xs text-muted">
           Variables will appear here as you add them
         </p>
       </div>
@@ -34,7 +34,7 @@ const VariablesTable = ({
   return (
     <table className="w-full" aria-label="Variables table">
       <thead>
-        <tr className="text-[10px] font-medium text-muted uppercase tracking-wide border-b border-border">
+        <tr className="text-xs font-medium text-muted uppercase tracking-wide border-b border-border">
           <th
             scope="col"
             className="py-1.5 w-1/12 text-left"

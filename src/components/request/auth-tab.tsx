@@ -46,7 +46,7 @@ const InputField = memo<{
             onChange={(e) => onChange(field, e.target.value)}
             placeholder={placeholder}
             rows={rows}
-            className="flex min-h-20 w-full rounded-md border border-border/60 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/10 hover:border-border disabled:cursor-not-allowed disabled:opacity-50 resize-y font-mono transition-colors"
+            className="flex min-h-20 w-full rounded-md border border-border/60 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary/10 hover:border-border disabled:cursor-not-allowed disabled:opacity-50 resize-y font-mono"
           />
         ) : (
           <Input
@@ -106,7 +106,7 @@ const BearerAuthForm = memo(
             value={credentials.tokenType}
             onChange={(value) => onCredentialChange("tokenType", value)}
             className="w-full"
-            buttonClassName="h-9 text-sm transition-colors border-border/60 hover:border-border focus:ring-1 focus:ring-primary/10"
+            buttonClassName="h-9 text-sm border-border/60 hover:border-border focus:ring-1 focus:ring-primary/10"
             showCheck={false}
           />
         </div>
@@ -141,7 +141,7 @@ const ApiKeyAuthForm = memo(
             value={credentials.apiKeyLocation}
             onChange={(value) => onCredentialChange("apiKeyLocation", value)}
             className="w-full"
-            buttonClassName="h-9 text-sm transition-colors border-border/60 hover:border-border focus:ring-1 focus:ring-primary/10"
+            buttonClassName="h-9 text-sm border-border/60 hover:border-border focus:ring-1 focus:ring-primary/10"
             showCheck={false}
           />
         </div>
@@ -447,7 +447,7 @@ const AuthTab = memo(({ className }: AuthTabProps) => {
             onChange={handleAuthTypeChange}
             placeholder="Select auth type"
             className="min-w-35"
-            buttonClassName="h-8 text-xs px-2.5 transition-colors"
+            buttonClassName="h-8 text-xs px-2.5"
             optionsClassName="z-[60]"
           />
         </div>

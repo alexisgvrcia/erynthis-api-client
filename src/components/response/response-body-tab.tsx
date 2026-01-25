@@ -86,7 +86,7 @@ const ResponseBodyTab = memo(
                     onViewModeChange(value as BodyViewType)
                   }
                   className="w-full"
-                  buttonClassName="h-8 text-xs px-2.5 transition-colors"
+                  buttonClassName="h-8 text-xs px-2.5"
                   optionsClassName="z-[60]"
                   showCheck={false}
                 />
@@ -124,7 +124,7 @@ const ResponseBodyTab = memo(
                   onViewModeChange(value as BodyViewType)
                 }
                 className="w-full"
-                buttonClassName="h-8 text-xs px-2.5 transition-colors"
+                buttonClassName="h-8 text-xs px-2.5"
                 optionsClassName="z-[60]"
                 showCheck={false}
               />
@@ -140,7 +140,7 @@ const ResponseBodyTab = memo(
               <button
                 type="button"
                 onClick={onDeleteResponse}
-                className="p-1 rounded-md hover:bg-primary/10 text-muted hover:text-destructive transition-colors"
+                className="p-1 rounded-md hover:bg-primary/10 text-muted hover:text-destructive"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

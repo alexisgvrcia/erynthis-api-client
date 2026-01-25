@@ -84,7 +84,7 @@ const NewEnvironmentModal = ({
       <button
         type="button"
         onClick={onClose}
-        className="px-3 py-1.5 bg-secondary text-muted rounded hover:bg-primary/10 hover:text-foreground text-xs font-medium transition-colors"
+        className="px-3 py-1.5 bg-secondary text-muted rounded hover:bg-primary/10 hover:text-foreground text-xs font-medium"
       >
         Cancel
       </button>
@@ -93,7 +93,7 @@ const NewEnvironmentModal = ({
         onClick={handleCreate}
         disabled={!isValidName || isDuplicate}
         className={cn(
-          "flex-1 px-3 py-1.5 rounded text-xs font-medium transition-colors",
+          "flex-1 px-3 py-1.5 rounded text-xs font-medium",
           isValidName && !isDuplicate
             ? "bg-primary text-primary-foreground hover:bg-primary/90"
             : "bg-secondary text-muted cursor-not-allowed opacity-50",
@@ -135,11 +135,9 @@ const NewEnvironmentModal = ({
             autoComplete="off"
             spellCheck={false}
           />
-          {error && (
-            <p className="mt-1 text-[10px] text-destructive">{error}</p>
-          )}
+          {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
           {!error && environmentName.trim() && (
-            <p className="mt-1 text-[10px] text-muted">
+            <p className="mt-1 text-xs text-muted">
               {isDuplicate
                 ? "An environment with this name already exists"
                 : `Environment "${environmentName.trim()}" will be created`}

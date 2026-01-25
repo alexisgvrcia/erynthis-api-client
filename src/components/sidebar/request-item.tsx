@@ -95,7 +95,7 @@ const RequestItem = ({
         }}
         onMouseDown={handleDragStart}
         className={cn(
-          "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20",
+          "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary/20",
           isActive
             ? "bg-primary/5 text-foreground"
             : "hover:bg-muted/5 text-muted-foreground hover:text-foreground",
@@ -107,7 +107,7 @@ const RequestItem = ({
         <div className="flex items-center gap-2">
           <span
             className={cn(
-              "text-[9px] px-1.5 py-0.5 rounded-sm font-semibold uppercase tracking-wider",
+              "text-xs px-1.5 py-0.5 rounded-sm font-semibold uppercase tracking-wider",
               "text-muted-foreground bg-muted/10",
             )}
           >
@@ -121,7 +121,7 @@ const RequestItem = ({
               type="button"
               onClick={handleDelete}
               className={cn(
-                "p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive transition-colors opacity-0 group-hover:opacity-100",
+                "p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive opacity-0 group-hover:opacity-100",
                 isDragging && "opacity-0 pointer-events-none",
               )}
               aria-label={`Delete request: ${displayText}`}

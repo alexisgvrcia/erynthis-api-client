@@ -172,7 +172,7 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
         {param.key && !isValidParamName(param.key) && (
           <tr>
             <td colSpan={5} className="py-1 pl-10">
-              <div className="text-[10px] text-primary flex items-center gap-1.5">
+              <div className="text-xs text-primary flex items-center gap-1.5">
                 <div className="w-1 h-1 bg-primary rounded-full" />
                 <span>
                   Invalid name. Use alphanumeric, hyphens, underscores.
@@ -237,11 +237,11 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
         <div className="px-4 py-3 border-t border-border/40 shrink-0 bg-muted/5">
           <div className="flex items-center gap-2 mb-2">
             <Link className="h-3 w-3 text-muted-foreground" />
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Generated URL
             </h4>
           </div>
-          <div className="p-2.5 bg-background rounded-md border border-border/40 hover:border-border/60 transition-colors">
+          <div className="p-2.5 bg-background rounded-md border border-border/40 hover:border-border/60">
             <code className="text-xs text-foreground break-all font-mono leading-relaxed block">
               {request.request.url || (
                 <span className="text-muted-foreground italic">

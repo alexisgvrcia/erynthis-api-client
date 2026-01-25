@@ -76,7 +76,7 @@ const HistoryMenu = memo(
           onClick={toggleDropdown}
           disabled={disabled}
           className={cn(
-            "p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground transition-colors shrink-0 flex items-center justify-center",
+            "p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground shrink-0 flex items-center justify-center",
             isOpen && "bg-primary/10 text-foreground",
             disabled && "opacity-50 cursor-not-allowed",
           )}
@@ -135,7 +135,7 @@ const HistoryMenu = memo(
                         <button
                           type="button"
                           onClick={(e) => handleDeleteClick(e, option.value)}
-                          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary/15 text-muted-foreground hover:text-primary transition-all"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary/15 text-muted-foreground hover:text-primary"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>

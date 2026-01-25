@@ -159,7 +159,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
               onChange={handleMethodChange}
               customDisplay={getCurrentDisplayMethod()}
               className="w-28"
-              buttonClassName="h-9 text-xs font-semibold text-foreground transition-colors"
+              buttonClassName="h-9 text-xs font-semibold text-foreground"
             />
           </div>
 
@@ -173,14 +173,14 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
                 onKeyDown={handleKeyPress}
                 placeholder="https://api.example.com/v1/resource"
                 variant="default"
-                className="h-9 pr-10 font-mono text-sm transition-colors focus:ring-1 focus:border-primary/40 placeholder:text-muted-foreground/50"
+                className="h-9 pr-10 font-mono text-sm focus:ring-1 focus:border-primary/40 placeholder:text-muted-foreground/50"
               />
               <div className="absolute right-1 top-1/2 -translate-y-1/2">
                 <Tooltip content="Send Request (Ctrl+Enter)" side="bottom">
                   <button
                     type="button"
                     onClick={handleExecuteRequest}
-                    className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background shadow-sm transition-all active:scale-95"
+                    className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background shadow-sm active:scale-95"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </button>
@@ -199,9 +199,9 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
               key={tab.id}
               onClick={() => setActiveRequestTab(tab.id)}
               className={cn(
-                "px-4 py-2 text-xs font-medium relative transition-colors duration-200",
+                "px-4 py-2 text-xs font-medium relative",
                 request.request.activeRequestTab === tab.id
-                  ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-primary"
+                  ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >

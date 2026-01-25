@@ -20,7 +20,7 @@ const AppearanceSection = () => {
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <p className="text-xs font-medium text-foreground">Mode</p>
-          <span className="text-[10px] text-muted">
+          <span className="text-xs text-muted">
             Select the application theme
           </span>
         </div>
@@ -37,7 +37,7 @@ const AppearanceSection = () => {
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <p className="text-xs font-medium text-foreground">Light Theme</p>
-          <span className="text-[10px] text-muted">
+          <span className="text-xs text-muted">
             Syntax highlighting for light mode
           </span>
         </div>
@@ -56,7 +56,7 @@ const AppearanceSection = () => {
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <p className="text-xs font-medium text-foreground">Dark Theme</p>
-          <span className="text-[10px] text-muted">
+          <span className="text-xs text-muted">
             Syntax highlighting for dark mode
           </span>
         </div>

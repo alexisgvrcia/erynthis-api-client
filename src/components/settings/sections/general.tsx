@@ -9,7 +9,7 @@ const GeneralSection = () => {
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <p className="text-xs font-medium text-foreground">Auto Update</p>
-          <span className="text-[10px] text-muted">
+          <span className="text-xs text-muted">
             Automatically download and install updates
           </span>
         </div>
