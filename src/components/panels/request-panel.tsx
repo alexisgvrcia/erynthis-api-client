@@ -180,7 +180,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
                   <button
                     type="button"
                     onClick={handleExecuteRequest}
-                    className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background shadow-sm active:scale-95"
+                    className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background active:scale-95"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </button>
