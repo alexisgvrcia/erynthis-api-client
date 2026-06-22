@@ -31,7 +31,7 @@ A modern, cross-platform API testing client built with Tauri, React, and TypeScr
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/gvrciary/erynthis-api-client.git
+   git clone https://github.com/alexisgvrcia/erynthis-api-client.git
    cd erynthis-api-client
    ```
 
@@ -52,4 +52,4 @@ A modern, cross-platform API testing client built with Tauri, React, and TypeScr
 
 ## License
 
-[![LICENSE - MIT by gvrciary](https://img.shields.io/badge/LICENSE-MIT-111111?style=for-the-badge&labelColor=111111&logo=open-source-initiative&logoColor=white)](LICENSE)
+[![LICENSE - MIT by alexisgvrcia](https://img.shields.io/badge/LICENSE-MIT-111111?style=for-the-badge&labelColor=111111&logo=open-source-initiative&logoColor=white)](LICENSE)
