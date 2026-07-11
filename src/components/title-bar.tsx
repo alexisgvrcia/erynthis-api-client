@@ -1,4 +1,5 @@
 import { listen } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, type Window } from "@tauri-apps/api/window";
 import {
   Maximize as Maximize2,
@@ -8,14 +9,17 @@ import {
   X,
 } from "reicon-react";
 import { useEffect, useState } from "react";
-import SettingsModal from "@/components/settings/settings-modal";
 import { usePlatform } from "@/hooks/use-platform";
 
-const TitleBar = () => {
+interface TitleBarProps {
+  title?: string;
+  showSettings?: boolean;
+}
+
+const TitleBar = ({ title = "Erynthis", showSettings = true }: TitleBarProps) => {
   const currentPlatform = usePlatform();
   const [isMaximized, setIsMaximized] = useState(false);
   const [currentWindow, setCurrentWindow] = useState<Window | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
     const initWindow = async () => {
@@ -32,14 +36,22 @@ const TitleBar = () => {
 
     initWindow();
 
-    const unlistenPromise = listen("open-settings", () => {
-      setIsSettingsOpen(true);
-    });
+    const unlistenPromise = showSettings
+      ? listen("open-settings", () => void openSettings())
+      : Promise.resolve(() => {});
 
     return () => {
       unlistenPromise.then((unlisten) => unlisten());
     };
-  }, []);
+  }, [showSettings]);
+
+  const openSettings = async () => {
+    try {
+      await invoke("open_settings");
+    } catch (error) {
+      console.error("Error opening settings:", error);
+    }
+  };
 
   const handleMinimize = async () => {
     try {
@@ -84,19 +96,21 @@ const TitleBar = () => {
             data-tauri-drag-region
             className="text-xs font-semibold tracking-[-0.01em] text-foreground select-none cursor-default"
           >
-            Erynthis
+            {title}
           </h1>
         </div>
 
         <div className="flex items-center">
-          <button
-            type="button"
-            onClick={() => setIsSettingsOpen(true)}
-            className="flex h-7 w-7 items-center justify-center rounded-md mr-1 text-muted hover:text-foreground hover:bg-secondary"
-            aria-label="Open settings"
-          >
-            <Settings className="h-3.5 w-3.5" />
-          </button>
+          {showSettings && (
+            <button
+              type="button"
+              onClick={openSettings}
+              className="flex h-7 w-7 items-center justify-center rounded-md mr-1 text-muted hover:text-foreground hover:bg-secondary"
+              aria-label="Open settings"
+            >
+              <Settings className="h-3.5 w-3.5" />
+            </button>
+          )}
 
           {isLinux && (
             <div className="flex items-center ml-2">
@@ -132,11 +146,6 @@ const TitleBar = () => {
           )}
         </div>
       </div>
-
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
     </>
   );
 };

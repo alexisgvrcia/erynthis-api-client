@@ -173,7 +173,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
                 onKeyDown={handleKeyPress}
                 placeholder="https://api.example.com/v1/resource"
                 variant="default"
-                className="h-9 pr-10 font-mono text-sm focus:ring-1 focus:border-primary/40 placeholder:text-muted-foreground/50"
+                className="h-9 pr-10 font-mono text-sm transition-none focus:ring-1 focus:border-primary/40 placeholder:text-muted-foreground/50"
               />
               <div className="absolute right-1 top-1/2 -translate-y-1/2">
                 <Tooltip content="Send Request (Ctrl+Enter)" side="bottom">
@@ -236,7 +236,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md",
                 isCustomMethodValid
-                  ? "bg-foreground text-background"
+                  ? "bg-primary text-white hover:bg-primary/90"
                   : "bg-border text-muted cursor-not-allowed",
               )}
             >

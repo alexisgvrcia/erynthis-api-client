@@ -3,10 +3,12 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
 } from "react";
 import { THEMES } from "@/constants/config";
 import { useUIStore } from "@/store/ui-store";
+import type { Settings } from "@/types/data";
 import { hexToRgba } from "@/utils";
 
 type Theme = "light" | "dark" | "system";
@@ -27,6 +29,18 @@ interface ThemeProviderProps {
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const { settings, updateSettings } = useUIStore();
   const [systemTheme, setSystemTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const unlisten = listen<Partial<Settings>>("settings-changed", (event) => {
+      useUIStore.setState((state) => ({
+        settings: { ...state.settings, ...event.payload },
+      }));
+    });
+
+    return () => {
+      void unlisten.then((cleanup) => cleanup());
+    };
+  }, []);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -58,7 +72,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     settings.theme === "dark" ||
     (settings.theme === "system" && systemTheme === "dark");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(isDarkMode ? "dark" : "light");
@@ -148,3 +162,4 @@ export const useTheme = () => {
   }
   return context;
 };
+import { listen } from "@tauri-apps/api/event";

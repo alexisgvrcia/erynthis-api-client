@@ -30,10 +30,12 @@ export const useUIStore = create<UIStore>()(
         set({ sidebarWidth: Math.max(200, Math.min(500, width)) }),
       toggleSidebar: () =>
         set((state) => ({ sidebarExpanded: !state.sidebarExpanded })),
-      updateSettings: (settings) =>
+      updateSettings: (settings) => {
         set((state) => ({
           settings: { ...state.settings, ...settings },
-        })),
+        }));
+        void emit("settings-changed", settings);
+      },
     }),
     {
       name: "ui-store",
@@ -68,3 +70,4 @@ export const useUIStore = create<UIStore>()(
     },
   ),
 );
+import { emit } from "@tauri-apps/api/event";

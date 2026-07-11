@@ -1,5 +1,5 @@
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::{App, Emitter, Runtime};
+use tauri::{App, Runtime};
 
 pub fn init<R: Runtime>(app: &mut App<R>) -> tauri::Result<()> {
     let settings_i = MenuItem::with_id(app, "settings", "Settings", true, Some("CmdOrCtrl+,"))?;
@@ -64,7 +64,7 @@ pub fn init<R: Runtime>(app: &mut App<R>) -> tauri::Result<()> {
 
     app.on_menu_event(move |app_handle, event| {
         if event.id() == "settings" {
-             let _ = app_handle.emit("open-settings", ());
+            let _ = crate::show_settings(app_handle.clone());
         }
     });
 

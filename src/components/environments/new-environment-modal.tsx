@@ -95,7 +95,7 @@ const NewEnvironmentModal = ({
         className={cn(
           "flex-1 px-3 py-1.5 rounded text-xs font-medium",
           isValidName && !isDuplicate
-            ? "bg-foreground text-background"
+            ? "bg-primary text-white hover:bg-primary/90"
             : "bg-secondary text-muted cursor-not-allowed opacity-50",
         )}
       >

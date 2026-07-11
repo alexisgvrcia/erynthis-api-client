@@ -386,7 +386,7 @@ const Sidebar = ({ className }: SidebarProps) => {
               type="button"
               onClick={handleCreateFolder}
               disabled={!folderName.trim()}
-              className="px-4 py-2 text-sm font-medium bg-foreground text-background disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
+              className="px-4 py-2 text-sm font-medium bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
             >
               Create Folder
             </button>
