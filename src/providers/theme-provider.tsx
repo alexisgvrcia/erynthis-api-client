@@ -65,20 +65,28 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
 
     const themeId = isDarkMode ? settings.darkTheme : settings.lightTheme;
 
-    if (themeId && themeId.startsWith("erynthis")) {
-      root.style.removeProperty("--color-background");
-      root.style.removeProperty("--color-foreground");
-      root.style.removeProperty("--color-primary");
-      root.style.removeProperty("--color-primary-foreground");
-      root.style.removeProperty("--color-muted");
-      root.style.removeProperty("--color-border");
+    const managedProperties = [
+      "--color-background",
+      "--color-foreground",
+      "--color-secondary",
+      "--color-muted",
+      "--color-muted-foreground",
+      "--color-border",
+      "--color-destructive",
+      "--color-ring",
+    ];
+    for (const property of managedProperties) root.style.removeProperty(property);
+
+    if (themeId?.startsWith("erynthis")) {
       return;
     }
 
     const themeConfig = THEMES.find((t) => t.id === themeId);
     if (!themeConfig) return;
 
-    const colors = (themeConfig.theme as any).colors || {};
+    const colors = (
+      themeConfig.theme as { colors?: Record<string, string> }
+    ).colors ?? {};
 
     const getColor = (key: string, fallback?: string) =>
       colors[key] || fallback;
@@ -89,19 +97,21 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     const fg = getColor("editor.foreground");
     if (fg) root.style.setProperty("--color-foreground", fg);
 
-    const primary =
-      getColor("activityBar.foreground") || getColor("textLink.foreground");
-    if (primary) root.style.setProperty("--color-primary", primary);
-
-    const primaryFg =
-      getColor("activityBarBadge.foreground") ||
-      (isDarkMode ? "#000000" : "#FFFFFF");
-    if (primaryFg)
-      root.style.setProperty("--color-primary-foreground", primaryFg);
+    const secondary = getColor("sideBar.background") || getColor("editorWidget.background");
+    if (secondary) root.style.setProperty("--color-secondary", secondary);
 
     const muted =
       getColor("tab.inactiveForeground") || getColor("descriptionForeground");
-    if (muted) root.style.setProperty("--color-muted", muted);
+    if (muted) {
+      root.style.setProperty("--color-muted", muted);
+      root.style.setProperty("--color-muted-foreground", muted);
+    }
+
+    const destructive = getColor("errorForeground") || getColor("editorError.foreground");
+    if (destructive) root.style.setProperty("--color-destructive", destructive);
+
+    const ring = getColor("focusBorder");
+    if (ring) root.style.setProperty("--color-ring", ring);
 
     const border =
       getColor("panel.border") ||

@@ -1,4 +1,4 @@
-import { Folder, GlobeIcon, Plus } from "lucide-react";
+import { Folder, Globe as GlobeIcon, Plus } from "reicon-react";
 import { useCallback } from "react";
 import EnvironmentMenu from "@/components/menus/environment-menu";
 import type { ContextMenuItem } from "@/components/ui/context-menu";
@@ -64,7 +64,7 @@ const SidebarHeader = ({
 
   return (
     <>
-      <div className="px-2 py-2 border-b border-border shrink-0">
+      <div className="px-2 py-2 border-b border-border/60 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1 flex-1 min-w-0 mr-2">
             <EnvironmentMenu
@@ -83,9 +83,10 @@ const SidebarHeader = ({
               <button
                 type="button"
                 onClick={handleContextMenu}
-                className="p-1 rounded text-primary-foreground hover:bg-muted/10"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-primary hover:bg-background"
+                aria-label="Add request or folder"
               >
-                <Plus className="text-primary h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5" />
               </button>
             </Tooltip>
           </div>

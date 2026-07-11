@@ -1,4 +1,4 @@
-import { Check, History, Trash2 } from "lucide-react";
+import { Check, History, Trash2 } from "reicon-react";
 import { memo, useCallback, useState, useRef } from "react";
 import Tooltip from "@/components/ui/tooltip";
 import type { DropdownOption } from "@/types/data";
@@ -64,21 +64,24 @@ const HistoryMenu = memo(
           onClick={toggleDropdown}
           disabled={disabled}
           className={cn(
-            "p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground shrink-0 flex items-center justify-center",
-            isOpen && "bg-primary/10 text-foreground",
+            "p-1 rounded-md hover:bg-secondary text-muted hover:text-foreground shrink-0 flex items-center justify-center",
+            isOpen && "bg-secondary text-foreground",
             disabled && "opacity-50 cursor-not-allowed",
           )}
           title="Response history"
+          aria-label="Response history"
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
         >
           <History className="h-3.5 w-3.5" />
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-md shadow-lg z-50 w-56 py-1">
+          <div className="absolute top-full right-0 mt-1 bg-background border border-border rounded-lg shadow-lg z-50 w-56 p-1">
             <button
               type="button"
               onClick={handleClearAllClick}
-              className="w-full px-2.5 py-1.5 text-left text-xs font-medium text-destructive hover:bg-primary/10 flex items-center gap-2"
+              className="w-full px-2.5 py-1.5 rounded-md text-left text-xs font-medium text-destructive hover:bg-secondary flex items-center gap-2"
             >
               <Trash2 className="h-3.5 w-3.5 shrink-0" />
               <span>Delete all responses</span>
@@ -92,8 +95,8 @@ const HistoryMenu = memo(
                     <div
                       key={option.value}
                       className={cn(
-                        "group relative flex items-center w-full hover:bg-primary/10",
-                        value === option.value && "bg-primary/5",
+                        "group relative flex items-center w-full rounded-md hover:bg-secondary",
+                        value === option.value && "bg-secondary",
                       )}
                     >
                       <button
@@ -123,7 +126,8 @@ const HistoryMenu = memo(
                         <button
                           type="button"
                           onClick={(e) => handleDeleteClick(e, option.value)}
-                          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary/15 text-muted-foreground hover:text-primary"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-background text-muted-foreground hover:text-destructive"
+                          aria-label="Delete response"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>

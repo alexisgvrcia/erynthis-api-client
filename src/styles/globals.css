@@ -4,12 +4,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --color-background: oklch(0.96 0.005 275);
-    --color-foreground: oklch(0.25 0.01 275);
-    --color-primary: oklch(0.35 0.02 275);
-    --color-primary-foreground: oklch(0.98 0.005 275);
-    --color-muted: oklch(0.55 0.01 275);
-    --color-border: oklch(0.88 0.005 275);
+    --color-background: #f7f7f8;
+    --color-foreground: #202124;
+    --color-primary: #3762e3;
+    --color-secondary: #eeeef0;
+    --color-muted: #71717a;
+    --color-muted-foreground: #71717a;
+    --color-border: #dedee2;
+    --color-destructive: #dc2626;
+    --color-ring: #3762e3;
+    --font-mono: "Fira Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
@@ -18,17 +22,19 @@
 
 .dark {
     color-scheme: dark;
-    --color-background: oklch(0.12 0 0);
-    --color-foreground: oklch(0.78 0.01 275);
-    --color-primary: oklch(0.85 0.02 275);
-    --color-primary-foreground: oklch(0.12 0.005 275);
-    --color-muted: oklch(0.5 0.01 275);
-    --color-border: oklch(0.22 0.005 275);
+    --color-background: #111113;
+    --color-foreground: #e4e4e7;
+    --color-primary: #3762e3;
+    --color-secondary: #1c1c1f;
+    --color-muted: #92929b;
+    --color-muted-foreground: #92929b;
+    --color-border: #29292e;
+    --color-destructive: #f87171;
+    --color-ring: #5c7dea;
 }
 
 @layer base {
     html {
-        scroll-behavior: smooth;
         user-select: none;
         -webkit-user-select: none;
         -moz-user-select: none;
@@ -36,7 +42,7 @@
     }
 
     body {
-        font-family: "Fira Mono", sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background-color: var(--color-background);
         color: var(--color-foreground);
         text-rendering: optimizeLegibility;
@@ -45,6 +51,22 @@
         -webkit-text-size-adjust: 100%;
         -webkit-tap-highlight-color: transparent;
         overflow: hidden;
+    }
+
+    html,
+    #root {
+        background: var(--color-background);
+    }
+
+    button,
+    [role="button"] {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    [role="button"]:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--color-ring) 65%, transparent);
+        outline-offset: 2px;
     }
 
     *::-webkit-scrollbar {
@@ -105,5 +127,16 @@
     .syntax-highlighter * {
         user-select: text !important;
         -webkit-user-select: text !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

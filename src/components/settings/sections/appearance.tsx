@@ -1,4 +1,4 @@
-import { Laptop, Moon, Sun } from "lucide-react";
+import { Laptop, Moon, Sun } from "reicon-react";
 import Dropdown from "@/components/ui/drop-down";
 import { THEMES } from "@/constants/config";
 import { useTheme } from "@/providers/theme-provider";

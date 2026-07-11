@@ -1,4 +1,4 @@
-import { Send } from "lucide-react";
+import { Send } from "reicon-react";
 import { memo, useCallback, useMemo, useState } from "react";
 import AuthTab from "@/components/request/auth-tab";
 import BodyTab from "@/components/request/body-tab";
@@ -180,7 +180,8 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
                   <button
                     type="button"
                     onClick={handleExecuteRequest}
-                    className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background active:scale-95"
+                    className="h-7 w-7 rounded-md flex items-center justify-center text-white bg-primary hover:bg-primary/90"
+                    aria-label="Send request"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </button>
@@ -224,7 +225,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
             <button
               type="button"
               onClick={handleCustomMethodCancel}
-              className="px-3 py-1.5 text-xs font-medium text-foreground border border-border rounded-md hover:bg-primary/5"
+              className="px-3 py-1.5 text-xs font-medium text-foreground border border-border rounded-md hover:bg-secondary"
             >
               Cancel
             </button>
@@ -235,7 +236,7 @@ const RequestPanel = memo(({ className }: RequestPanelProps) => {
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md",
                 isCustomMethodValid
-                  ? "bg-primary text-primary-foreground hover:opacity-90"
+                  ? "bg-foreground text-background"
                   : "bg-border text-muted cursor-not-allowed",
               )}
             >

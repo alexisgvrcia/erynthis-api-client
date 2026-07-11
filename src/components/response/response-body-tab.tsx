@@ -1,5 +1,5 @@
 import { cn } from "@/utils";
-import { FileWarning, Trash2 } from "lucide-react";
+import { Trash2, TriangleWarning as FileWarning } from "reicon-react";
 import { memo, useCallback } from "react";
 import SyntaxHighlighter from "@/components/syntax-highlighter";
 import CopyButton from "@/components/ui/copy-button";
@@ -110,7 +110,7 @@ const ResponseBodyTab = memo(
             <iframe
               srcDoc={processHtmlContent(responseData?.body || "")}
               className={cn("w-full h-full border-0", isDragging && "pointer-events-none")}
-              sandbox="allow-scripts allow-same-origin"
+              sandbox="allow-scripts"
               title="HTML Preview"
             />
           </div>
@@ -146,7 +146,7 @@ const ResponseBodyTab = memo(
               <button
                 type="button"
                 onClick={onDeleteResponse}
-                className="p-1 rounded-md hover:bg-primary/10 text-muted hover:text-destructive"
+                className="p-1 rounded-md hover:bg-secondary text-muted hover:text-destructive"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

@@ -1,4 +1,4 @@
-import { FileWarning } from "lucide-react";
+import { TriangleWarning as FileWarning } from "reicon-react";
 import CopyButton from "@/components/ui/copy-button";
 import EmptyState from "@/components/ui/empty-state";
 import type { HttpResponse } from "@/types/http";
@@ -24,7 +24,7 @@ const ResponseHeadersTab = ({ responseData }: ResponseHeadersTabProps) => {
               {key}
             </span>
             <span className="text-muted/40 text-xs">:</span>
-            <span className="text-xs text-primary/80 truncate font-mono">
+            <span className="text-xs text-foreground/85 truncate font-mono">
               {value}
             </span>
           </div>

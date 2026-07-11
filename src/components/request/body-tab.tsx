@@ -1,4 +1,4 @@
-import { Upload } from "lucide-react";
+import { Upload } from "reicon-react";
 import { useCallback, useRef } from "react";
 import Dropdown from "@/components/ui/drop-down";
 import Input from "@/components/ui/input";
@@ -90,7 +90,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === "Tab") {
+      if (e.key === "Tab" && !e.shiftKey) {
         e.preventDefault();
         const textarea = e.currentTarget;
         const start = textarea.selectionStart;
@@ -134,7 +134,8 @@ const BodyTab = ({ className }: BodyTabProps) => {
       onChange={handleBodyChange}
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
-      className="w-full h-full min-h-80 p-4 bg-transparent border-0 text-foreground placeholder:text-muted-foreground text-sm font-mono resize-none focus:outline-none leading-relaxed"
+      aria-label="Request body"
+      className="w-full h-full min-h-80 p-4 bg-transparent border-0 text-foreground placeholder:text-muted-foreground text-sm font-mono resize-none focus-visible:outline-2 focus-visible:outline-ring/40 focus-visible:outline-offset-[-2px] leading-relaxed"
       spellCheck={false}
     />
   );
@@ -222,7 +223,7 @@ const BodyTab = ({ className }: BodyTabProps) => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 bg-primary/20 text-foreground rounded-md text-sm font-medium hover:opacity-90 shadow-sm active:scale-95"
+                className="px-4 py-2 bg-secondary text-foreground rounded-md text-sm font-medium hover:bg-border/70"
               >
                 {binaryFile ? "Change File" : "Select File"}
               </button>

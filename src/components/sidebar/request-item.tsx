@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "reicon-react";
 import { useCallback, useState } from "react";
 import Tooltip from "@/components/ui/tooltip";
 import type { ItemsType, RequestItem as RequestItemType } from "@/types/data";
@@ -95,10 +95,10 @@ const RequestItem = ({
         }}
         onMouseDown={handleDragStart}
         className={cn(
-          "group relative w-full px-2 py-1.5 rounded-md cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary/20",
+          "group relative w-full min-h-8 px-2 py-1.5 rounded-md cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-ring/30",
           isActive
-            ? "bg-primary/5 text-foreground"
-            : "hover:bg-muted/5 text-muted-foreground hover:text-foreground",
+            ? "bg-background text-foreground"
+            : "hover:bg-background text-muted-foreground hover:text-foreground",
           isDragged && "opacity-40",
           "select-none",
         )}
@@ -120,8 +120,9 @@ const RequestItem = ({
             <button
               type="button"
               onClick={handleDelete}
+              onMouseDown={(event) => event.stopPropagation()}
               className={cn(
-                "p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive opacity-0 group-hover:opacity-100",
+                "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex h-6 w-6 items-center justify-center rounded-md hover:bg-secondary text-muted hover:text-destructive transition-opacity",
                 isDragging && "opacity-0 pointer-events-none",
               )}
               aria-label={`Delete request: ${displayText}`}

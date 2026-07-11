@@ -2,20 +2,20 @@ import {
   Code,
   Database,
   File,
-  FileCode,
+  DocumentCode2 as FileCode,
   FileText,
   Globe,
   Grid,
-  Hash,
+  Hashtag as Hash,
   Key,
   Link,
-  LinkIcon,
+  Link as LinkIcon,
   Lock,
   Settings,
   Shield,
   Upload,
   User,
-} from "lucide-react";
+} from "reicon-react";
 import type { DropdownOption } from "@/types/data";
 
 export const httpMethods = [

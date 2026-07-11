@@ -1,5 +1,5 @@
-import { X } from "lucide-react";
-import { memo, useCallback, useEffect, useRef } from "react";
+import { X } from "reicon-react";
+import { memo, useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils";
 import Tooltip from "./tooltip";
@@ -34,6 +34,7 @@ const Modal = memo(
   }: ModalProps) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const backdropRef = useRef<HTMLDivElement>(null);
+    const titleId = useId();
 
     const handleKeyDown = useCallback(
       (e: KeyboardEvent) => {
@@ -47,6 +48,8 @@ const Modal = memo(
 
     useEffect(() => {
       if (isOpen) {
+        const previouslyFocused = document.activeElement as HTMLElement | null;
+        const previousOverflow = document.body.style.overflow;
         const handleDocumentClick = (e: MouseEvent) => {
           if (
             backdropRef.current &&
@@ -60,11 +63,13 @@ const Modal = memo(
         document.addEventListener("keydown", handleKeyDown);
         document.addEventListener("mousedown", handleDocumentClick);
         document.body.style.overflow = "hidden";
+        modalRef.current?.focus();
 
         return () => {
           document.removeEventListener("keydown", handleKeyDown);
           document.removeEventListener("mousedown", handleDocumentClick);
-          document.body.style.overflow = "";
+          document.body.style.overflow = previousOverflow;
+          previouslyFocused?.focus();
         };
       }
     }, [isOpen, handleKeyDown, closeOnBackdrop, onClose]);
@@ -89,24 +94,28 @@ const Modal = memo(
     return createPortal(
       <div
         ref={backdropRef}
-        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-100 p-4"
+        className="fixed inset-0 bg-black/35 flex items-center justify-center z-100 p-4"
       >
         <section
           ref={modalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
           className={cn(
-            "bg-background rounded-lg border border-border shadow-lg mx-4",
+            "bg-background rounded-xl border border-border shadow-xl mx-4 outline-none",
             getSizeClasses(),
             className,
           )}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+            <h3 id={titleId} className="text-sm font-semibold text-foreground text-balance">{title}</h3>
             {showCloseButton && (
               <Tooltip content="Close" side="bottom">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground"
+                  className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-secondary text-muted hover:text-foreground"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4" />
@@ -118,7 +127,7 @@ const Modal = memo(
           <div className={cn("p-4", contentClassName)}>{children}</div>
 
           {footer && (
-            <div className="flex justify-end items-center gap-2 px-4 py-3 border-t border-border bg-secondary">
+            <div className="flex justify-end items-center gap-2 px-4 py-3 border-t border-border bg-secondary rounded-b-xl">
               {footer}
             </div>
           )}

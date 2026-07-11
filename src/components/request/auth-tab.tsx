@@ -1,4 +1,4 @@
-import { Link as LinkIcon, Settings, Shield } from "lucide-react";
+import { Link as LinkIcon, Settings, Shield } from "reicon-react";
 import { memo, useCallback, useMemo } from "react";
 import Dropdown from "@/components/ui/drop-down";
 import EmptyState from "@/components/ui/empty-state";

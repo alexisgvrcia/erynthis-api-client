@@ -1,4 +1,4 @@
-import { Link, X } from "lucide-react";
+import { Link, X } from "reicon-react";
 import { useCallback, useEffect } from "react";
 import Input from "@/components/ui/input";
 import Tooltip from "@/components/ui/tooltip";
@@ -92,7 +92,7 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
       <>
         <tr
           key={param.id}
-          className="border-b border-border hover:bg-primary/5 group"
+          className="border-b border-border hover:bg-secondary/70 group"
         >
           <td className="py-2 pr-3 w-8 align-middle">
             <Tooltip
@@ -105,7 +105,7 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
                 className={cn(
                   "w-3.5 h-3.5 rounded-sm border flex items-center justify-center",
                   param.enabled
-                    ? "bg-primary border-primary text-primary-foreground"
+                    ? "bg-primary border-primary text-white"
                     : "border-border hover:border-primary",
                 )}
                 aria-label={`${param.enabled ? "Disable" : "Enable"} parameter ${param.key || "unnamed"}`}
@@ -159,7 +159,7 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
                 <button
                   type="button"
                   onClick={() => removeParam(param.id)}
-                  className="p-0.5 rounded text-muted hover:text-primary hover:bg-primary/10"
+                  className="p-0.5 rounded text-muted hover:text-destructive hover:bg-secondary"
                   aria-label={`Delete parameter ${param.key || "unnamed"}`}
                 >
                   <X className="h-3 w-3" />
@@ -172,8 +172,8 @@ const ParamsTab = ({ className }: ParamsTabProps) => {
         {param.key && !isValidParamName(param.key) && (
           <tr>
             <td colSpan={5} className="py-1 pl-10">
-              <div className="text-xs text-primary flex items-center gap-1.5">
-                <div className="w-1 h-1 bg-primary rounded-full" />
+              <div className="text-xs text-destructive flex items-center gap-1.5">
+                <div className="w-1 h-1 bg-destructive rounded-full" />
                 <span>
                   Invalid name. Use alphanumeric, hyphens, underscores.
                 </span>

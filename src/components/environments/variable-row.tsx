@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "reicon-react";
 import { useCallback } from "react";
 import Input from "@/components/ui/input";
 import Tooltip from "@/components/ui/tooltip";
@@ -54,7 +54,7 @@ const VariableRow = ({
   );
 
   return (
-    <tr className="border-b border-border hover:bg-primary/5">
+    <tr className="border-b border-border hover:bg-secondary/70">
       <td className="py-2 pr-3">
         <Tooltip
           content={`${variable.enabled ? "Disable" : "Enable"} variable`}
@@ -65,7 +65,7 @@ const VariableRow = ({
             className={cn(
               "w-3.5 h-3.5 rounded-sm border flex items-center justify-center",
               variable.enabled
-                ? "bg-primary border-primary text-primary-foreground"
+                ? "bg-primary border-primary text-white"
                 : "border-border hover:border-primary",
             )}
             aria-label={`${variable.enabled ? "Disable" : "Enable"} variable ${variable.key || "unnamed"}`}
@@ -113,7 +113,7 @@ const VariableRow = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="p-0.5 rounded text-muted hover:text-destructive hover:bg-primary/10"
+            className="p-0.5 rounded text-muted hover:text-destructive hover:bg-secondary"
             aria-label={`Delete variable ${variable.key || "unnamed"}`}
           >
             <Trash2 className="h-3 w-3" />

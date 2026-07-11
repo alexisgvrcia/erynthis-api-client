@@ -1,4 +1,4 @@
-import { CloudUpload } from "lucide-react";
+import { CloudUpload } from "reicon-react";
 import { memo, useMemo, useState } from "react";
 import HistoryMenu from "@/components/menus/history-menu";
 import ResponseBodyTab from "@/components/response/response-body-tab";

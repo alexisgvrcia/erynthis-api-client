@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "reicon-react";
 import { memo, useCallback, useEffect, useState } from "react";
 import { cn, copyToClipboard } from "@/utils";
 import Tooltip from "./tooltip";
@@ -59,10 +59,10 @@ const CopyButton = memo(
       const sizeClasses = size === "sm" ? "p-0.5" : "p-1";
 
       if (variant === "ghost") {
-        return `${baseClasses} ${sizeClasses} hover:bg-primary/10 text-muted hover:text-foreground`;
+        return `${baseClasses} ${sizeClasses} hover:bg-secondary text-muted hover:text-foreground`;
       }
 
-      return `${baseClasses} ${sizeClasses} hover:bg-primary/10 text-muted hover:text-foreground`;
+      return `${baseClasses} ${sizeClasses} hover:bg-secondary text-muted hover:text-foreground`;
     };
 
     const buttonTitle = isCopied ? "Copied" : title;
@@ -74,19 +74,25 @@ const CopyButton = memo(
           onClick={handleCopy}
           className={cn(getButtonClasses(), className)}
           disabled={isCopied}
+          aria-label={buttonTitle}
         >
           <div className="relative">
             <Copy
               className={cn(
                 getSizeClasses(),
-                isCopied ? "scale-0 opacity-0" : "scale-100 opacity-100",
+                "transition-[transform,opacity,filter] duration-200 [transition-timing-function:cubic-bezier(0.2,0,0,1)]",
+                isCopied
+                  ? "scale-25 opacity-0 blur-[4px]"
+                  : "scale-100 opacity-100 blur-0",
               )}
             />
             <Check
               className={cn(
                 getSizeClasses(),
-                "absolute inset-0 text-green-500",
-                isCopied ? "scale-100 opacity-100" : "scale-0 opacity-0",
+                "absolute inset-0 text-green-500 transition-[transform,opacity,filter] duration-200 [transition-timing-function:cubic-bezier(0.2,0,0,1)]",
+                isCopied
+                  ? "scale-100 opacity-100 blur-0"
+                  : "scale-25 opacity-0 blur-[4px]",
               )}
             />
           </div>

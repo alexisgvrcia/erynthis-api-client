@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { Menu } from "reicon-react";
 import { useCallback, useState } from "react";
 import RequestPanel from "@/components/panels/request-panel";
 import ResponsePanel from "@/components/panels/response-panel";
@@ -32,7 +32,7 @@ const App = () => {
 
   const {
     containerRef: panelContainerRef,
-    handleMouseDown: handlePanelMouseDown,
+    handlePointerDown: handlePanelPointerDown,
   } = useDragResize({
     onResize: setDragScale,
     isDragging,
@@ -42,7 +42,7 @@ const App = () => {
     mode: "percentage",
   });
 
-  const { handleMouseDown: handleSidebarResizeMouseDown } = useDragResize({
+  const { handlePointerDown: handleSidebarResizePointerDown } = useDragResize({
     onResize: setSidebarWidth,
     isDragging: isSidebarDragging,
     setIsDragging: setIsSidebarDragging,
@@ -64,7 +64,8 @@ const App = () => {
           <button
             type="button"
             onClick={toggleSidebar}
-            className="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground"
+            className="p-2 rounded-lg hover:bg-secondary text-muted-foreground"
+            aria-label="Toggle sidebar"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -72,17 +73,19 @@ const App = () => {
         </div>
 
         <div className="md:hidden">
-          <div
+          <button
+            type="button"
             className={cn(
-              "fixed inset-x-0 bottom-0 top-7 z-30 bg-black/50 transition-opacity duration-300 ease-out",
+              "fixed inset-x-0 bottom-0 top-9 z-30 bg-black/40 transition-opacity duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)]",
               sidebarExpanded ? "opacity-100" : "opacity-0 pointer-events-none",
             )}
             onClick={toggleSidebar}
+            aria-label="Close sidebar"
           />
 
           <div
             className={cn(
-              "fixed left-0 top-9 bottom-0 z-40 w-80 min-w-72 max-w-[90%] transition-transform duration-300 ease-out",
+              "fixed left-0 top-9 bottom-0 z-40 w-80 min-w-72 max-w-[90%] transition-transform duration-250 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
               sidebarExpanded ? "translate-x-0" : "-translate-x-full",
             )}
           >
@@ -98,15 +101,19 @@ const App = () => {
             <button
               type="button"
               className={cn(
-                "w-px bg-border hover:bg-primary/50 cursor-col-resize shrink-0 z-20",
-                isSidebarDragging && "bg-primary/50",
+                "group relative w-2 -mx-1 cursor-col-resize shrink-0 z-20 touch-none bg-transparent after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-border after:transition-colors",
+                isSidebarDragging
+                  ? "after:bg-primary"
+                  : "hover:after:bg-primary/60",
               )}
-              onMouseDown={handleSidebarResizeMouseDown}
+              onPointerDown={handleSidebarResizePointerDown}
+              data-resize-handle
+              aria-label="Resize sidebar"
             />
           </div>
 
           <div
-            className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0"
+            className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 bg-background"
             ref={panelContainerRef}
           >
             {activeRequestId ? (
@@ -156,10 +163,12 @@ const App = () => {
                 <button
                   type="button"
                   className={cn(
-                    "hidden md:block w-px bg-border hover:bg-primary/50 cursor-col-resize z-20",
-                    isDragging && "bg-primary/50",
+                    "hidden md:block group relative w-2 -mx-1 cursor-col-resize shrink-0 z-20 touch-none bg-transparent after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-border after:transition-colors",
+                    isDragging ? "after:bg-primary" : "hover:after:bg-primary/60",
                   )}
-                  onMouseDown={handlePanelMouseDown}
+                  onPointerDown={handlePanelPointerDown}
+                  data-resize-handle
+                  aria-label="Resize request and response panels"
                 />
 
                 <div

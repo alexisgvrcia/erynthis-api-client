@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "reicon-react";
 import { useCallback, useEffect } from "react";
 import Input from "@/components/ui/input";
 import Tooltip from "@/components/ui/tooltip";
@@ -63,7 +63,7 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
     (header: HttpHeader, index: number) => (
       <tr
         key={header.id}
-        className="border-b border-border hover:bg-primary/5 group"
+        className="border-b border-border hover:bg-secondary/70 group"
       >
         <td className="py-2 pr-3 w-8 align-middle">
           <Tooltip
@@ -76,7 +76,7 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
               className={cn(
                 "w-3.5 h-3.5 rounded-sm border flex items-center justify-center",
                 header.enabled
-                  ? "bg-primary border-primary text-primary-foreground"
+                  ? "bg-primary border-primary text-white"
                   : "border-border hover:border-primary",
               )}
               aria-label={`${header.enabled ? "Disable" : "Enable"} header ${header.key || "unnamed"}`}
@@ -129,7 +129,7 @@ const HeadersTab = ({ className }: HeadersTabProps) => {
               <button
                 type="button"
                 onClick={() => removeHeader(header.id)}
-                className="p-0.5 rounded text-muted hover:text-primary hover:bg-primary/10"
+                className="p-0.5 rounded text-muted hover:text-destructive hover:bg-secondary"
                 aria-label={`Delete header ${header.key || "unnamed"}`}
               >
                 <X className="h-3 w-3" />

@@ -6,7 +6,7 @@ import {
   Folder,
   Trash2,
   X,
-} from "lucide-react";
+} from "reicon-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Input from "@/components/ui/input";
 import Tooltip from "@/components/ui/tooltip";
@@ -122,16 +122,12 @@ const FolderItem = ({
     e.stopPropagation();
   }, []);
 
-  const handleEditBlur = useCallback(() => {
-    handleSaveEdit();
-  }, [handleSaveEdit]);
-
   return (
     <div className="mb-1 relative">
       {draggedItem?.type === "request" && (
         <div
           className={cn(
-            "absolute inset-0 z-10 rounded-md",
+            "absolute inset-x-0 top-0 h-8 z-10 rounded-md",
             dragOverItem === folder.id &&
               "bg-primary/10 border border-primary border-dashed",
           )}
@@ -143,10 +139,10 @@ const FolderItem = ({
         />
       )}
 
-      <div className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-primary/5">
+      <div className="group relative flex min-h-8 items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-background">
         <button
           type="button"
-          className="p-0.5 hover:bg-primary/10 rounded"
+          className="flex h-6 w-6 items-center justify-center hover:bg-secondary rounded-md"
           onClick={handleToggle}
           aria-label={`${folder.expanded ? "Collapse" : "Expand"} folder: ${folder.name}`}
           aria-expanded={folder.expanded}
@@ -168,7 +164,6 @@ const FolderItem = ({
               value={editingName}
               onChange={(e) => setEditingName(e.target.value)}
               onKeyDown={handleEditKeyDown}
-              onBlur={handleEditBlur}
               onClick={handleEditInputClick}
               className="flex-1 text-xs font-medium"
               variant="transparent"
@@ -182,7 +177,7 @@ const FolderItem = ({
                   e.stopPropagation();
                   handleSaveEdit();
                 }}
-                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-primary"
+                className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-background text-muted hover:text-primary"
                 aria-label="Save folder name"
               >
                 <Check className="h-3 w-3" />
@@ -195,7 +190,7 @@ const FolderItem = ({
                   e.stopPropagation();
                   handleCancelEdit();
                 }}
-                className="p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive"
+                className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-background text-muted hover:text-destructive"
                 aria-label="Cancel editing"
               >
                 <X className="h-3 w-3" />
@@ -219,7 +214,7 @@ const FolderItem = ({
               <button
                 type="button"
                 onClick={handleStartEdit}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-foreground"
+                className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex h-6 w-6 items-center justify-center rounded-md hover:bg-secondary text-muted hover:text-foreground transition-opacity"
                 aria-label="Edit folder name"
               >
                 <Edit2 className="h-3 w-3" />
@@ -229,7 +224,7 @@ const FolderItem = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive"
+                className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex h-6 w-6 items-center justify-center rounded-md hover:bg-secondary text-muted hover:text-destructive transition-opacity"
                 aria-label="Delete folder"
               >
                 <Trash2 className="h-3 w-3" />

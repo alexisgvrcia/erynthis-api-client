@@ -1,4 +1,4 @@
-import { Globe, Plus, Trash2 } from "lucide-react";
+import { Globe, Plus, Trash2 } from "reicon-react";
 import { useCallback } from "react";
 import type { Environment, EnvironmentScope } from "@/types/data";
 import { cn } from "@/utils";
@@ -59,7 +59,7 @@ const EnvironmentSidebar = ({
           <button
             type="button"
             onClick={onNewEnvironment}
-            className="p-1 rounded hover:bg-primary/10 text-muted hover:text-foreground"
+            className="p-1 rounded hover:bg-secondary text-muted hover:text-foreground"
             aria-label="Create new environment"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -73,8 +73,8 @@ const EnvironmentSidebar = ({
           className={cn(
             "w-full px-3 py-2 border-b border-border cursor-pointer text-left",
             activeTab === "globals"
-              ? "bg-primary/10 text-foreground"
-              : "text-muted hover:bg-primary/5 hover:text-foreground",
+              ? "bg-secondary text-foreground shadow-[inset_2px_0_var(--color-primary)]"
+              : "text-muted hover:bg-secondary/70 hover:text-foreground",
           )}
           onClick={handleGlobalsClick}
           aria-label="Global variables"
@@ -91,8 +91,8 @@ const EnvironmentSidebar = ({
             className={cn(
               "group relative border-b border-border",
               activeTab === "environments" && selectedEnvId === env.id
-                ? "bg-primary/10 text-foreground"
-                : "text-muted hover:bg-primary/5 hover:text-foreground",
+                ? "bg-secondary text-foreground shadow-[inset_2px_0_var(--color-primary)]"
+                : "text-muted hover:bg-secondary/70 hover:text-foreground",
             )}
           >
             <button
@@ -117,7 +117,7 @@ const EnvironmentSidebar = ({
             <button
               type="button"
               onClick={(e) => handleDeleteClick(e, env.id)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-primary/10 text-muted hover:text-destructive"
+              className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 p-0.5 rounded hover:bg-secondary text-muted hover:text-destructive"
               aria-label={`Delete environment: ${env.name}`}
             >
               <Trash2 className="h-3 w-3" />

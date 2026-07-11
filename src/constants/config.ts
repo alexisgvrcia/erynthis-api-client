@@ -1,4 +1,4 @@
-import { Palette, Settings } from "lucide-react";
+import { Palette, Settings } from "reicon-react";
 import type { ThemeRegistrationAny } from "shiki";
 import AppearanceSection from "@/components/settings/sections/appearance";
 import GeneralSection from "@/components/settings/sections/general";

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 
 interface UseDragResizeProps {
   onResize: (value: number) => void;
@@ -11,7 +11,7 @@ interface UseDragResizeProps {
 
 interface UseDragResizeReturn {
   containerRef: React.RefObject<HTMLDivElement | null>;
-  handleMouseDown: (e: React.MouseEvent) => void;
+  handlePointerDown: (e: React.PointerEvent<HTMLElement>) => void;
 }
 
 export const useDragResize = ({
@@ -24,57 +24,53 @@ export const useDragResize = ({
 }: UseDragResizeProps): UseDragResizeReturn => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
       e.preventDefault();
-      setIsDragging(true);
-    },
-    [setIsDragging],
-  );
+      if (isDragging) return;
 
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (!isDragging) return;
+      const handle = e.currentTarget;
+      const previousCursor = document.body.style.cursor;
+      const previousUserSelect = document.body.style.userSelect;
 
-      let newValue: number;
+      const handlePointerMove = (event: PointerEvent) => {
+        let newValue: number;
 
-      if (mode === "pixel") {
-        newValue = e.clientX;
-      } else {
-        if (!containerRef.current) return;
-        const container = containerRef.current;
-        const rect = container.getBoundingClientRect();
-        newValue = ((e.clientX - rect.left) / rect.width) * 100;
-      }
+        if (mode === "pixel") {
+          newValue = event.clientX;
+        } else {
+          if (!containerRef.current) return;
+          const rect = containerRef.current.getBoundingClientRect();
+          newValue = ((event.clientX - rect.left) / rect.width) * 100;
+        }
 
-      const clampedValue = Math.max(minWidth, Math.min(maxWidth, newValue));
-      onResize(clampedValue);
-    },
-    [isDragging, onResize, minWidth, maxWidth, mode],
-  );
+        onResize(Math.max(minWidth, Math.min(maxWidth, newValue)));
+      };
 
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
-  }, [setIsDragging]);
+      const stopDragging = () => {
+        handle.removeEventListener("pointermove", handlePointerMove);
+        handle.removeEventListener("pointerup", stopDragging);
+        handle.removeEventListener("pointercancel", stopDragging);
+        handle.removeEventListener("lostpointercapture", stopDragging);
+        document.body.style.cursor = previousCursor;
+        document.body.style.userSelect = previousUserSelect;
+        setIsDragging(false);
+      };
 
-  useEffect(() => {
-    if (isDragging) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
+      handle.setPointerCapture(e.pointerId);
+      handle.addEventListener("pointermove", handlePointerMove);
+      handle.addEventListener("pointerup", stopDragging);
+      handle.addEventListener("pointercancel", stopDragging);
+      handle.addEventListener("lostpointercapture", stopDragging);
       document.body.style.cursor = "col-resize";
       document.body.style.userSelect = "none";
-    }
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    };
-  }, [isDragging, handleMouseMove, handleMouseUp]);
+      setIsDragging(true);
+    },
+    [isDragging, maxWidth, minWidth, mode, onResize, setIsDragging],
+  );
 
   return {
     containerRef,
-    handleMouseDown,
+    handlePointerDown,
   };
 };

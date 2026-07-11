@@ -1,5 +1,5 @@
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface TooltipProps {
@@ -18,6 +18,7 @@ const Tooltip = ({
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
+  const tooltipId = useId();
 
   const calculatePosition = useCallback(() => {
     if (!triggerRef.current) return;
@@ -91,11 +92,13 @@ const Tooltip = ({
   return (
     <>
       <div
-        role="tooltip"
         ref={triggerRef}
+        aria-describedby={isVisible ? tooltipId : undefined}
         className="inline-block"
         onMouseEnter={showTooltip}
         onMouseLeave={hideTooltip}
+        onFocusCapture={showTooltip}
+        onBlurCapture={hideTooltip}
       >
         {children}
       </div>
@@ -103,9 +106,9 @@ const Tooltip = ({
         isVisible &&
         createPortal(
           <div
-            id="tooltip-content"
+            id={tooltipId}
             role="tooltip"
-            className={`fixed z-1000 px-2 py-1 text-xs text-foreground bg-background border border-border rounded whitespace-nowrap shadow-md pointer-events-none ${getTransformStyles()}`}
+            className={`fixed z-1000 px-2 py-1 text-xs text-foreground bg-background border border-border rounded-md whitespace-nowrap shadow-md pointer-events-none ${getTransformStyles()}`}
             style={{
               left: `${position.x}px`,
               top: `${position.y}px`,

@@ -84,7 +84,7 @@ const NewEnvironmentModal = ({
       <button
         type="button"
         onClick={onClose}
-        className="px-3 py-1.5 bg-secondary text-muted rounded hover:bg-primary/10 hover:text-foreground text-xs font-medium"
+        className="px-3 py-1.5 bg-secondary text-muted rounded-md hover:text-foreground text-xs font-medium"
       >
         Cancel
       </button>
@@ -95,7 +95,7 @@ const NewEnvironmentModal = ({
         className={cn(
           "flex-1 px-3 py-1.5 rounded text-xs font-medium",
           isValidName && !isDuplicate
-            ? "bg-primary text-primary-foreground hover:bg-primary/90"
+            ? "bg-foreground text-background"
             : "bg-secondary text-muted cursor-not-allowed opacity-50",
         )}
       >

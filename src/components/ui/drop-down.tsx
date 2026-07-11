@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "reicon-react";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import type { DropdownOption } from "@/types/data";
 import { cn } from "@/utils";
@@ -16,6 +16,7 @@ interface DropdownProps {
   showCheck?: boolean;
   showIcon?: boolean;
   customDisplay?: React.ReactNode;
+  id?: string;
 }
 
 const Dropdown = memo(
@@ -31,6 +32,7 @@ const Dropdown = memo(
     showCheck = true,
     showIcon = true,
     customDisplay,
+    id,
   }: DropdownProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -64,11 +66,14 @@ const Dropdown = memo(
     return (
       <div className={cn("relative", className)} ref={dropdownRef}>
         <button
+          id={id}
           type="button"
           onClick={toggleDropdown}
           disabled={disabled}
+          aria-expanded={isOpen}
+          aria-haspopup="listbox"
           className={cn(
-            "px-2.5 py-1.5 h-8 rounded-md border border-border/60 bg-background text-foreground text-xs font-medium cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary/10 hover:border-border flex items-center w-full",
+            "px-2.5 py-1.5 h-8 rounded-md border border-border bg-background text-foreground text-xs font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20 hover:border-border flex items-center w-full transition-[border-color,box-shadow] duration-150",
             customDisplay && typeof customDisplay !== "string"
               ? "justify-center"
               : "justify-between",
@@ -90,7 +95,7 @@ const Dropdown = memo(
           {!(customDisplay && typeof customDisplay !== "string") && (
             <ChevronDown
               className={cn(
-                "h-3.5 w-3.5 text-muted shrink-0 ml-1.5",
+                "h-3.5 w-3.5 text-muted shrink-0 ml-1.5 transition-transform duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)]",
                 isOpen && "rotate-180",
               )}
             />
@@ -100,21 +105,24 @@ const Dropdown = memo(
         {isOpen && !disabled && (
           <div
             className={cn(
-              "absolute top-full mt-1 bg-background border border-border rounded-md shadow-lg z-50 max-h-60 overflow-y-auto w-full py-1",
+              "absolute top-full mt-1 bg-background border border-border rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto w-full p-1",
               optionsClassName,
             )}
-          >
+              role="listbox"
+            >
             {options.map((option) => (
               <button
                 type="button"
                 key={option.value}
                 onClick={() => handleOptionClick(option.value)}
                 className={cn(
-                  "w-full px-2.5 py-1.5 text-left text-xs font-medium hover:bg-primary/10 flex items-center justify-between",
+                  "w-full px-2.5 py-1.5 rounded-md text-left text-xs font-medium hover:bg-secondary flex items-center justify-between",
                   value === option.value
-                    ? "bg-primary/10 text-foreground"
+                    ? "bg-secondary text-foreground"
                     : "text-foreground",
                 )}
+                role="option"
+                aria-selected={value === option.value}
               >
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   {showIcon && option.icon && (

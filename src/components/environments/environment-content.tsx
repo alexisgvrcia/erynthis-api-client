@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { Settings } from "reicon-react";
 import type { Environment, EnvironmentScope, Variable } from "@/types/data";
 import VariablesTable from "./variables-table";
 

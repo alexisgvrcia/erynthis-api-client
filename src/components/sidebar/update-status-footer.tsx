@@ -1,4 +1,9 @@
-import { AlertCircle, CheckCircle2, Download, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle as CheckCircle2,
+  Download,
+  Refresh as RefreshCw,
+} from "reicon-react";
 import { useAutoUpdater } from "@/hooks/use-auto-updater";
 
 const UpdateStatusFooter = () => {
@@ -18,7 +23,7 @@ const UpdateStatusFooter = () => {
           <button
             type="button"
             onClick={install}
-            className="h-7 w-full px-2 py-1 bg-primary text-primary-foreground rounded text-xs hover:opacity-90 flex items-center justify-center gap-2"
+            className="h-7 w-full px-2 py-1 bg-foreground text-background rounded-md text-xs flex items-center justify-center gap-2"
           >
             <Download className="w-3.5 h-3.5" />
             Download & Install
@@ -37,7 +42,7 @@ const UpdateStatusFooter = () => {
           </div>
           <div className="h-1 w-full bg-secondary rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary ease-out"
+              className="h-full bg-primary transition-[width] duration-200 ease-out motion-reduce:transition-none"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -53,7 +58,7 @@ const UpdateStatusFooter = () => {
           <button
             type="button"
             onClick={restart}
-            className="h-7 w-full px-2 py-1 bg-primary text-primary-foreground rounded text-xs hover:opacity-90 flex items-center justify-center gap-2"
+            className="h-7 w-full px-2 py-1 bg-foreground text-background rounded-md text-xs flex items-center justify-center gap-2"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Restart now

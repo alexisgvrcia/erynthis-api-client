@@ -18,15 +18,16 @@ export const useUIStore = create<UIStore>()(
     (set) => ({
       dragScale: 55,
       sidebarWidth: 320,
-      sidebarExpanded: true,
+      sidebarExpanded: false,
       settings: {
         theme: "light" as "light" | "dark" | "system",
         lightTheme: "erynthis-light",
         darkTheme: "erynthis-dark",
         autoUpdate: true,
       },
-      setDragScale: (scale) => set({ dragScale: scale }),
-      setSidebarWidth: (width) => set({ sidebarWidth: width }),
+      setDragScale: (scale) => set({ dragScale: Math.max(30, Math.min(90, scale)) }),
+      setSidebarWidth: (width) =>
+        set({ sidebarWidth: Math.max(200, Math.min(500, width)) }),
       toggleSidebar: () =>
         set((state) => ({ sidebarExpanded: !state.sidebarExpanded })),
       updateSettings: (settings) =>
@@ -42,16 +43,25 @@ export const useUIStore = create<UIStore>()(
         sidebarExpanded: state.sidebarExpanded,
         settings: state.settings,
       }),
-      merge: (persistedState: any, currentState) => {
+      merge: (persistedState: unknown, currentState) => {
+        const persisted = persistedState as Partial<UIStore>;
         return {
           ...currentState,
-          ...persistedState,
+          ...persisted,
+          dragScale: Math.max(
+            30,
+            Math.min(90, persisted.dragScale ?? currentState.dragScale),
+          ),
+          sidebarWidth: Math.max(
+            200,
+            Math.min(500, persisted.sidebarWidth ?? currentState.sidebarWidth),
+          ),
           settings: {
             theme: "light",
             lightTheme: "erynthis-light",
             darkTheme: "erynthis-dark",
             autoUpdate: true,
-            ...persistedState?.settings,
+            ...persisted.settings,
           },
         };
       },

@@ -140,7 +140,6 @@ const Sidebar = ({ className }: SidebarProps) => {
       const startX = e.clientX;
       const startY = e.clientY;
       let hasStartedDrag = false;
-      let lastValidTarget: HTMLElement | null = null;
 
       const sourceFolder =
         folders.find((folder) => folder.requests.includes(id))?.id || null;
@@ -154,14 +153,6 @@ const Sidebar = ({ className }: SidebarProps) => {
             hasStartedDrag = true;
             setDraggedItem({ type, id, sourceFolder });
             setIsDragging(true);
-          }
-        } else {
-          const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
-          const target = elementBelow?.closest(
-            "[data-drop-position]",
-          ) as HTMLElement;
-          if (target) {
-            lastValidTarget = target;
           }
         }
       };
@@ -178,13 +169,9 @@ const Sidebar = ({ className }: SidebarProps) => {
           const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
           if (elementBelow) {
             const dropZone = elementBelow.closest("[data-drop-zone]");
-            let requestTarget = elementBelow.closest(
+            const requestTarget = elementBelow.closest(
               "[data-drop-position]",
             ) as HTMLElement;
-
-            if (!requestTarget && lastValidTarget) {
-              requestTarget = lastValidTarget;
-            }
 
             if (dropZone) {
               const folderId = dropZone.getAttribute("data-folder-id");
@@ -304,7 +291,7 @@ const Sidebar = ({ className }: SidebarProps) => {
     <>
       <nav
         className={cn(
-          "h-full bg-background border-r border-border shadow-sm flex flex-col",
+          "h-full bg-secondary border-r border-border flex flex-col",
           className,
         )}
         onContextMenu={handleContextMenu}
@@ -391,7 +378,7 @@ const Sidebar = ({ className }: SidebarProps) => {
             <button
               type="button"
               onClick={handleCloseFolderModal}
-              className="px-4 py-2 text-sm font-medium text-muted-foreground btn-secondary rounded-md"
+              className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md"
             >
               Cancel
             </button>
@@ -399,7 +386,7 @@ const Sidebar = ({ className }: SidebarProps) => {
               type="button"
               onClick={handleCreateFolder}
               disabled={!folderName.trim()}
-              className="px-4 py-2 text-sm font-medium btn-primary disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
+              className="px-4 py-2 text-sm font-medium bg-foreground text-background disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
             >
               Create Folder
             </button>
