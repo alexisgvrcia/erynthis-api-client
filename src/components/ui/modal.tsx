@@ -1,5 +1,5 @@
 import { X } from "reicon-react";
-import { memo, useCallback, useEffect, useId, useRef } from "react";
+import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils";
 import Tooltip from "./tooltip";
@@ -35,6 +35,20 @@ const Modal = memo(
     const modalRef = useRef<HTMLDivElement>(null);
     const backdropRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
+    const [isMounted, setIsMounted] = useState(isOpen);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+      if (isOpen) {
+        setIsMounted(true);
+        const frame = window.requestAnimationFrame(() => setIsVisible(true));
+        return () => window.cancelAnimationFrame(frame);
+      }
+
+      setIsVisible(false);
+      const timer = window.setTimeout(() => setIsMounted(false), 160);
+      return () => window.clearTimeout(timer);
+    }, [isOpen]);
 
     const handleKeyDown = useCallback(
       (e: KeyboardEvent) => {
@@ -89,12 +103,15 @@ const Modal = memo(
       }
     };
 
-    if (!isOpen) return null;
+    if (!isMounted) return null;
 
     return createPortal(
       <div
         ref={backdropRef}
-        className="fixed inset-0 bg-black/35 flex items-center justify-center z-100 p-4"
+        className={cn(
+          "fixed inset-0 bg-black/35 flex items-center justify-center z-100 p-4 transition-opacity duration-[160ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)]",
+          isVisible ? "opacity-100" : "opacity-0 pointer-events-none",
+        )}
       >
         <section
           ref={modalRef}
@@ -103,7 +120,10 @@ const Modal = memo(
           aria-labelledby={titleId}
           tabIndex={-1}
           className={cn(
-            "bg-background rounded-xl border border-border shadow-xl mx-4 outline-none",
+            "bg-background rounded-xl border border-border shadow-xl mx-4 outline-none transition-[opacity,transform] duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)]",
+            isVisible
+              ? "opacity-100 translate-y-0 scale-100"
+              : "opacity-0 translate-y-2 scale-[0.98]",
             getSizeClasses(),
             className,
           )}
