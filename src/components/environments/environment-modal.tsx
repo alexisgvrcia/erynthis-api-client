@@ -220,10 +220,10 @@ const EnvironmentModal = ({ isOpen, onClose }: EnvironmentModalProps) => {
         onClose={onClose}
         title="Environment Manager"
         size="xl"
-        className="w-full max-w-3xl h-[80vh] flex flex-col"
-        contentClassName="p-0 flex-1 min-h-0"
+        className="w-full max-w-3xl h-[80vh] flex flex-col bg-secondary [&>div:first-child]:border-b-0"
+        contentClassName="p-2 flex-1 min-h-0 bg-secondary"
       >
-        <div className="flex h-full min-h-full">
+        <div className="flex h-full min-h-full gap-2">
           <EnvironmentSidebar
             environments={environments}
             activeTab={activeTab}
@@ -232,6 +232,7 @@ const EnvironmentModal = ({ isOpen, onClose }: EnvironmentModalProps) => {
             onEnvironmentSelect={handleEnvironmentSelect}
             onEnvironmentDelete={handleDeleteEnvironment}
             onNewEnvironment={handleOpenNewEnvModal}
+            className="rounded-none border-0"
           />
 
           <EnvironmentContent

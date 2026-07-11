@@ -77,7 +77,7 @@ const EnvironmentContent = ({
   };
 
   return (
-    <div className="flex-1 bg-background rounded-r-lg flex flex-col min-w-0">
+    <div className="flex-1 bg-background rounded-xl border border-border flex flex-col min-w-0 shadow-[0_1px_2px_rgb(0_0_0_/_0.08)]">
       <div className="px-4 py-3 border-b border-border shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex-1">

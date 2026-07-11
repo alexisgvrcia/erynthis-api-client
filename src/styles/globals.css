@@ -22,15 +22,15 @@
 
 .dark {
     color-scheme: dark;
-    --color-background: #111113;
+    --color-background: #171717;
     --color-foreground: #e4e4e7;
     --color-primary: #3762e3;
-    --color-secondary: #1c1c1f;
+    --color-secondary: #1c1c1c;
     --color-muted: #92929b;
     --color-muted-foreground: #92929b;
     --color-border: #29292e;
     --color-destructive: #f87171;
-    --color-ring: #5c7dea;
+    --color-ring: #3762e3;
 }
 
 @layer base {

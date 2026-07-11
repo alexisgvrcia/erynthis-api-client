@@ -86,7 +86,7 @@ const TitleBar = ({ title = "Erynthis", showSettings = true }: TitleBarProps) =>
     <>
       <div
         data-tauri-drag-region
-        className="relative z-50 flex select-none items-center justify-end bg-background border-b border-border shrink-0 h-9 px-2"
+        className="relative z-50 flex select-none items-center justify-end bg-secondary shrink-0 h-9 px-2"
       >
         <div
           data-tauri-drag-region

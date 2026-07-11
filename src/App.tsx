@@ -57,10 +57,10 @@ const App = () => {
 
   return (
     <ThemeProvider>
-      <div className="h-screen bg-background flex flex-col select-none overflow-hidden">
+      <div className="h-screen bg-secondary flex flex-col select-none overflow-hidden">
         <TitleBar />
 
-        <div className="md:hidden bg-background border-b border-border px-4 py-3 flex items-center justify-between shrink-0">
+        <div className="md:hidden bg-secondary border-b border-border px-4 py-3 flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={toggleSidebar}
@@ -93,29 +93,24 @@ const App = () => {
           </div>
         </div>
 
-        <div className="flex-1 flex overflow-hidden min-h-0">
+        <div className="flex-1 flex overflow-hidden min-h-0 md:gap-2 md:px-2 md:pb-2">
           <div className="hidden md:flex h-full shrink-0">
             <div style={{ width: sidebarWidth }} className="shrink-0 h-full">
               <Sidebar className="h-full" />
             </div>
+          </div>
+
+          <div
+            className="relative flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 bg-background md:rounded-xl md:border md:border-border md:shadow-[0_1px_2px_rgb(0_0_0_/_0.08)]"
+            ref={panelContainerRef}
+          >
             <button
               type="button"
-              className={cn(
-                "group relative w-2 -mx-1 cursor-col-resize shrink-0 z-20 touch-none bg-transparent after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-border after:transition-colors",
-                isSidebarDragging
-                  ? "after:bg-primary"
-                  : "hover:after:bg-primary/60",
-              )}
+              className="hidden md:block absolute inset-y-0 left-0 w-2 cursor-col-resize z-20 touch-none bg-transparent"
               onPointerDown={handleSidebarResizePointerDown}
               data-resize-handle
               aria-label="Resize sidebar"
             />
-          </div>
-
-          <div
-            className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 bg-background"
-            ref={panelContainerRef}
-          >
             {activeRequestId ? (
               <>
                 <div className="md:hidden bg-background border-b border-border px-4 shrink-0 relative z-10">
@@ -162,10 +157,7 @@ const App = () => {
 
                 <button
                   type="button"
-                  className={cn(
-                    "hidden md:block group relative w-2 -mx-1 cursor-col-resize shrink-0 z-20 touch-none bg-transparent after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-border after:transition-colors",
-                    isDragging ? "after:bg-primary" : "hover:after:bg-primary/60",
-                  )}
+                  className="hidden md:block relative w-2 -mx-1 cursor-col-resize shrink-0 z-20 touch-none bg-transparent"
                   onPointerDown={handlePanelPointerDown}
                   data-resize-handle
                   aria-label="Resize request and response panels"

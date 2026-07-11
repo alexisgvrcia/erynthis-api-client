@@ -15,13 +15,13 @@ const SettingsWindow = () => {
 
   return (
     <ThemeProvider>
-      <div className="h-screen min-h-0 bg-background flex flex-col overflow-hidden">
+      <div className="h-screen min-h-0 bg-secondary flex flex-col overflow-hidden">
         <TitleBar title="Settings" showSettings={false} />
-        <div className="flex flex-1 min-h-0">
+        <div className="flex flex-1 min-h-0 gap-2 p-2">
           <SettingsSidebar
             activeTab={activeTab}
             onTabChange={setActiveTab}
-            className="rounded-none"
+            className="rounded-none border-0"
           />
           <SettingsContent activeTab={activeTab} />
         </div>
