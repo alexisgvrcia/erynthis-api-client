@@ -38,6 +38,7 @@ const bumpVersion = (ver, type) => {
 const updateFiles = (ver) => {
   const pkgPath = resolve('package.json');
   const confPath = resolve('src-tauri/tauri.conf.json');
+  const cargoPath = resolve('src-tauri/Cargo.toml');
 
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
   pkg.version = ver;
@@ -46,6 +47,12 @@ const updateFiles = (ver) => {
   const conf = JSON.parse(readFileSync(confPath, 'utf-8'));
   conf.version = ver;
   writeFileSync(confPath, JSON.stringify(conf, null, 2) + '\n');
+
+  const cargo = readFileSync(cargoPath, 'utf-8').replace(
+    /^(version = )"[^"]+"$/m,
+    `$1"${ver}"`,
+  );
+  writeFileSync(cargoPath, cargo);
 
   log(`Updated files to v${ver}`, 'green');
 };
@@ -109,7 +116,7 @@ const confirm = (q) => new Promise((resolve) => {
     updateFiles(newVer);
     updateChangelog(newVer, commits);
 
-    exec('git add package.json src-tauri/tauri.conf.json CHANGELOG.md');
+    exec('git add package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json CHANGELOG.md');
     exec(`git commit -m "chore: release v${newVer}"`);
     log('Bumped version on dev', 'green');
 

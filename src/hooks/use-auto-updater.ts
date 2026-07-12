@@ -1,6 +1,7 @@
 import { relaunch } from "@tauri-apps/plugin-process";
 import type { Update } from "@tauri-apps/plugin-updater";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
+import { create } from "zustand";
 import { checkForUpdates } from "@/services/auto-updater";
 import { useUIStore } from "@/store/ui-store";
 
@@ -13,17 +14,20 @@ export type UpdateStatus =
   | "UP_TO_DATE"
   | "ERROR";
 
-export const useAutoUpdater = () => {
-  const { settings } = useUIStore();
-  const [updateAvailable, setUpdateAvailable] = useState<Update | null>(null);
-  const [status, setStatus] = useState<UpdateStatus>("IDLE");
-  const [progress, setProgress] = useState<number>(0);
-  const [error, setError] = useState<string | null>(null);
+interface AutoUpdaterStore {
+  updateAvailable: Update | null;
+  status: UpdateStatus;
+  progress: number;
+  error: string | null;
+  check: () => Promise<void>;
+  install: () => Promise<void>;
+  restart: () => Promise<void>;
+}
 
-  const handleInstall = useCallback(async (update: Update) => {
+const useAutoUpdaterStore = create<AutoUpdaterStore>((set, get) => {
+  const installUpdate = async (update: Update) => {
     try {
-      setStatus("DOWNLOADING");
-      setProgress(0);
+      set({ status: "DOWNLOADING", progress: 0 });
 
       let contentLength = 0;
       let downloaded = 0;
@@ -36,64 +40,60 @@ export const useAutoUpdater = () => {
           case "Progress":
             downloaded += event.data.chunkLength;
             if (contentLength > 0) {
-              setProgress(Math.round((downloaded / contentLength) * 100));
+              set({ progress: Math.round((downloaded / contentLength) * 100) });
             }
             break;
           case "Finished":
-            setStatus("DOWNLOADED");
+            set({ status: "DOWNLOADED" });
             break;
         }
       });
 
-      setStatus("DOWNLOADED");
+      set({ status: "DOWNLOADED" });
     } catch {
-      setError("Failed to install update");
-      setStatus("ERROR");
+      set({ error: "Failed to install update", status: "ERROR" });
     }
-  }, []);
-
-  const check = useCallback(async () => {
-    try {
-      setStatus("CHECKING");
-      setError(null);
-      const update = await checkForUpdates();
-      if (update) {
-        setUpdateAvailable(update);
-        setStatus("AVAILABLE");
-        handleInstall(update);
-      } else {
-        setStatus("UP_TO_DATE");
-        setTimeout(() => setStatus("IDLE"), 3000);
-      }
-    } catch {
-      setError("Failed to check for updates");
-      setStatus("ERROR");
-    }
-  }, [handleInstall]);
-
-  const install = useCallback(async () => {
-    if (updateAvailable) {
-      await handleInstall(updateAvailable);
-    }
-  }, [updateAvailable, handleInstall]);
-
-  const restart = useCallback(async () => {
-    await relaunch();
-  }, []);
-
-  useEffect(() => {
-    if (settings.autoUpdate) {
-      check();
-    }
-  }, [settings.autoUpdate, check]);
+  };
 
   return {
-    updateAvailable,
-    status,
-    progress,
-    error,
-    check,
-    install,
-    restart,
+    updateAvailable: null,
+    status: "IDLE",
+    progress: 0,
+    error: null,
+    check: async () => {
+      if (["CHECKING", "DOWNLOADING"].includes(get().status)) return;
+
+      try {
+        set({ status: "CHECKING", error: null });
+        const update = await checkForUpdates();
+        if (update) {
+          set({ updateAvailable: update, status: "AVAILABLE" });
+          await installUpdate(update);
+        } else {
+          set({ status: "UP_TO_DATE" });
+          setTimeout(() => set({ status: "IDLE" }), 3000);
+        }
+      } catch {
+        set({ error: "Failed to check for updates", status: "ERROR" });
+      }
+    },
+    install: async () => {
+      const update = get().updateAvailable;
+      if (update) await installUpdate(update);
+    },
+    restart: relaunch,
   };
+});
+
+export const useAutoUpdater = () => {
+  const autoUpdate = useUIStore((state) => state.settings.autoUpdate);
+  const updater = useAutoUpdaterStore();
+
+  useEffect(() => {
+    if (autoUpdate) {
+      void updater.check();
+    }
+  }, [autoUpdate, updater.check]);
+
+  return updater;
 };
