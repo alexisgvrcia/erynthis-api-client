@@ -109,7 +109,7 @@ const EnvironmentSidebar = ({
                   {env.name}
                 </span>
                 <span className="text-xs text-muted mt-0.5 block">
-                  {env.variables?.length || 0} variables
+                  {env.variables.filter((variable) => variable.key.trim() || variable.value.trim()).length} variables
                 </span>
               </div>
             </button>

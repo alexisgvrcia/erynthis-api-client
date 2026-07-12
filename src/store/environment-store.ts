@@ -3,6 +3,20 @@ import { persist } from "zustand/middleware";
 import type { Environment, Variable } from "@/types/data";
 import { generateId } from "@/utils";
 
+const isEmptyVariable = (variable: Variable) =>
+  !variable.key.trim() && !variable.value.trim();
+
+const keepSingleEmptyVariable = (variables: Variable[]) => {
+  let lastEmptyIndex = -1;
+  variables.forEach((variable, index) => {
+    if (isEmptyVariable(variable)) lastEmptyIndex = index;
+  });
+
+  return variables.filter(
+    (variable, index) => !isEmptyVariable(variable) || index === lastEmptyIndex,
+  );
+};
+
 export interface EnvironmentStore {
   environments: Environment[];
   activeEnvironmentId: string | null;
@@ -83,9 +97,12 @@ export const useEnvironmentStore = create<EnvironmentStore>()(
           value: "",
           enabled: false,
         };
-        set((state) => ({
-          globalVariables: [...state.globalVariables, newVariable],
-        }));
+        set((state) => {
+          const lastVariable = state.globalVariables[state.globalVariables.length - 1];
+          if (lastVariable && isEmptyVariable(lastVariable)) return state;
+
+          return { globalVariables: [...state.globalVariables, newVariable] };
+        });
       },
 
       updateGlobalVariable: (id, updates) => {
@@ -116,6 +133,9 @@ export const useEnvironmentStore = create<EnvironmentStore>()(
             (env) => env.id === state.activeEnvironmentId,
           );
           if (activeEnv) {
+            const lastVariable = activeEnv.variables[activeEnv.variables.length - 1];
+            if (lastVariable && isEmptyVariable(lastVariable)) return state;
+
             return {
               environments: state.environments.map((env) =>
                 env.id === activeEnv.id
@@ -135,6 +155,22 @@ export const useEnvironmentStore = create<EnvironmentStore>()(
         activeEnvironmentId: state.activeEnvironmentId,
         globalVariables: state.globalVariables,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<EnvironmentStore>;
+        return {
+          ...currentState,
+          ...persisted,
+          globalVariables: keepSingleEmptyVariable(
+            persisted.globalVariables ?? currentState.globalVariables,
+          ),
+          environments: (persisted.environments ?? currentState.environments).map(
+            (environment) => ({
+              ...environment,
+              variables: keepSingleEmptyVariable(environment.variables ?? []),
+            }),
+          ),
+        };
+      },
     },
   ),
 );

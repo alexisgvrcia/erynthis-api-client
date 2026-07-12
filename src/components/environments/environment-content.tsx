@@ -29,6 +29,9 @@ const EnvironmentContent = ({
   onVariableToggle,
   onVariableDelete,
 }: EnvironmentContentProps) => {
+  const variableCount = (variables: Variable[]) =>
+    variables.filter((variable) => variable.key.trim() || variable.value.trim()).length;
+
   const getTitle = () => {
     if (activeTab === "globals") {
       return "Global Variables";
@@ -87,9 +90,9 @@ const EnvironmentContent = ({
             <div className="flex items-center gap-2 mt-1">
               <span className="text-xs text-muted">
                 {activeTab === "environments" && selectedEnv
-                  ? selectedEnv.variables?.length
+                  ? variableCount(selectedEnv.variables ?? [])
                   : activeTab === "globals"
-                    ? globalVariables.length
+                    ? variableCount(globalVariables)
                     : 0}{" "}
                 variables
               </span>
