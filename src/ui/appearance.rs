@@ -49,6 +49,14 @@ pub(super) fn apply_appearance(settings: &Settings, window: &mut Window, cx: &mu
     theme.list_active = theme.background;
     theme.list_hover = theme.background;
     theme.danger = rgb(danger).into();
+    theme.danger_foreground = if mode.is_dark() {
+        theme.background
+    } else {
+        white()
+    };
+    theme.danger_hover = rgb(if mode.is_dark() { 0xf98a8a } else { 0xc51e1e }).into();
+    theme.danger_active = rgb(if mode.is_dark() { 0xf56565 } else { 0xa91616 }).into();
+    theme.success = rgb(if mode.is_dark() { 0x86efac } else { 0x15803d }).into();
     theme.primary = rgb(0x3762e3).into();
     theme.primary_hover = rgb(0x4a72e5).into();
     theme.primary_active = rgb(0x2647ad).into();

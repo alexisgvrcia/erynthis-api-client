@@ -135,8 +135,8 @@ impl ClientView {
                             .min_w_0()
                             .pl_2()
                             .font_family(monospace)
-                            .text_size(px(14.))
-                            .line_height(px(20.))
+                            .text_size(px(12.))
+                            .line_height(px(18.))
                             .suffix(send),
                     ),
             )
@@ -262,8 +262,7 @@ impl ClientView {
                         row()
                             .gap_2()
                             .child(
-                                Button::new("choose-file")
-                                    .small()
+                                text_button("choose-file")
                                     .label(if has_file {
                                         "Change file…"
                                     } else {
@@ -275,16 +274,14 @@ impl ClientView {
                             )
                             .when(has_file, |row| {
                                 row.child(
-                                    Button::new("remove-file")
-                                        .small()
-                                        .ghost()
-                                        .label("Remove")
-                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                    text_button("remove-file").ghost().label("Remove").on_click(
+                                        cx.listener(move |this, _, _, cx| {
                                             this.change_request(&remove_id, cx, |request| {
                                                 request.binary_path = None;
                                                 request.binary_base64 = None;
                                             });
-                                        })),
+                                        }),
+                                    ),
                                 )
                             }),
                     )

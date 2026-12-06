@@ -1,6 +1,6 @@
 use gpui_component::{Side, menu::PopupMenu};
 
-use super::{sidebar::menu_item, *};
+use super::{sidebar::delete_menu_item, *};
 use crate::workspace::{HistoryItem, SavedRequest};
 
 pub(super) fn response_history(
@@ -15,12 +15,7 @@ pub(super) fn response_history(
     let selected = item.selected_response().map(|item| item.id.clone());
     let view = cx.weak_entity();
     Some(
-        Button::new("response-history")
-            .small()
-            .ghost()
-            .size_6()
-            .p_0()
-            .tooltip("Response history")
+        icon_action("response-history", "Response history")
             .child(outline_icon(
                 "M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7m2-4v5l3 2",
                 cx.theme().muted_foreground,
@@ -28,29 +23,26 @@ pub(super) fn response_history(
             .dropdown_menu_with_anchor(Corner::TopRight, move |menu, _, cx| {
                 let popup = cx.weak_entity();
                 let mut menu = menu
-                    .item(
-                        menu_item(&view, "Delete all responses…", {
-                            let id = request_id.clone();
-                            move |this, window, cx| {
-                                let id = id.clone();
-                                this.confirm(
-                                    "Clear response history?",
-                                    "This deletes all responses for the request.",
-                                    window,
-                                    cx,
-                                    move |this| {
-                                        if let Some(item) = this.workspace.request_mut(&id) {
-                                            item.responses.clear();
-                                            item.selected_response_id = None;
-                                        }
-                                        this.response_editor = None;
-                                        this.copied_response = None;
-                                    },
-                                );
-                            }
-                        })
-                        .icon(IconName::Delete),
-                    )
+                    .item(delete_menu_item(&view, "Delete all responses…", {
+                        let id = request_id.clone();
+                        move |this, window, cx| {
+                            let id = id.clone();
+                            this.confirm(
+                                "Clear response history?",
+                                "This deletes all responses for the request.",
+                                "Response history cleared",
+                                window,
+                                cx,
+                                move |this| {
+                                    if let Some(item) = this.workspace.request_mut(&id) {
+                                        item.responses.clear();
+                                        item.selected_response_id = None;
+                                    }
+                                    this.response_editor = None;
+                                },
+                            );
+                        }
+                    }))
                     .separator()
                     .check_side(Side::Right);
                 for record in &records {
@@ -100,17 +92,16 @@ fn history_entry(
                 .justify_between()
                 .child(div().min_w_0().truncate().text_xs().child(label.clone()))
                 .child(
-                    icon_button("delete-history-entry", IconName::Delete, "Delete response")
-                        .size_6()
-                        .text_color(cx.theme().muted_foreground)
-                        .on_click(move |_, window, cx| {
+                    delete_button("delete-history-entry", "Delete response", cx).on_click(
+                        move |_, window, cx| {
                             cx.stop_propagation();
                             let _ = view.update(cx, |this, cx| {
-                                this.remove_response(&request, &response, cx);
+                                this.remove_response(&request, &response, window, cx);
                                 this.focus.focus(window);
                             });
                             let _ = popup.update(cx, |_, cx| cx.emit(DismissEvent));
-                        }),
+                        },
+                    ),
                 )
         }
     })
@@ -121,7 +112,6 @@ fn history_entry(
             let _ = view.update(cx, |this, cx| {
                 if let Some(item) = this.workspace.request_mut(&request) {
                     item.selected_response_id = Some(response.clone());
-                    this.copied_response = None;
                     this.focus.focus(window);
                     this.changed(cx);
                 }

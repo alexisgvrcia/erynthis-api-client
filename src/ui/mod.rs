@@ -4,6 +4,8 @@ mod dialogs;
 mod environments;
 mod fields;
 mod history;
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
+mod html_preview;
 mod request;
 mod response;
 mod settings;
@@ -21,7 +23,7 @@ use gpui_component::{
     ActiveTheme, Disableable, Icon, IconName, Root, Sizable, Theme, ThemeMode, TitleBar, WindowExt,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     input::InputState,
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::PopupMenuItem,
     resizable::{ResizableState, h_resizable, resizable_panel},
     tab::{Tab, TabBar},
 };
@@ -33,13 +35,26 @@ use crate::{
 };
 use appearance::apply_appearance;
 use controls::{
-    column, dropdown, dropdown_items, empty, icon_button, outline_icon, panel_tabs, row, selector,
-    toolbar,
+    CopyButton, PreviewDropdown, column, delete_button, dropdown, dropdown_items, empty,
+    icon_action, icon_button, outline_icon, panel_tabs, row, selector, text_button, toolbar,
 };
 use fields::{Field, InputField};
 use response::BodyView;
 
 actions!(erynthis, [NewRequest, SendRequest, OpenSettings, Quit]);
+
+pub fn init() {
+    use gpui_component::highlighter::LanguageRegistry;
+
+    let registry = LanguageRegistry::singleton();
+    if let Some(mut json) = registry.language("json") {
+        json.highlights = json
+            .highlights
+            .replace("(escape_sequence) @string.escape", "")
+            .into();
+        registry.register("json", &json);
+    }
+}
 
 const RELEASES: &str = "https://github.com/alexisgvrcia/erynthis-api-client/releases/latest";
 const SIDEBAR_GAP: f32 = 8.0;
@@ -76,8 +91,9 @@ pub struct ClientView {
     settings_window: Option<WindowHandle<Root>>,
     edited_environment: Option<String>,
     body_view: BodyView,
+    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
+    html_preview: Option<html_preview::Session>,
     response_editor: Option<(String, BodyView, Entity<InputState>)>,
-    copied_response: Option<(String, BodyView)>,
     narrow_response: bool,
     update_status: UpdateStatus,
     logo: Arc<Image>,
@@ -128,8 +144,9 @@ impl ClientView {
             settings_window: None,
             edited_environment: None,
             body_view: BodyView::Pretty,
+            #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
+            html_preview: None,
             response_editor: None,
-            copied_response: None,
             narrow_response: false,
             update_status: UpdateStatus::default(),
             logo: Arc::new(Image::from_bytes(
@@ -247,7 +264,6 @@ impl ClientView {
         let request = item.request.clone();
         let variables = self.workspace.variables();
         self.narrow_response = true;
-        self.copied_response = None;
         cx.notify();
         let job = cx
             .background_executor()
@@ -415,7 +431,23 @@ impl Render for ClientView {
         let sidebar_max = (width - gutters - WORKSPACE_MIN_WIDTH).clamp(200.0, 500.0);
         let sidebar_width = self.workspace.sidebar_width.clamp(200.0, sidebar_max);
         let sidebar = self.sidebar(cx);
+        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
+        if let Some(preview) = &mut self.html_preview {
+            preview.rendered = false;
+        }
         let workspace = self.workspace_panel(width - sidebar_width - gutters - 2.0, window, cx);
+        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
+        if let Some(preview) = &self.html_preview {
+            let selected = self
+                .workspace
+                .active_request()
+                .and_then(|request| request.selected_response());
+            if selected.is_none_or(|item| item.id != preview.id) {
+                self.html_preview = None;
+            } else if !preview.rendered {
+                preview.hide(cx, window);
+            }
+        }
         let title = div()
             .relative()
             .flex_shrink_0()
@@ -423,7 +455,6 @@ impl Render for ClientView {
                 TitleBar::new().h_9().border_0().child(
                     row().size_full().justify_end().pr_3().child(
                         icon_button("settings", IconName::Settings, "Settings")
-                            .size_7()
                             .text_color(theme.muted_foreground)
                             .on_click(cx.listener(|this, _, _, cx| this.open_settings(cx))),
                     ),

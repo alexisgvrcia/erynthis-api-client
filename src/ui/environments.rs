@@ -69,7 +69,7 @@ impl ClientView {
             .flex()
             .size_full()
             .gap_2()
-            .child(self.environment_sidebar(selected.as_deref(), cx))
+            .child(self.environment_sidebar(selected.as_deref(), window, cx))
             .child(
                 column()
                     .flex_1()
@@ -87,8 +87,8 @@ impl ClientView {
                             .border_color(theme.border)
                             .child(
                                 div()
+                                    .w_full()
                                     .font_weight(FontWeight::SEMIBOLD)
-                                    .truncate()
                                     .child(title),
                             )
                             .child(
@@ -106,36 +106,54 @@ impl ClientView {
     fn environment_sidebar(
         &self,
         selected: Option<&str>,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let theme = cx.theme().colors;
-        let entries = self.workspace.environments.iter().map(|env| {
-            let id = env.id.clone();
-            let count = env
-                .variables
-                .iter()
-                .filter(|entry| !entry.is_empty())
-                .count();
-            let selected = selected == Some(id.as_str());
-            row()
-                .id(SharedString::from(id.clone()))
-                .w_full()
-                .border_b_1()
-                .border_color(theme.border)
-                .when(selected, |row| row.bg(theme.list_active))
-                .child(
-                    Button::new("select-environment")
-                        .ghost()
-                        .w_full()
+        let globals = controls::navigation_row("globals", selected.is_none(), window, cx)
+            .h(px(35.))
+            .child(Icon::new(IconName::Globe).size(px(14.)).flex_shrink_0())
+            .child("Global Variables")
+            .on_click(cx.listener(|this, _, _, cx| {
+                if this.edited_environment.take().is_some() {
+                    this.clear_variable_inputs();
+                    cx.notify();
+                }
+            }));
+        let entries: Vec<_> = self
+            .workspace
+            .environments
+            .iter()
+            .map(|env| {
+                let id = env.id.clone();
+                let count = env
+                    .variables
+                    .iter()
+                    .filter(|entry| !entry.is_empty())
+                    .count();
+                let selected = selected == Some(id.as_str());
+                row()
+                    .id(SharedString::from(id.clone()))
+                    .w_full()
+                    .border_b_1()
+                    .border_color(theme.border)
+                    .when(selected, |row| row.bg(theme.list_active))
+                    .child(
+                        controls::navigation_row(
+                            SharedString::from(format!("select-environment:{id}")),
+                            selected,
+                            window,
+                            cx,
+                        )
+                        .w_auto()
                         .flex_1()
-                        .min_w_0()
                         .h(px(48.))
-                        .justify_start()
                         .child(
                             column()
+                                .w_full()
                                 .gap_1()
                                 .text_left()
-                                .child(div().truncate().text_xs().child(env.name.clone()))
+                                .child(div().w_full().truncate().text_xs().child(env.name.clone()))
                                 .child(
                                     div()
                                         .text_xs()
@@ -146,52 +164,59 @@ impl ClientView {
                         .on_click(cx.listener({
                             let id = id.clone();
                             move |this, _, _, cx| {
-                                this.edited_environment = Some(id.clone());
-                                this.clear_variable_inputs();
-                                cx.notify();
+                                if this.edited_environment.as_ref() != Some(&id) {
+                                    this.edited_environment = Some(id.clone());
+                                    this.clear_variable_inputs();
+                                    cx.notify();
+                                }
                             }
                         })),
-                )
-                .child(
-                    icon_button(
-                        "rename-environment",
-                        IconName::Settings2,
-                        "Rename environment",
                     )
-                    .on_click(cx.listener({
-                        let id = id.clone();
-                        move |this, _, window, cx| {
-                            this.edit(Edit::Environment(Some(id.clone())), window, cx)
-                        }
-                    })),
-                )
-                .child(
-                    icon_button("delete-environment", IconName::Delete, "Delete environment")
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            let id = id.clone();
-                            this.confirm(
-                                "Delete environment?",
-                                "Its variables will be removed.",
-                                window,
-                                cx,
-                                move |this| {
-                                    this.workspace.environments.retain(|env| env.id != id);
-                                    if this.workspace.active_environment_id.as_ref() == Some(&id) {
-                                        this.workspace.active_environment_id = None;
-                                    }
-                                    if this.edited_environment.as_ref() == Some(&id) {
-                                        this.edited_environment = this
-                                            .workspace
-                                            .environments
-                                            .first()
-                                            .map(|env| env.id.clone());
-                                    }
-                                    this.clear_variable_inputs();
-                                },
-                            );
-                        })),
-                )
-        });
+                    .child(
+                        icon_action("rename-environment", "Rename environment")
+                            .child(outline_icon(
+                                "M12 20h9M16 4a2.8 2.8 0 0 1 4 4L9 19l-5 1 1-5Z",
+                                theme.muted_foreground,
+                            ))
+                            .on_click(cx.listener({
+                                let id = id.clone();
+                                move |this, _, window, cx| {
+                                    this.edit(Edit::Environment(Some(id.clone())), window, cx)
+                                }
+                            })),
+                    )
+                    .child(
+                        delete_button("delete-environment", "Delete environment", cx).on_click(
+                            cx.listener(move |this, _, window, cx| {
+                                let id = id.clone();
+                                this.confirm(
+                                    "Delete environment?",
+                                    "Its variables will be removed.",
+                                    "Environment deleted",
+                                    window,
+                                    cx,
+                                    move |this| {
+                                        this.workspace.environments.retain(|env| env.id != id);
+                                        if this.workspace.active_environment_id.as_ref()
+                                            == Some(&id)
+                                        {
+                                            this.workspace.active_environment_id = None;
+                                        }
+                                        if this.edited_environment.as_ref() == Some(&id) {
+                                            this.edited_environment = this
+                                                .workspace
+                                                .environments
+                                                .first()
+                                                .map(|env| env.id.clone());
+                                        }
+                                        this.clear_variable_inputs();
+                                    },
+                                );
+                            }),
+                        ),
+                    )
+            })
+            .collect();
         column()
             .w(px(208.))
             .flex_shrink_0()
@@ -221,27 +246,7 @@ impl ClientView {
                     .id("environment-list")
                     .flex_1()
                     .overflow_y_scroll()
-                    .child(
-                        Button::new("globals")
-                            .ghost()
-                            .small()
-                            .w_full()
-                            .h(px(35.))
-                            .justify_start()
-                            .icon(IconName::Globe)
-                            .label("Global Variables")
-                            .when(selected.is_none(), |button| {
-                                button
-                                    .bg(theme.list_active)
-                                    .border_l_2()
-                                    .border_color(theme.primary)
-                            })
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.edited_environment = None;
-                                this.clear_variable_inputs();
-                                cx.notify();
-                            })),
-                    )
+                    .child(globals)
                     .children(entries),
             )
     }

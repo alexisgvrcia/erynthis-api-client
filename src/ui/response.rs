@@ -78,8 +78,7 @@ impl ClientView {
         };
         let stats = if let Some(response) = selected.response.as_ref() {
             let status_color: Hsla = match (response.status, dark) {
-                (200..=299, false) => rgb(0x15803d).into(),
-                (200..=299, true) => rgb(0x86efac).into(),
+                (200..=299, _) => theme.success,
                 (300..=399, false) => rgb(0xa16207).into(),
                 (300..=399, true) => rgb(0xfcd34d).into(),
                 (400..=599, _) => theme.danger,
@@ -171,12 +170,11 @@ impl ClientView {
                         .p_4()
                         .child(message)
                         .child(
-                            Button::new("remove-error")
-                                .small()
+                            text_button("remove-error")
                                 .ghost()
                                 .label("Delete response")
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.remove_response(&id, &result_id, cx)
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.remove_response(&id, &result_id, window, cx)
                                 })),
                         ),
                 )
@@ -208,7 +206,7 @@ impl ClientView {
                 .child(self.response_body(&id, selected, window, cx))
                 .into_any_element(),
             ResponseTab::Headers => panel
-                .child(self.response_headers(response, cx))
+                .child(self.response_headers(&selected.id, response, cx))
                 .into_any_element(),
         }
     }
@@ -217,16 +215,24 @@ impl ClientView {
         &mut self,
         request: &str,
         response: &str,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         if let Some(item) = self.workspace.request_mut(request) {
+            let count = item.responses.len();
             item.responses.retain(|item| item.id != response);
+            if item.responses.len() == count {
+                return;
+            }
             if item.selected_response_id.as_deref() == Some(response) {
                 item.selected_response_id = item.responses.first().map(|item| item.id.clone());
             }
             self.response_editor = None;
-            self.copied_response = None;
             self.changed(cx);
+            window.push_notification(
+                gpui_component::notification::Notification::success("Response deleted"),
+                cx,
+            );
         }
     }
 
@@ -271,49 +277,21 @@ impl ClientView {
         let text = mode.text(response);
         let view = cx.weak_entity();
         let theme = cx.theme().colors;
-        let copied = self
-            .copied_response
-            .as_ref()
-            .is_some_and(|(id, view)| id == &item.id && *view == mode);
         let empty_body = text.is_empty();
-        let copy = icon_button(
-            "copy-response",
-            if copied {
-                IconName::Check
-            } else {
-                IconName::Copy
-            },
-            if copied {
-                "Copied"
-            } else {
-                "Copy response body"
-            },
-        )
-        .text_color(theme.muted_foreground)
-        .disabled(empty_body)
-        .on_click(cx.listener({
+        let copy_key =
+            SharedString::from(format!("copy-body:{}:{}", item.id, mode == BodyView::Raw));
+        let copy = CopyButton::new(copy_key, "Copy response body", !empty_body, {
             let item = item.clone();
-            move |this, _, _, cx| {
-                if let Some(response) = &item.response {
-                    cx.write_to_clipboard(ClipboardItem::new_string(mode.text(response).into()));
-                    this.copied_response = Some((item.id.clone(), mode));
-                    cx.notify();
-                }
+            move || {
+                item.response
+                    .as_ref()
+                    .map_or_else(String::new, |response| mode.text(response).into())
             }
-        }));
-        let delete = Button::new("delete-response")
-            .small()
-            .ghost()
-            .size_6()
-            .p_0()
-            .tooltip("Delete this response")
-            .child(outline_icon(
-                "M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5 6l1 14h12l1-14M10 10v6m4-6v6",
-                theme.muted_foreground,
-            ))
-            .on_click(cx.listener({
+        });
+        let delete =
+            delete_button("delete-response", "Delete this response", cx).on_click(cx.listener({
                 let (request, response) = (request_id.to_owned(), item.id.clone());
-                move |this, _, _, cx| this.remove_response(&request, &response, cx)
+                move |this, _, window, cx| this.remove_response(&request, &response, window, cx)
             }));
         let toolbar = toolbar(cx)
             .py_2()
@@ -334,7 +312,6 @@ impl ClientView {
                 move |mode, _, cx| {
                     let _ = view.update(cx, |this, cx| {
                         this.body_view = mode;
-                        this.copied_response = None;
                         cx.notify();
                     });
                 },
@@ -343,7 +320,23 @@ impl ClientView {
             .children(open_in_browser)
             .child(copy)
             .child(delete);
-        let content = if empty_body {
+        let can_preview = mode == BodyView::Pretty && html && !response.truncated && !empty_body;
+        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
+        let web_preview = if can_preview {
+            super::html_preview::render(&mut self.html_preview, item.clone(), window, cx)
+        } else {
+            None
+        };
+        #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+        let web_preview = None;
+        let show_preview_notice = can_preview && web_preview.is_none();
+        #[cfg(target_os = "linux")]
+        let separate_preview = show_preview_notice && super::html_preview::is_wayland(window);
+        #[cfg(not(target_os = "linux"))]
+        let separate_preview = false;
+        let content = if let Some(preview) = web_preview {
+            preview
+        } else if empty_body {
             empty(IconName::TriangleAlert, "No response body", "", cx).into_any_element()
         } else if preview_html {
             let preview = window.use_keyed_state(
@@ -442,12 +435,39 @@ impl ClientView {
             .flex_1()
             .overflow_hidden()
             .child(toolbar)
+            .when(show_preview_notice && !separate_preview, |panel| {
+                panel.child(
+                    div()
+                        .px_4()
+                        .pt_2()
+                        .text_xs()
+                        .text_color(theme.muted_foreground)
+                        .child("Browser preview unavailable"),
+                )
+            })
+            .map(|panel| {
+                #[cfg(target_os = "linux")]
+                let panel = panel.when(separate_preview, |panel| {
+                    panel.child(
+                        row()
+                            .px_4()
+                            .pt_2()
+                            .child(super::html_preview::wayland_button(item, cx)),
+                    )
+                });
+                panel
+            })
             .child(content)
             .into_any_element()
     }
 
-    fn response_headers(&self, response: &Response, cx: &App) -> impl IntoElement + use<> {
-        let mut list = column().id("response-headers").flex_1().overflow_y_scroll();
+    fn response_headers(
+        &self,
+        id: &str,
+        response: &Response,
+        cx: &App,
+    ) -> impl IntoElement + use<> {
+        let mut list = column().id("header-list").flex_1().overflow_y_scroll();
         let theme = cx.theme().colors;
         let mono = cx.theme().mono_font_family.clone();
         for (index, (name, value)) in response.headers.iter().enumerate() {
@@ -478,16 +498,12 @@ impl ClientView {
                             .font_family(mono.clone())
                             .child(value.clone()),
                     )
-                    .child(
-                        icon_button("copy-value", IconName::Copy, "Copy header value")
-                            .size_6()
-                            .text_color(theme.muted_foreground)
-                            .on_click(move |_, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(
-                                    copied_value.clone(),
-                                ))
-                            }),
-                    ),
+                    .child(CopyButton::new(
+                        ("copy-value", index),
+                        "Copy header value",
+                        true,
+                        move || copied_value.clone(),
+                    )),
             );
         }
         let headers = response
@@ -497,16 +513,18 @@ impl ClientView {
             .collect::<Vec<_>>()
             .join("\n");
         column()
+            .id(SharedString::from(format!("response-headers:{id}")))
             .flex_1()
             .overflow_hidden()
             .child(
                 toolbar(cx).justify_end().py_1().child(
-                    icon_button("copy-headers", IconName::Copy, "Copy response headers")
-                        .text_color(theme.muted_foreground)
-                        .disabled(headers.is_empty())
-                        .on_click(move |_, _, cx| {
-                            cx.write_to_clipboard(ClipboardItem::new_string(headers.clone()))
-                        }),
+                    CopyButton::new(
+                        "copy-headers",
+                        "Copy all headers",
+                        !headers.is_empty(),
+                        move || headers.clone(),
+                    )
+                    .with_label(),
                 ),
             )
             .child(list)

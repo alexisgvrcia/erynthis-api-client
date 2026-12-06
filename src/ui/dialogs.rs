@@ -1,11 +1,51 @@
 use gpui_component::{
     button::ButtonVariant,
-    dialog::DialogButtonProps,
+    dialog::Dialog,
     input::{Input, InputEvent},
 };
 
 use super::*;
 use crate::workspace::{Environment, Folder, id};
+
+fn compact_confirmation(
+    dialog: Dialog,
+    label: &'static str,
+    variant: ButtonVariant,
+    confirm: impl Fn(&mut Window, &mut App) -> bool + 'static,
+) -> Dialog {
+    let confirm = Rc::new(confirm);
+    let submit = confirm.clone();
+    dialog
+        .p_4()
+        .close_button(false)
+        .overlay_closable(false)
+        .on_ok(move |_, window, cx| confirm(window, cx))
+        .footer(move |_, _, _, cx| {
+            let submit = submit.clone();
+            let theme = cx.theme().colors;
+            vec![
+                text_button("cancel")
+                    .child(div().text_color(theme.foreground).child("Cancel"))
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
+                text_button("ok")
+                    .with_variant(variant)
+                    .child(
+                        div()
+                            .text_color(if variant == ButtonVariant::Danger {
+                                theme.danger_foreground
+                            } else {
+                                theme.primary_foreground
+                            })
+                            .child(label),
+                    )
+                    .on_click(move |_, window, cx| {
+                        if submit(window, cx) {
+                            window.close_dialog(cx);
+                        }
+                    }),
+            ]
+        })
+}
 
 #[derive(Clone)]
 pub(super) enum Edit {
@@ -117,13 +157,8 @@ impl ClientView {
         window.open_dialog(cx, {
             let input = input.clone();
             move |dialog, _, cx| {
-                dialog
-                    .title(title)
-                    .w(px(384.))
-                    .overlay_closable(false)
-                    .confirm()
-                    .button_props(DialogButtonProps::default().ok_text(button))
-                    .child(
+                compact_confirmation(
+                    dialog.title(title).w(px(384.)).child(
                         column()
                             .gap_2()
                             .child(
@@ -136,11 +171,13 @@ impl ClientView {
                             .children(error.read(cx).clone().map(|message| {
                                 div().text_xs().text_color(cx.theme().danger).child(message)
                             })),
-                    )
-                    .on_ok({
+                    ),
+                    button,
+                    ButtonVariant::Primary,
+                    {
                         let (view, input, error, edit) =
                             (view.clone(), input.clone(), error.clone(), edit.clone());
-                        move |_, window, cx| {
+                        move |window, cx| {
                             let value = input.read(cx).value();
                             match view.update(cx, |this, cx| {
                                 this.apply_edit(&edit, value.trim())?;
@@ -157,7 +194,8 @@ impl ClientView {
                                 _ => true,
                             }
                         }
-                    })
+                    },
+                )
             }
         });
         input.focus_handle(cx).focus(window);
@@ -253,6 +291,7 @@ impl ClientView {
         &self,
         title: &'static str,
         message: &'static str,
+        success: &'static str,
         window: &mut Window,
         cx: &mut Context<Self>,
         action: impl Fn(&mut Self) + 'static,
@@ -263,26 +302,29 @@ impl ClientView {
         let view = cx.weak_entity();
         let action = Rc::new(action);
         window.open_dialog(cx, move |dialog, _, _| {
-            dialog
-                .title(title)
-                .w(px(410.))
-                .child(message)
-                .confirm()
-                .button_props(
-                    DialogButtonProps::default()
-                        .ok_text("Delete")
-                        .ok_variant(ButtonVariant::Danger),
-                )
-                .on_ok({
+            compact_confirmation(
+                dialog.title(title).w(px(410.)).child(message),
+                "Delete",
+                ButtonVariant::Danger,
+                {
                     let (view, action) = (view.clone(), action.clone());
-                    move |_, _, cx| {
-                        let _ = view.update(cx, |this, cx| {
-                            action(this);
-                            this.changed(cx);
-                        });
+                    move |window, cx| {
+                        if view
+                            .update(cx, |this, cx| {
+                                action(this);
+                                this.changed(cx);
+                            })
+                            .is_ok()
+                        {
+                            window.push_notification(
+                                gpui_component::notification::Notification::success(success),
+                                cx,
+                            );
+                        }
                         true
                     }
-                })
+                },
+            )
         });
     }
 }

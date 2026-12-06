@@ -258,28 +258,25 @@ impl ClientView {
                     .child(div().flex_1().min_w_0().child(input(&value)))
                     .child(row().w(px(27.)).when(!draft, |row| {
                         row.child(
-                            icon_button("remove", IconName::Close, "Remove row").on_click(
-                                cx.listener({
-                                    let rows = rows.clone();
-                                    move |this, _, _, cx| {
-                                        if let Some(entries) = rows.entries_mut(&mut this.workspace)
-                                        {
-                                            entries.retain(|entry| entry.id != id);
-                                            this.inputs.remove(&Field::Row(
-                                                rows.clone(),
-                                                id.clone(),
-                                                Cell::Name,
-                                            ));
-                                            this.inputs.remove(&Field::Row(
-                                                rows.clone(),
-                                                id.clone(),
-                                                Cell::Value,
-                                            ));
-                                            this.changed(cx);
-                                        }
+                            delete_button("remove", "Remove row", cx).on_click(cx.listener({
+                                let rows = rows.clone();
+                                move |this, _, _, cx| {
+                                    if let Some(entries) = rows.entries_mut(&mut this.workspace) {
+                                        entries.retain(|entry| entry.id != id);
+                                        this.inputs.remove(&Field::Row(
+                                            rows.clone(),
+                                            id.clone(),
+                                            Cell::Name,
+                                        ));
+                                        this.inputs.remove(&Field::Row(
+                                            rows.clone(),
+                                            id.clone(),
+                                            Cell::Value,
+                                        ));
+                                        this.changed(cx);
                                     }
-                                }),
-                            ),
+                                }
+                            })),
                         )
                     })),
             );
@@ -368,12 +365,11 @@ fn generated_url(request: &crate::workspace::Request, cx: &App) -> impl IntoElem
                         .when(empty, |label| label.text_color(theme.muted_foreground))
                         .child(label),
                 )
-                .child(
-                    icon_button("copy-generated-url", IconName::Copy, "Copy generated URL")
-                        .disabled(empty)
-                        .on_click(move |_, _, cx| {
-                            cx.write_to_clipboard(ClipboardItem::new_string(url.clone()))
-                        }),
-                ),
+                .child(CopyButton::new(
+                    "copy-generated-url",
+                    "Copy generated URL",
+                    !empty,
+                    move || url.clone(),
+                )),
         )
 }

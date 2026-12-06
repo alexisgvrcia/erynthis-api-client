@@ -13,6 +13,7 @@ fn main() {
         .with_assets(gpui_component_assets::Assets)
         .run(|cx| {
             gpui_component::init(cx);
+            ui::init();
             cx.bind_keys([
                 KeyBinding::new("secondary-n", ui::NewRequest, None),
                 KeyBinding::new("secondary-enter", ui::SendRequest, None),

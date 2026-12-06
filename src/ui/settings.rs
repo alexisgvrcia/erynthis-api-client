@@ -74,7 +74,7 @@ impl ClientView {
 }
 
 impl Render for SettingsView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().colors;
         let section = self.section;
         let sidebar = column().w(px(208.)).flex_shrink_0().py_2().children(
@@ -84,21 +84,14 @@ impl Render for SettingsView {
             ]
             .into_iter()
             .map(|(item, icon)| {
-                Button::new(item.label())
-                    .ghost()
-                    .small()
-                    .w_full()
+                controls::navigation_row(item.label(), item == section, window, cx)
                     .h(px(36.))
-                    .justify_start()
-                    .icon(icon)
-                    .label(item.label())
-                    .when(item == section, |button| {
-                        button
-                            .bg(theme.list_active)
-                            .border_l_2()
-                            .border_color(theme.primary)
-                    })
-                    .on_click(cx.listener(move |this, _, _, cx| {
+                    .child(Icon::new(icon).size(px(14.)).flex_shrink_0())
+                    .child(item.label())
+                    .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                        if matches!(event, ClickEvent::Mouse(_)) {
+                            this.focus.focus(window);
+                        }
                         this.section = item;
                         cx.notify();
                     }))
@@ -205,8 +198,7 @@ impl SettingsView {
                         row()
                             .gap_2()
                             .child(
-                                Button::new("check-updates")
-                                    .small()
+                                text_button("check-updates")
                                     .label("Check now")
                                     .disabled(checking)
                                     .on_click(cx.listener(|this, _, _, cx| {
@@ -215,8 +207,7 @@ impl SettingsView {
                                     })),
                             )
                             .child(
-                                Button::new("releases")
-                                    .small()
+                                text_button("releases")
                                     .label("View releases")
                                     .icon(IconName::ExternalLink)
                                     .on_click(|_, _, cx| cx.open_url(RELEASES)),

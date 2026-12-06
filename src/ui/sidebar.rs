@@ -1,6 +1,6 @@
 use std::cell::Cell;
 
-use gpui_component::menu::{ContextMenuExt, PopupMenu};
+use gpui_component::menu::PopupMenu;
 
 use super::{dialogs::Edit, *};
 use crate::workspace::{Folder, Insertion, SavedRequest};
@@ -9,19 +9,26 @@ use crate::workspace::{Folder, Insertion, SavedRequest};
 struct DraggedRequest {
     id: String,
     label: String,
+    method: String,
 }
 
 impl Render for DraggedRequest {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .px_3()
-            .py_2()
+        let theme = cx.theme().colors;
+        row()
+            .max_w(px(280.))
+            .h_9()
+            .gap_2()
+            .px_2()
             .rounded(px(6.))
-            .bg(cx.theme().popover)
+            .bg(theme.popover)
             .border_1()
-            .border_color(cx.theme().border)
+            .border_color(theme.border)
             .shadow_sm()
-            .child(self.label.clone())
+            .text_xs()
+            .text_color(theme.popover_foreground)
+            .child(method_badge(self.method.clone(), theme.muted_foreground))
+            .child(div().min_w_0().truncate().child(self.label.clone()))
     }
 }
 
@@ -73,7 +80,6 @@ impl ClientView {
             IconName::Plus,
             "Add request or folder",
         )
-        .size_7()
         .text_color(theme.primary)
         .dropdown_menu_with_anchor(Corner::TopRight, {
             let view = view.clone();
@@ -200,12 +206,13 @@ impl ClientView {
                 move |this, window, cx| this.edit(Edit::Folder(Some(id.clone())), window, cx)
             }))
             .separator()
-            .item(menu_item(&view, "Delete folder…", {
+            .item(delete_menu_item(&view, "Delete folder…", {
                 let id = id.clone();
                 move |this, window, cx| {
                     this.confirm(
                         "Delete folder?",
                         "Its requests will move to the sidebar.",
+                        "Folder deleted",
                         window,
                         cx,
                         {
@@ -216,7 +223,7 @@ impl ClientView {
                 }
             }))
         };
-        row()
+        let row = row()
             .id(SharedString::from(folder.id.clone()))
             .group("sidebar-item")
             .w_full()
@@ -225,7 +232,9 @@ impl ClientView {
             .pr_2()
             .rounded(px(6.))
             .hover(move |style| style.bg(theme.list_hover))
-            .drag_over::<DraggedRequest>(move |style, _, _, _| style.bg(theme.list_active))
+            .drag_over::<DraggedRequest>(move |style, _, _, _| {
+                style.bg(theme.primary.opacity(0.15))
+            })
             .on_drop(cx.listener({
                 let id = folder.id.clone();
                 move |this, item: &DraggedRequest, _, cx| {
@@ -289,8 +298,8 @@ impl ClientView {
             .child(
                 sidebar_actions("folder-menu", "Folder actions", cx)
                     .dropdown_menu_with_anchor(Corner::TopRight, folder_menu.clone()),
-            )
-            .context_menu(folder_menu)
+            );
+        controls::ContextMenuRow::new(row, folder_menu)
     }
 
     fn request_row(
@@ -355,33 +364,37 @@ impl ClientView {
                         menu
                     })
                 };
-                menu.separator().item(menu_item(&view, "Delete request…", {
-                    let id = id.clone();
-                    move |this, window, cx| {
-                        this.confirm(
-                            "Delete request?",
-                            "The request and its response history will be removed.",
-                            window,
-                            cx,
-                            {
-                                let id = id.clone();
-                                move |this| {
-                                    let was_active =
-                                        this.workspace.active_request_id.as_deref() == Some(&id);
-                                    this.workspace.delete_request(&id);
-                                    if was_active {
-                                        this.inputs.clear();
-                                        this.narrow_response = false;
+                menu.separator()
+                    .item(delete_menu_item(&view, "Delete request…", {
+                        let id = id.clone();
+                        move |this, window, cx| {
+                            this.confirm(
+                                "Delete request?",
+                                "The request and its response history will be removed.",
+                                "Request deleted",
+                                window,
+                                cx,
+                                {
+                                    let id = id.clone();
+                                    move |this| {
+                                        let was_active =
+                                            this.workspace.active_request_id.as_deref()
+                                                == Some(&id);
+                                        this.workspace.delete_request(&id);
+                                        if was_active {
+                                            this.inputs.clear();
+                                            this.narrow_response = false;
+                                        }
                                     }
-                                }
-                            },
-                        )
-                    }
-                }))
+                                },
+                            )
+                        }
+                    }))
             }
         };
         let midpoint = Rc::new(Cell::new(px(0.)));
-        row()
+        let method = item.request.method.to_ascii_uppercase();
+        let row = row()
             .id(SharedString::from(id.clone()))
             .group("sidebar-item")
             .relative()
@@ -392,11 +405,26 @@ impl ClientView {
             .rounded(px(6.))
             .when(selected, |row| row.bg(theme.list_active))
             .hover(move |style| style.bg(theme.list_hover))
-            .drag_over::<DraggedRequest>(move |style, _, _, _| style.bg(theme.list_active))
+            .drag_over::<DraggedRequest>({
+                let midpoint = midpoint.clone();
+                let id = id.clone();
+                move |style, item, window, _| {
+                    if item.id == id {
+                        return style;
+                    }
+                    let style = style.border_color(theme.primary);
+                    if window.mouse_position().y < midpoint.get() {
+                        style.border_t_2()
+                    } else {
+                        style.border_b_2()
+                    }
+                }
+            })
             .on_drag(
                 DraggedRequest {
                     id: id.clone(),
-                    label: item.name.clone(),
+                    label: label.clone(),
+                    method: method.clone(),
                 },
                 |drag, _, _, cx| cx.new(|_| drag.clone()),
             )
@@ -404,6 +432,9 @@ impl ClientView {
                 let id = id.clone();
                 let midpoint = midpoint.clone();
                 move |this, item: &DraggedRequest, window, cx| {
+                    if item.id == id {
+                        return;
+                    }
                     let insertion = if window.mouse_position().y < midpoint.get() {
                         Insertion::Before(&id)
                     } else {
@@ -434,19 +465,7 @@ impl ClientView {
                     .px_2()
                     .justify_start()
                     .cursor_pointer()
-                    .child(
-                        div()
-                            .max_w(px(66.))
-                            .truncate()
-                            .px_1p5()
-                            .py_0p5()
-                            .rounded(px(3.))
-                            .bg(theme.muted_foreground.opacity(0.1))
-                            .text_color(theme.muted_foreground)
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .line_height(px(16.))
-                            .child(item.request.method.to_ascii_uppercase()),
-                    )
+                    .child(method_badge(method, theme.muted_foreground))
                     .child(
                         div()
                             .min_w_0()
@@ -467,28 +486,37 @@ impl ClientView {
             .child(
                 sidebar_actions("request-menu", "Request actions", cx)
                     .dropdown_menu_with_anchor(Corner::TopRight, request_menu.clone()),
-            )
-            .context_menu(request_menu)
+            );
+        controls::ContextMenuRow::new(row, request_menu)
     }
 }
 
+fn method_badge(method: String, color: Hsla) -> Div {
+    div()
+        .max_w(px(66.))
+        .flex_shrink_0()
+        .truncate()
+        .px_1p5()
+        .py_0p5()
+        .rounded(px(3.))
+        .bg(color.opacity(0.1))
+        .text_color(color)
+        .font_weight(FontWeight::SEMIBOLD)
+        .line_height(px(16.))
+        .child(method)
+}
+
 fn sidebar_actions(id: &'static str, tooltip: &'static str, cx: &App) -> Button {
-    Button::new(id)
-        .xsmall()
-        .ghost()
-        .size_6()
-        .p_0()
-        .tooltip(tooltip)
-        .child(
-            div()
-                .opacity(0.)
-                .group_hover("sidebar-item", |style| style.opacity(1.))
-                .child(
-                    Icon::new(IconName::Ellipsis)
-                        .size_3()
-                        .text_color(cx.theme().muted_foreground),
-                ),
-        )
+    icon_action(id, tooltip).child(
+        div()
+            .opacity(0.)
+            .group_hover("sidebar-item", |style| style.opacity(1.))
+            .child(
+                Icon::new(IconName::Menu)
+                    .size_3()
+                    .text_color(cx.theme().muted_foreground),
+            ),
+    )
 }
 
 pub(super) fn menu_item(
@@ -498,6 +526,29 @@ pub(super) fn menu_item(
 ) -> PopupMenuItem {
     let view = view.clone();
     PopupMenuItem::new(label).on_click(move |_, window, cx| {
+        let _ = view.update(cx, |this, cx| action(this, window, cx));
+    })
+}
+
+pub(super) fn delete_menu_item(
+    view: &WeakEntity<ClientView>,
+    label: &'static str,
+    action: impl Fn(&mut ClientView, &mut Window, &mut Context<ClientView>) + 'static,
+) -> PopupMenuItem {
+    let view = view.clone();
+    PopupMenuItem::element(move |_, cx| {
+        let danger = cx.theme().danger;
+        row()
+            .id("delete-action")
+            .flex_1()
+            .rounded(px(4.))
+            .gap_2()
+            .text_color(danger)
+            .hover(move |style| style.bg(danger.opacity(0.12)))
+            .child(controls::trash_icon(danger))
+            .child(label)
+    })
+    .on_click(move |_, window, cx| {
         let _ = view.update(cx, |this, cx| action(this, window, cx));
     })
 }
