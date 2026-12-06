@@ -11,8 +11,6 @@ permissions:
 jobs:
   macos:
     runs-on: macos-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +34,7 @@ jobs:
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
           lipo -create target/{aarch64,x86_64}-apple-darwin/release/erynthis-api-client \
             -output "$app/Contents/MacOS/erynthis-api-client"
+          chmod +x "$app/Contents/MacOS/erynthis-api-client"
           cp assets/icon.icns "$app/Contents/Resources/icon.icns"
           plist="$app/Contents/Info.plist"
           plutil -create xml1 "$plist"
@@ -48,17 +47,81 @@ jobs:
           plutil -insert CFBundleVersion -string "$version" "$plist"
           codesign --force --sign - "$app"
           ditto -c -k --keepParent "$app" Erynthis-macOS.zip
-          printf 'ERYNTHIS_VERSION=%s\n' "$version" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
           name: Erynthis-macOS
           path: Erynthis-macOS.zip
 
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install GPUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-dev pkg-config libfontconfig1-dev \
+            libfreetype-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libx11-xcb-dev libxext-dev libxrender-dev \
+            libxcb1-dev libxcb-randr0-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libvulkan-dev
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: tar -czf Erynthis-Linux-x86_64.tar.gz -C target/release erynthis-api-client
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Erynthis-Linux-x86_64
+          path: Erynthis-Linux-x86_64.tar.gz
+
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Locate Windows SDK shader compiler
+        shell: pwsh
+        run: |
+          $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $fxc = Get-ChildItem "$sdk\*\x64\fxc.exe" -File |
+            Sort-Object { [version]$_.Directory.Parent.Name } -Descending |
+            Select-Object -First 1
+          if (!$fxc) { throw 'fxc.exe was not found in the Windows SDK' }
+          "GPUI_FXC_PATH=$($fxc.FullName)" >> $env:GITHUB_ENV
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: Compress-Archive -Path target/release/erynthis-api-client.exe -DestinationPath Erynthis-Windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Erynthis-Windows-x86_64
+          path: Erynthis-Windows-x86_64.zip
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Erynthis-*
+          merge-multiple: true
+          path: release-assets
       - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_REF_NAME" = "v$ERYNTHIS_VERSION"
-          gh release create "$GITHUB_REF_NAME" Erynthis-macOS.zip --verify-tag --generate-notes
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].version')
+          test "$GITHUB_REF_NAME" = "v$version"
+          gh release create "$GITHUB_REF_NAME" \
+            release-assets/Erynthis-macOS.zip \
+            release-assets/Erynthis-Linux-x86_64.tar.gz \
+            release-assets/Erynthis-Windows-x86_64.zip \
+            --verify-tag --generate-notes
