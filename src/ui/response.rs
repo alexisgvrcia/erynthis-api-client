@@ -242,10 +242,32 @@ impl ClientView {
             return div().into_any_element();
         };
         let mode = self.body_view;
+        let html = is_html(response.content_type(), &response.body);
         let preview_html = mode == BodyView::Pretty
             && !response.truncated
             && response.body.len() <= EDITOR_LIMIT
-            && is_html(response.content_type(), &response.body);
+            && html;
+        let open_in_browser = response
+            .browser_url
+            .as_deref()
+            .filter(|_| {
+                html || ((300..400).contains(&response.status)
+                    && response
+                        .headers
+                        .iter()
+                        .any(|(name, _)| name.eq_ignore_ascii_case("location")))
+            })
+            .and_then(|address| url::Url::parse(address).ok())
+            .filter(|url| matches!(url.scheme(), "http" | "https"))
+            .map(|url| {
+                icon_button(
+                    "open-response-url",
+                    IconName::ExternalLink,
+                    "Open URL in browser",
+                )
+                .text_color(cx.theme().muted_foreground)
+                .on_click(move |_, _, cx| cx.open_url(url.as_str()))
+            });
         let text = mode.text(response);
         let view = cx.weak_entity();
         let theme = cx.theme().colors;
@@ -317,7 +339,9 @@ impl ClientView {
                     });
                 },
             ))
-            .child(div().ml_auto().child(copy))
+            .child(div().ml_auto())
+            .children(open_in_browser)
+            .child(copy)
             .child(delete);
         let content = if empty_body {
             empty(IconName::TriangleAlert, "No response body", "", cx).into_any_element()

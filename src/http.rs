@@ -72,6 +72,7 @@ pub fn execute(
     let start = Instant::now();
     let (url, headers) = address_and_headers(&request, &variables).map_err(failure)?;
     let method = parse_method(&request.method).map_err(failure)?;
+    let browser_navigation = method == Method::GET && !uses_query_auth(&request);
     let builder = client()
         .map_err(failure)?
         .request(method, url)
@@ -82,6 +83,12 @@ pub fn execute(
         .map_err(|error| failure(error.without_url().into()))?;
 
     let status = response.status();
+    let browser_url = browser_navigation.then(|| {
+        let mut url = response.url().clone();
+        let _ = url.set_password(None);
+        let _ = url.set_username("");
+        url.to_string()
+    });
     let content_type = response
         .headers()
         .get(CONTENT_TYPE)
@@ -127,6 +134,7 @@ pub fn execute(
         body,
         body_pretty,
         response_time,
+        browser_url,
         body_size,
         truncated: false,
     })
@@ -500,6 +508,7 @@ mod tests {
         server.join().unwrap();
         assert_eq!(response.body.len(), body_len);
         assert_eq!(response.body_size, Some(body_len));
+        assert_eq!(response.browser_url, Some(format!("http://{address}/")));
         assert!(!response.truncated);
     }
 
@@ -567,6 +576,7 @@ mod tests {
         .unwrap();
         server.join().unwrap();
         assert_eq!(response.status, 201);
+        assert!(response.browser_url.is_none());
         assert_eq!(response.body_pretty.as_deref(), Some("{\n  \"a\": 1\n}"));
         assert_eq!(
             response

@@ -45,6 +45,15 @@ const RELEASES: &str = "https://github.com/alexisgvrcia/erynthis-api-client/rele
 const SIDEBAR_GAP: f32 = 8.0;
 const WORKSPACE_MIN_WIDTH: f32 = 310.0;
 
+#[derive(Clone)]
+struct SidebarDrag;
+
+impl Render for SidebarDrag {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+    }
+}
+
 #[derive(Default)]
 enum UpdateStatus {
     #[default]
@@ -454,34 +463,44 @@ impl Render for ClientView {
             .child(title)
             .child(
                 div().flex_1().min_h_0().px_2().pb_2().child(
-                    h_resizable("sidebar-split")
+                    div()
+                        .id("sidebar-split")
+                        .flex()
+                        .size_full()
+                        .child(div().w(px(sidebar_width)).flex_shrink_0().child(sidebar))
                         .child(
-                            resizable_panel()
-                                .size(px(sidebar_width + SIDEBAR_GAP))
-                                .size_range(px(200. + SIDEBAR_GAP)..px(sidebar_max + SIDEBAR_GAP))
-                                .child(div().size_full().pr(px(SIDEBAR_GAP)).child(sidebar)),
+                            div()
+                                .id("sidebar-grip")
+                                .w(px(SIDEBAR_GAP))
+                                .h_full()
+                                .flex_shrink_0()
+                                .cursor_col_resize()
+                                .on_drag(SidebarDrag, |drag, _, _, cx| cx.new(|_| drag.clone())),
                         )
                         .child(
-                            resizable_panel()
-                                .size_range(px(WORKSPACE_MIN_WIDTH)..Pixels::MAX)
-                                .child(
-                                    column()
-                                        .size_full()
-                                        .overflow_hidden()
-                                        .border_1()
-                                        .border_color(theme.border)
-                                        .rounded(px(12.))
-                                        .bg(theme.background)
-                                        .shadow_xs()
-                                        .child(workspace),
-                                ),
+                            column()
+                                .flex_1()
+                                .min_w(px(WORKSPACE_MIN_WIDTH))
+                                .overflow_hidden()
+                                .border_1()
+                                .border_color(theme.border)
+                                .rounded(px(12.))
+                                .bg(theme.background)
+                                .shadow_xs()
+                                .child(workspace),
                         )
-                        .on_resize(cx.listener(|this, state: &Entity<ResizableState>, _, cx| {
-                            if let Some(width) = state.read(cx).sizes().first() {
-                                this.workspace.sidebar_width = f32::from(*width) - SIDEBAR_GAP;
-                                this.changed(cx);
-                            }
-                        })),
+                        .on_drag_move(cx.listener(
+                            move |this, event: &DragMoveEvent<SidebarDrag>, _, cx| {
+                                let width =
+                                    f32::from(event.event.position.x - event.bounds.origin.x)
+                                        - SIDEBAR_GAP / 2.0;
+                                let width = width.clamp(200., sidebar_max);
+                                if width != this.workspace.sidebar_width {
+                                    this.workspace.sidebar_width = width;
+                                    this.changed(cx);
+                                }
+                            },
+                        )),
                 ),
             )
             .when_some(self.storage_error.clone(), |root, error| {

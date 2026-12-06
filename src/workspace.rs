@@ -379,6 +379,8 @@ pub struct Response {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body_pretty: Option<String>,
     pub response_time: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub browser_url: Option<String>,
     #[serde(default)]
     pub body_size: Option<usize>,
     #[serde(default)]
