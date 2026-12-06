@@ -1,7 +1,9 @@
+use std::cell::Cell;
+
 use gpui_component::menu::{ContextMenuExt, PopupMenu};
 
 use super::{dialogs::Edit, *};
-use crate::workspace::{Folder, SavedRequest};
+use crate::workspace::{Folder, Insertion, SavedRequest};
 
 #[derive(Clone)]
 struct DraggedRequest {
@@ -39,12 +41,8 @@ impl ClientView {
             .iter()
             .map(|item| (item.id.clone(), item.name.clone()))
             .collect();
-        let environment_menu = Button::new("environment-selector")
-            .small()
-            .label(env_name.to_owned())
-            .dropdown_caret(true)
-            .max_w(px(220.))
-            .overflow_hidden()
+        let environment_menu = selector("environment-selector", 140., env_name.to_owned(), cx)
+            .h_7()
             .dropdown_menu({
                 let view = view.clone();
                 move |mut menu, _, _| {
@@ -65,8 +63,7 @@ impl ClientView {
                         &view,
                         "Manage environments…",
                         |this, window, cx| {
-                            this.edited_environment = this.workspace.active_environment_id.clone();
-                            this.show_page(Page::Environments, window, cx);
+                            this.open_environment_manager(window, cx);
                         },
                     ))
                 }
@@ -76,15 +73,24 @@ impl ClientView {
             IconName::Plus,
             "Add request or folder",
         )
+        .size_7()
+        .text_color(theme.primary)
         .dropdown_menu_with_anchor(Corner::TopRight, {
             let view = view.clone();
             move |menu, _, _| {
-                menu.item(menu_item(&view, "HTTP request", |this, window, cx| {
-                    this.create_request(None, window, cx);
-                }))
-                .item(menu_item(&view, "Folder…", |this, window, cx| {
-                    this.edit(Edit::Folder(None), window, cx);
-                }))
+                menu.item(
+                    menu_item(&view, "HTTP Request", |this, window, cx| {
+                        this.create_request(None, window, cx);
+                    })
+                    .icon(IconName::Globe),
+                )
+                .separator()
+                .item(
+                    menu_item(&view, "Folder", |this, window, cx| {
+                        this.edit(Edit::Folder(None), window, cx);
+                    })
+                    .icon(IconName::Folder),
+                )
             }
         });
         let folder_members: HashSet<_> = self
@@ -97,61 +103,86 @@ impl ClientView {
             .id("sidebar-requests")
             .flex_1()
             .overflow_y_scroll()
-            .gap_1()
-            .px_1()
-            .py_2();
+            .gap_2()
+            .p_2();
         for folder in &self.workspace.folders {
-            items = items.child(self.folder_row(folder, cx));
-            if folder.expanded {
+            let mut group = column().child(self.folder_row(folder, cx));
+            if folder.expanded && !folder.requests.is_empty() {
+                let mut nested = column()
+                    .mt(px(2.))
+                    .ml_2()
+                    .pl_3()
+                    .gap(px(2.))
+                    .border_l_1()
+                    .border_color(theme.border.opacity(0.5));
                 for id in &folder.requests {
                     if let Some(item) = self.workspace.requests.iter().find(|item| item.id == *id) {
-                        items = items.child(self.request_row(item, Some(&folder.id), cx));
+                        nested = nested.child(self.request_row(item, Some(&folder.id), cx));
                     }
                 }
+                group = group.child(nested);
             }
+            items = items.child(group);
         }
-        items = items.child(
-            row()
-                .id("root-drop-target")
-                .h(px(28.))
-                .px_2()
-                .rounded(px(4.))
-                .text_xs()
-                .text_color(theme.muted_foreground)
-                .child("Requests")
-                .drag_over::<DraggedRequest>(move |style, _, _, _| style.bg(theme.list_active))
-                .on_drop(cx.listener(|this, item: &DraggedRequest, _, cx| {
-                    this.workspace.move_request(&item.id, None, None);
-                    this.changed(cx);
-                })),
-        );
-        for item in &self.workspace.requests {
-            if !folder_members.contains(item.id.as_str()) {
-                items = items.child(self.request_row(item, None, cx));
-            }
+        if self.workspace.requests.is_empty() && self.workspace.folders.is_empty() {
+            items = items.child(
+                column()
+                    .flex_1()
+                    .items_center()
+                    .justify_center()
+                    .gap_2()
+                    .px_6()
+                    .text_center()
+                    .text_color(theme.muted_foreground)
+                    .child(div().text_sm().child("No requests yet"))
+                    .child(
+                        div()
+                            .text_xs()
+                            .child("Create your first HTTP request or folder"),
+                    ),
+            );
+        } else {
+            items = items
+                .child(
+                    column().gap_1().children(
+                        self.workspace
+                            .requests
+                            .iter()
+                            .filter(|item| !folder_members.contains(item.id.as_str()))
+                            .map(|item| self.request_row(item, None, cx)),
+                    ),
+                )
+                .child(
+                    div()
+                        .id("root-drop-target")
+                        .flex_1()
+                        .min_h(px(28.))
+                        .rounded(px(6.))
+                        .drag_over::<DraggedRequest>(move |style, _, _, _| {
+                            style.bg(theme.primary.opacity(0.1))
+                        })
+                        .on_drop(cx.listener(|this, item: &DraggedRequest, _, cx| {
+                            this.workspace.move_request(&item.id, None, Insertion::End);
+                            this.changed(cx);
+                        })),
+                );
         }
 
         column()
             .size_full()
-            .pr_1()
             .child(
                 row()
-                    .h(px(44.))
-                    .px_1()
+                    .h(px(45.))
+                    .flex_shrink_0()
+                    .px_2()
                     .gap_1()
                     .justify_between()
-                    .child(div().min_w_0().overflow_hidden().child(environment_menu))
+                    .border_b_1()
+                    .border_color(theme.border.opacity(0.6))
+                    .child(environment_menu)
                     .child(add_menu),
             )
             .child(items)
-            .child(
-                row()
-                    .h(px(32.))
-                    .px_2()
-                    .text_xs()
-                    .text_color(theme.muted_foreground)
-                    .child(concat!("Erynthis  ", env!("CARGO_PKG_VERSION"))),
-            )
             .into_any_element()
     }
 
@@ -187,47 +218,57 @@ impl ClientView {
         };
         row()
             .id(SharedString::from(folder.id.clone()))
+            .group("sidebar-item")
             .w_full()
-            .gap_1()
-            .pr_1()
-            .rounded(px(5.))
-            .hover(move |style| style.bg(theme.accent))
+            .h_9()
+            .flex_shrink_0()
+            .pr_2()
+            .rounded(px(6.))
+            .hover(move |style| style.bg(theme.list_hover))
             .drag_over::<DraggedRequest>(move |style, _, _, _| style.bg(theme.list_active))
             .on_drop(cx.listener({
                 let id = folder.id.clone();
                 move |this, item: &DraggedRequest, _, cx| {
-                    this.workspace.move_request(&item.id, Some(&id), None);
+                    this.workspace
+                        .move_request(&item.id, Some(&id), Insertion::End);
                     this.changed(cx);
                 }
             }))
             .child(
                 Button::new("folder-toggle")
-                    .small()
-                    .ghost()
-                    .flex_1()
+                    .xsmall()
+                    .custom(ButtonCustomVariant::new(cx))
+                    .h_full()
+                    .flex_auto()
                     .min_w_0()
+                    .overflow_hidden()
+                    .border_0()
+                    .px_2()
                     .justify_start()
+                    .cursor_pointer()
                     .child(
-                        Icon::new(if folder.expanded {
-                            IconName::ChevronDown
-                        } else {
-                            IconName::ChevronRight
-                        })
-                        .size(px(13.)),
+                        row().w_6().flex_shrink_0().justify_center().child(
+                            Icon::new(if folder.expanded {
+                                IconName::ChevronDown
+                            } else {
+                                IconName::ChevronRight
+                            })
+                            .size_3()
+                            .text_color(theme.muted_foreground),
+                        ),
                     )
                     .child(
-                        Icon::new(if folder.expanded {
-                            IconName::FolderOpen
-                        } else {
-                            IconName::Folder
-                        })
-                        .size(px(14.)),
+                        Icon::new(IconName::Folder)
+                            .size(px(14.))
+                            .text_color(theme.muted_foreground),
                     )
                     .child(
                         div()
-                            .flex_1()
                             .min_w_0()
                             .truncate()
+                            .ml(px(2.))
+                            .text_color(theme.foreground)
+                            .font_weight(FontWeight::MEDIUM)
                             .child(folder.name.clone()),
                     )
                     .on_click(cx.listener({
@@ -246,7 +287,7 @@ impl ClientView {
                     })),
             )
             .child(
-                icon_button("folder-menu", IconName::Ellipsis, "Folder actions")
+                sidebar_actions("folder-menu", "Folder actions", cx)
                     .dropdown_menu_with_anchor(Corner::TopRight, folder_menu.clone()),
             )
             .context_menu(folder_menu)
@@ -261,8 +302,7 @@ impl ClientView {
         let id = item.id.clone();
         let folder = folder.map(str::to_owned);
         let theme = cx.theme().colors;
-        let selected =
-            self.workspace.active_request_id.as_ref() == Some(&id) && self.page == Page::Requests;
+        let selected = self.workspace.active_request_id.as_ref() == Some(&id);
         let label = if item.name == "Request" && !item.request.url.is_empty() {
             item.request.url.clone()
         } else {
@@ -295,7 +335,7 @@ impl ClientView {
                         menu = menu.item(menu_item(&view, "Requests", {
                             let id = id.clone();
                             move |this, _, cx| {
-                                this.workspace.move_request(&id, None, None);
+                                this.workspace.move_request(&id, None, Insertion::End);
                                 this.changed(cx);
                             }
                         }));
@@ -303,7 +343,11 @@ impl ClientView {
                             menu = menu.item(menu_item(&view, name.clone(), {
                                 let (id, folder_id) = (id.clone(), folder_id.clone());
                                 move |this, _, cx| {
-                                    this.workspace.move_request(&id, Some(&folder_id), None);
+                                    this.workspace.move_request(
+                                        &id,
+                                        Some(&folder_id),
+                                        Insertion::End,
+                                    );
                                     this.changed(cx);
                                 }
                             }));
@@ -336,15 +380,18 @@ impl ClientView {
                 }))
             }
         };
+        let midpoint = Rc::new(Cell::new(px(0.)));
         row()
             .id(SharedString::from(id.clone()))
+            .group("sidebar-item")
+            .relative()
             .w_full()
-            .gap_1()
-            .pr_1()
-            .when(folder.is_some(), |row| row.pl_3())
-            .rounded(px(5.))
+            .h_9()
+            .flex_shrink_0()
+            .pr_2()
+            .rounded(px(6.))
             .when(selected, |row| row.bg(theme.list_active))
-            .hover(move |style| style.bg(theme.accent))
+            .hover(move |style| style.bg(theme.list_hover))
             .drag_over::<DraggedRequest>(move |style, _, _, _| style.bg(theme.list_active))
             .on_drag(
                 DraggedRequest {
@@ -355,44 +402,93 @@ impl ClientView {
             )
             .on_drop(cx.listener({
                 let id = id.clone();
-                move |this, item: &DraggedRequest, _, cx| {
+                let midpoint = midpoint.clone();
+                move |this, item: &DraggedRequest, window, cx| {
+                    let insertion = if window.mouse_position().y < midpoint.get() {
+                        Insertion::Before(&id)
+                    } else {
+                        Insertion::After(&id)
+                    };
                     this.workspace
-                        .move_request(&item.id, folder.as_deref(), Some(&id));
+                        .move_request(&item.id, folder.as_deref(), insertion);
                     this.changed(cx);
                 }
             }))
             .child(
+                canvas(
+                    move |bounds, _, _| midpoint.set(bounds.center().y),
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .inset_0(),
+            )
+            .child(
                 Button::new("request-select")
-                    .small()
-                    .ghost()
-                    .flex_1()
+                    .xsmall()
+                    .custom(ButtonCustomVariant::new(cx))
+                    .h_full()
+                    .flex_auto()
                     .min_w_0()
+                    .overflow_hidden()
+                    .border_0()
+                    .px_2()
                     .justify_start()
+                    .cursor_pointer()
                     .child(
                         div()
                             .max_w(px(66.))
                             .truncate()
-                            .px_1()
+                            .px_1p5()
+                            .py_0p5()
                             .rounded(px(3.))
-                            .bg(theme.accent)
+                            .bg(theme.muted_foreground.opacity(0.1))
                             .text_color(theme.muted_foreground)
-                            .font_family(cx.theme().mono_font_family.clone())
-                            .text_size(px(10.))
-                            .child(item.request.method.clone()),
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .line_height(px(16.))
+                            .child(item.request.method.to_ascii_uppercase()),
                     )
-                    .child(div().flex_1().min_w_0().truncate().child(label))
-                    .on_click(
-                        cx.listener(move |this, _, window, cx| {
-                            this.select_request(&id, window, cx)
-                        }),
-                    ),
+                    .child(
+                        div()
+                            .min_w_0()
+                            .ml_1()
+                            .truncate()
+                            .text_color(if selected {
+                                theme.foreground
+                            } else {
+                                theme.muted_foreground
+                            })
+                            .group_hover("sidebar-item", move |style| {
+                                style.text_color(theme.foreground)
+                            })
+                            .child(label),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| this.select_request(&id, cx))),
             )
             .child(
-                icon_button("request-menu", IconName::Ellipsis, "Request actions")
+                sidebar_actions("request-menu", "Request actions", cx)
                     .dropdown_menu_with_anchor(Corner::TopRight, request_menu.clone()),
             )
             .context_menu(request_menu)
     }
+}
+
+fn sidebar_actions(id: &'static str, tooltip: &'static str, cx: &App) -> Button {
+    Button::new(id)
+        .xsmall()
+        .ghost()
+        .size_6()
+        .p_0()
+        .tooltip(tooltip)
+        .child(
+            div()
+                .opacity(0.)
+                .group_hover("sidebar-item", |style| style.opacity(1.))
+                .child(
+                    Icon::new(IconName::Ellipsis)
+                        .size_3()
+                        .text_color(cx.theme().muted_foreground),
+                ),
+        )
 }
 
 pub(super) fn menu_item(

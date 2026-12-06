@@ -1,22 +1,36 @@
-use gpui_component::{input::Input, text::TextView};
+use gpui_component::{input::Input, spinner::Spinner, text::TextView};
 
-use super::{sidebar::menu_item, *};
-use crate::workspace::{Response, ResponseTab, now_ms};
+use super::{history::response_history, *};
+use crate::workspace::{Response, ResponseTab};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum BodyView {
     Pretty,
     Raw,
-    Html,
 }
 
 impl BodyView {
     fn text(self, response: &Response) -> &str {
         match self {
             Self::Pretty => response.body_pretty.as_deref().unwrap_or(&response.body),
-            Self::Raw | Self::Html => &response.body,
+            Self::Raw => &response.body,
         }
     }
+}
+
+fn is_html(content_type: &str, body: &str) -> bool {
+    let body = body.trim_start_matches(|ch: char| ch.is_whitespace() || ch == '\u{feff}');
+    let starts_with = |prefix: &[u8]| {
+        body.as_bytes()
+            .get(..prefix.len())
+            .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+    };
+    content_type
+        .split(';')
+        .next()
+        .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("text/html"))
+        || starts_with(b"<!doctype html")
+        || starts_with(b"<html")
 }
 
 impl ClientView {
@@ -34,126 +48,91 @@ impl ClientView {
         let loading = self.pending.contains(&id);
         let theme = cx.theme().colors;
         let dark = cx.theme().is_dark();
-        let view = cx.weak_entity();
-        let history = if item.responses.is_empty() {
-            None
-        } else {
-            let results = item.responses.clone();
-            let request_id = id.clone();
-            let selected_id = selected.as_ref().map(|response| response.id.clone());
-            Some(
-                icon_button("response-history", IconName::Calendar, "Response history")
-                    .dropdown_menu_with_anchor(Corner::TopRight, move |mut menu, _, _| {
-                        let now = now_ms();
-                        for item in &results {
-                            let status = item.response.as_ref().map_or_else(
-                                || "Request failed".into(),
-                                |response| {
-                                    format!("{} · {} ms", response.status, response.response_time)
-                                },
-                            );
-                            let elapsed = now.saturating_sub(item.timestamp) / 1_000;
-                            let age = match elapsed {
-                                0..60 => "just now".into(),
-                                60..3600 => format!("{}m ago", elapsed / 60),
-                                3600..86400 => format!("{}h ago", elapsed / 3600),
-                                _ => format!("{}d ago", elapsed / 86400),
-                            };
-                            let (request_id, response_id) = (request_id.clone(), item.id.clone());
-                            let checked = selected_id.as_ref() == Some(&response_id);
-                            menu = menu.item(
-                                menu_item(
-                                    &view,
-                                    format!("{status} · {age}"),
-                                    move |this, _, cx| {
-                                        if let Some(item) = this.workspace.request_mut(&request_id)
-                                        {
-                                            item.selected_response_id = Some(response_id.clone());
-                                            this.copied_response = None;
-                                            this.changed(cx);
-                                        }
-                                    },
-                                )
-                                .checked(checked),
-                            );
-                        }
-                        menu.separator()
-                            .item(menu_item(&view, "Clear history…", {
-                                let id = request_id.clone();
-                                move |this, window, cx| {
-                                    this.confirm(
-                                        "Clear response history?",
-                                        "This deletes all responses for the request.",
-                                        window,
-                                        cx,
-                                        {
-                                            let id = id.clone();
-                                            move |this| {
-                                                if let Some(item) = this.workspace.request_mut(&id)
-                                                {
-                                                    item.responses.clear();
-                                                    item.selected_response_id = None;
-                                                }
-                                                this.response_editor = None;
-                                            }
-                                        },
-                                    )
-                                }
-                            }))
-                            .scrollable(true)
-                            .max_h(px(320.))
-                    })
-                    .into_any_element(),
-            )
+        let history = response_history(item, cx);
+        let panel = column().size_full().overflow_hidden();
+        if loading {
+            return panel
+                .relative()
+                .items_center()
+                .justify_center()
+                .child(
+                    row()
+                        .gap_2p5()
+                        .text_xs()
+                        .text_color(theme.muted_foreground)
+                        .child(Spinner::new().color(theme.primary))
+                        .child("Sending request…"),
+                )
+                .children(history.map(|history| div().absolute().top_3().right_4().child(history)))
+                .into_any_element();
+        }
+        let Some(selected) = selected else {
+            return panel
+                .child(empty(
+                    IconName::Inbox,
+                    "No response yet",
+                    "Send a request to see the response",
+                    cx,
+                ))
+                .into_any_element();
         };
-        let stats = if loading {
-            row()
-                .text_color(theme.muted_foreground)
-                .child("Sending request…")
-                .into_any_element()
-        } else if let Some(response) = selected.as_ref().and_then(|item| item.response.as_ref()) {
-            let status_color = match (response.status, dark) {
-                (200..=299, false) => 0x166534,
-                (200..=299, true) => 0x86efac,
-                (300..=399, false) => 0x92400e,
-                (300..=399, true) => 0xfcd34d,
-                (400..=599, false) => 0xb91c1c,
-                (400..=599, true) => 0xfca5a5,
-                (_, false) => 0x40404a,
-                (_, true) => 0xd4d4d8,
+        let stats = if let Some(response) = selected.response.as_ref() {
+            let status_color: Hsla = match (response.status, dark) {
+                (200..=299, false) => rgb(0x15803d).into(),
+                (200..=299, true) => rgb(0x86efac).into(),
+                (300..=399, false) => rgb(0xa16207).into(),
+                (300..=399, true) => rgb(0xfcd34d).into(),
+                (400..=599, _) => theme.danger,
+                (_, _) => theme.muted_foreground,
             };
             let size = response.body_size.unwrap_or(response.body.len());
             let size = if size >= 1024 {
-                format!(
-                    "{:.1} KB{}",
-                    size as f64 / 1024.0,
-                    if response.truncated { "+" } else { "" }
-                )
+                let value = format!("{:.2}", size as f64 / 1024.0);
+                let value = value.trim_end_matches('0').trim_end_matches('.');
+                format!("{value} KB{}", if response.truncated { "+" } else { "" })
             } else {
                 format!("{size} B")
             };
+            let duration = match response.response_time {
+                millis @ 0..=999 => format!("{millis}ms"),
+                millis @ 1_000..=59_999 => format!("{:.2}s", millis as f64 / 1_000.),
+                millis => format!("{:.2}m", millis as f64 / 60_000.),
+            };
             row()
-                .gap_2()
+                .gap_3()
                 .min_w_0()
+                .text_xs()
                 .child(
-                    div()
+                    row()
                         .min_w_0()
-                        .truncate()
-                        .text_color(rgb(status_color))
-                        .font_weight(FontWeight::MEDIUM)
-                        .child(format!("{} {}", response.status, response.status_text)),
+                        .gap_1p5()
+                        .px_2()
+                        .text_color(status_color)
+                        .child(
+                            div()
+                                .flex_shrink_0()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(response.status.to_string()),
+                        )
+                        .child(
+                            div()
+                                .min_w_0()
+                                .truncate()
+                                .opacity(0.8)
+                                .child(response.status_text.clone()),
+                        ),
                 )
                 .child(
                     div()
                         .flex_shrink_0()
-                        .text_xs()
                         .text_color(theme.muted_foreground)
-                        .child(format!("{} ms · {size}", response.response_time)),
+                        .child(format!("{duration} · {size}")),
                 )
                 .into_any_element()
-        } else if selected.as_ref().is_some_and(|item| item.error.is_some()) {
+        } else if selected.error.is_some() {
             div()
-                .text_color(if dark { rgb(0xfca5a5) } else { rgb(0xb91c1c) })
+                .text_xs()
+                .text_color(theme.danger)
                 .font_weight(FontWeight::MEDIUM)
                 .child("Request failed")
                 .into_any_element()
@@ -163,39 +142,14 @@ impl ClientView {
                 .child("Response")
                 .into_any_element()
         };
-        let mut panel = column()
-            .size_full()
-            .overflow_hidden()
-            .border_l_1()
-            .border_color(theme.border)
-            .child(
-                row()
-                    .gap_1()
-                    .h(px(56.))
-                    .px_3()
-                    .justify_between()
-                    .border_b_1()
-                    .border_color(theme.border)
-                    .flex_shrink_0()
-                    .child(stats)
-                    .children(history),
-            );
-
-        if loading {
-            return panel
-                .child(empty(IconName::Loader, "Waiting for response", "", cx))
-                .into_any_element();
-        }
-        let Some(selected) = selected else {
-            return panel
-                .child(empty(
-                    IconName::Inbox,
-                    "No response yet",
-                    "Send a request to see its response.",
-                    cx,
-                ))
-                .into_any_element();
-        };
+        let panel = panel.child(
+            toolbar(cx)
+                .gap_1()
+                .h(px(48.))
+                .justify_between()
+                .child(stats)
+                .children(history),
+        );
         let Some(response) = selected.response.as_ref() else {
             let message = selected.error.as_ref().map_or_else(
                 || "No response data".into(),
@@ -228,28 +182,27 @@ impl ClientView {
                 )
                 .into_any_element();
         };
-        panel = panel.child(
-            div().border_b_1().border_color(theme.border).child(
-                TabBar::new("response-tabs")
-                    .underline()
-                    .px_3()
-                    .selected_index(usize::from(active_tab == ResponseTab::Headers))
-                    .child(Tab::new().label("Body"))
-                    .child(Tab::new().label(format!("Headers ({})", response.headers.len())))
-                    .on_click(cx.listener({
-                        let id = id.clone();
-                        move |this, index: &usize, _, cx| {
-                            this.change_request(&id, cx, |request| {
-                                request.active_response_tab = if *index == 0 {
-                                    ResponseTab::Body
-                                } else {
-                                    ResponseTab::Headers
-                                };
-                            })
-                        }
-                    })),
-            ),
-        );
+        let panel = panel.child(panel_tabs(
+            "response-tabs",
+            [
+                SharedString::from("Body"),
+                SharedString::from(format!("Headers ({})", response.headers.len())),
+            ],
+            usize::from(active_tab == ResponseTab::Headers),
+            cx.listener({
+                let id = id.clone();
+                move |this, index: &usize, _, cx| {
+                    this.change_request(&id, cx, |request| {
+                        request.active_response_tab = if *index == 0 {
+                            ResponseTab::Body
+                        } else {
+                            ResponseTab::Headers
+                        };
+                    })
+                }
+            }),
+            cx,
+        ));
         match active_tab {
             ResponseTab::Body => panel
                 .child(self.response_body(&id, selected, window, cx))
@@ -260,7 +213,12 @@ impl ClientView {
         }
     }
 
-    fn remove_response(&mut self, request: &str, response: &str, cx: &mut Context<Self>) {
+    pub(super) fn remove_response(
+        &mut self,
+        request: &str,
+        response: &str,
+        cx: &mut Context<Self>,
+    ) {
         if let Some(item) = self.workspace.request_mut(request) {
             item.responses.retain(|item| item.id != response);
             if item.selected_response_id.as_deref() == Some(response) {
@@ -283,26 +241,11 @@ impl ClientView {
         let Some(response) = item.response.as_ref() else {
             return div().into_any_element();
         };
-        let can_preview = !response.truncated
+        let mode = self.body_view;
+        let preview_html = mode == BodyView::Pretty
+            && !response.truncated
             && response.body.len() <= EDITOR_LIMIT
-            && response
-                .content_type()
-                .to_ascii_lowercase()
-                .starts_with("text/html");
-        let modes = if can_preview {
-            &[
-                (BodyView::Pretty, "Pretty"),
-                (BodyView::Raw, "Raw"),
-                (BodyView::Html, "HTML preview"),
-            ][..]
-        } else {
-            &[(BodyView::Pretty, "Pretty"), (BodyView::Raw, "Raw")][..]
-        };
-        let mode = if self.body_view == BodyView::Html && !can_preview {
-            BodyView::Pretty
-        } else {
-            self.body_view
-        };
+            && is_html(response.content_type(), &response.body);
         let text = mode.text(response);
         let view = cx.weak_entity();
         let theme = cx.theme().colors;
@@ -324,6 +267,7 @@ impl ClientView {
                 "Copy response body"
             },
         )
+        .text_color(theme.muted_foreground)
         .disabled(empty_body)
         .on_click(cx.listener({
             let item = item.clone();
@@ -335,21 +279,36 @@ impl ClientView {
                 }
             }
         }));
-        let delete = icon_button("delete-response", IconName::Delete, "Delete this response")
+        let delete = Button::new("delete-response")
+            .small()
+            .ghost()
+            .size_6()
+            .p_0()
+            .tooltip("Delete this response")
+            .child(outline_icon(
+                "M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5 6l1 14h12l1-14M10 10v6m4-6v6",
+                theme.muted_foreground,
+            ))
             .on_click(cx.listener({
                 let (request, response) = (request_id.to_owned(), item.id.clone());
                 move |this, _, _, cx| this.remove_response(&request, &response, cx)
             }));
-        let toolbar = row()
-            .px_3()
+        let toolbar = toolbar(cx)
             .py_2()
-            .gap_2()
-            .border_b_1()
-            .border_color(theme.border)
-            .child(dropdown(
-                "response-mode",
+            .gap_1p5()
+            .child(dropdown_items(
+                selector(
+                    "response-mode",
+                    96.,
+                    if mode == BodyView::Pretty {
+                        "Pretty"
+                    } else {
+                        "Raw"
+                    },
+                    cx,
+                ),
                 mode,
-                modes,
+                &[(BodyView::Pretty, "Pretty"), (BodyView::Raw, "Raw")],
                 move |mode, _, cx| {
                     let _ = view.update(cx, |this, cx| {
                         this.body_view = mode;
@@ -361,8 +320,8 @@ impl ClientView {
             .child(div().ml_auto().child(copy))
             .child(delete);
         let content = if empty_body {
-            empty(IconName::File, "No response body", "", cx).into_any_element()
-        } else if mode == BodyView::Html {
+            empty(IconName::TriangleAlert, "No response body", "", cx).into_any_element()
+        } else if preview_html {
             let preview = window.use_keyed_state(
                 SharedString::from(format!("static-html:{}", item.id)),
                 cx,
@@ -370,7 +329,7 @@ impl ClientView {
                     SharedString::from(
                         ammonia::Builder::default()
                             .rm_tags(&["a", "img"])
-                            .clean(text)
+                            .clean(&response.body)
                             .to_string(),
                     )
                 },
@@ -412,6 +371,7 @@ impl ClientView {
                             InputState::new(window, cx)
                                 .code_editor(if is_json { "json" } else { "text" })
                                 .line_number(false)
+                                .indent_guides(false)
                                 .default_value(preview.to_owned())
                         });
                         self.response_editor = Some((item.id.clone(), mode, input.clone()));
@@ -419,7 +379,7 @@ impl ClientView {
                     }
                 };
             let note = if response.truncated {
-                Some("Response exceeds 2 MB. Only the first 2 MB are captured.")
+                Some("This saved response was truncated.")
             } else if text.len() > EDITOR_LIMIT {
                 Some("Showing the first 256 KB. Copy to get the full response.")
             } else {
@@ -428,7 +388,7 @@ impl ClientView {
             column()
                 .flex_1()
                 .overflow_hidden()
-                .p_2()
+                .p_3()
                 .when_some(note, |column, note| {
                     column.child(
                         div()
@@ -444,9 +404,12 @@ impl ClientView {
                         Input::new(&editor)
                             .appearance(false)
                             .disabled(true)
+                            .h_full()
                             .size_full()
+                            .p_3()
+                            .font_family(cx.theme().mono_font_family.clone())
                             .text_size(px(12.))
-                            .bg(theme.popover),
+                            .line_height(px(18.)),
                     ),
                 )
                 .into_any_element()
@@ -463,29 +426,43 @@ impl ClientView {
         let mut list = column().id("response-headers").flex_1().overflow_y_scroll();
         let theme = cx.theme().colors;
         let mono = cx.theme().mono_font_family.clone();
-        for (name, value) in &response.headers {
+        for (index, (name, value)) in response.headers.iter().enumerate() {
+            let copied_value = value.clone();
             list = list.child(
                 row()
+                    .id(("response-header", index))
                     .gap_2()
-                    .min_h(px(34.))
-                    .px_3()
+                    .h(px(40.))
+                    .flex_shrink_0()
+                    .px_4()
                     .border_b_1()
-                    .border_color(theme.border)
+                    .border_color(theme.border.opacity(0.4))
                     .text_xs()
-                    .font_family(mono.clone())
                     .child(
                         div()
-                            .w(px(112.))
-                            .flex_shrink_0()
+                            .max_w(relative(0.45))
                             .truncate()
+                            .font_weight(FontWeight::SEMIBOLD)
                             .child(name.clone()),
                     )
+                    .child(div().text_color(theme.muted_foreground).child(":"))
                     .child(
                         div()
                             .flex_1()
                             .min_w_0()
-                            .text_color(theme.muted_foreground)
+                            .truncate()
+                            .font_family(mono.clone())
                             .child(value.clone()),
+                    )
+                    .child(
+                        icon_button("copy-value", IconName::Copy, "Copy header value")
+                            .size_6()
+                            .text_color(theme.muted_foreground)
+                            .on_click(move |_, _, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(
+                                    copied_value.clone(),
+                                ))
+                            }),
                     ),
             );
         }
@@ -499,20 +476,28 @@ impl ClientView {
             .flex_1()
             .overflow_hidden()
             .child(
-                row()
-                    .justify_end()
-                    .px_3()
-                    .py_2()
-                    .border_b_1()
-                    .border_color(theme.border)
-                    .child(
-                        icon_button("copy-headers", IconName::Copy, "Copy response headers")
-                            .disabled(headers.is_empty())
-                            .on_click(move |_, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(headers.clone()))
-                            }),
-                    ),
+                toolbar(cx).justify_end().py_1().child(
+                    icon_button("copy-headers", IconName::Copy, "Copy response headers")
+                        .text_color(theme.muted_foreground)
+                        .disabled(headers.is_empty())
+                        .on_click(move |_, _, cx| {
+                            cx.write_to_clipboard(ClipboardItem::new_string(headers.clone()))
+                        }),
+                ),
             )
             .child(list)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_html;
+
+    #[test]
+    fn detects_html_by_content_type_or_document_prefix() {
+        assert!(is_html("Text/HTML; charset=UTF-8", "<p>Hello</p>"));
+        assert!(is_html("", "  \u{feff}<!DOCTYPE HTML><p>Hello</p>"));
+        assert!(is_html("text/plain", " <HTML lang=\"en\">"));
+        assert!(!is_html("application/json", r#"{"tag":"<html>"}"#));
     }
 }

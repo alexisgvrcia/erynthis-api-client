@@ -18,8 +18,6 @@ use crate::workspace::{
     AuthType, BodyType, FormFormat, Request, RequestError, Response, TextFormat,
 };
 
-pub const MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
-
 fn client() -> Result<&'static Client> {
     static CLIENT: OnceLock<Result<Client, reqwest::Error>> = OnceLock::new();
     CLIENT
@@ -78,7 +76,7 @@ pub fn execute(
         .map_err(failure)?
         .request(method, url)
         .timeout(Duration::from_millis(request.timeout.max(1)));
-    let response = with_body(builder, &request, &variables, headers)
+    let mut response = with_body(builder, &request, &variables, headers)
         .map_err(failure)?
         .send()
         .map_err(|error| failure(error.without_url().into()))?;
@@ -103,15 +101,12 @@ pub fn execute(
 
     let mut bytes = Vec::new();
     response
-        .take(MAX_BODY_BYTES as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|error| RequestError {
             error: format!("Could not read the response body: {error}"),
             status: Some(status.as_u16()),
         })?;
     let response_time = start.elapsed().as_millis() as u64;
-    let truncated = bytes.len() > MAX_BODY_BYTES;
-    bytes.truncate(MAX_BODY_BYTES);
     let body_size = Some(bytes.len());
     let encoding = content_type
         .as_ref()
@@ -119,15 +114,11 @@ pub fn execute(
         .and_then(|charset| encoding_rs::Encoding::for_label(charset.as_str().as_bytes()))
         .unwrap_or(encoding_rs::UTF_8);
     let (text, _, _) = encoding.decode(&bytes);
-    let body = text.replace('\0', "\u{fffd}");
-    let body_pretty = if !truncated && body.len() <= 256 * 1024 {
-        serde_json::from_str::<serde_json::Value>(&body)
-            .ok()
-            .and_then(|value| serde_json::to_string_pretty(&value).ok())
-            .filter(|pretty| pretty != &body && pretty.len() <= MAX_BODY_BYTES)
-    } else {
-        None
-    };
+    let body = text.into_owned();
+    let body_pretty = serde_json::from_str::<serde_json::Value>(&body)
+        .ok()
+        .and_then(|value| serde_json::to_string_pretty(&value).ok())
+        .filter(|pretty| pretty != &body);
 
     Ok(Response {
         status: status.as_u16(),
@@ -137,7 +128,7 @@ pub fn execute(
         body_pretty,
         response_time,
         body_size,
-        truncated,
+        truncated: false,
     })
 }
 
@@ -173,25 +164,47 @@ fn resolve(text: &str, variables: &BTreeMap<String, String>) -> String {
     result
 }
 
+pub fn url_with_params(request: &Request, resolve: impl Fn(&str) -> String) -> String {
+    let address = resolve(&request.url);
+    let address = address.trim();
+    if address.is_empty() {
+        return String::new();
+    }
+    let params = request.params.iter().filter_map(|row| {
+        if !row.enabled {
+            return None;
+        }
+        let key = resolve(&row.key);
+        (!key.trim().is_empty()).then(|| (key, resolve(&row.value)))
+    });
+    let encoded = url::form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(params)
+        .finish();
+    if encoded.is_empty() {
+        return address.to_owned();
+    }
+    let (base, fragment) = address.split_at(address.find('#').unwrap_or(address.len()));
+    let separator = if !base.contains('?') {
+        "?"
+    } else if base.ends_with('?') || base.ends_with('&') {
+        ""
+    } else {
+        "&"
+    };
+    format!("{base}{separator}{encoded}{fragment}")
+}
+
 fn address_and_headers(
     request: &Request,
     variables: &BTreeMap<String, String>,
 ) -> Result<(Url, HeaderMap)> {
-    let resolve = |text| resolve(text, variables);
-    let address = resolve(&request.url);
-    let mut url = Url::parse(address.trim()).context("Enter a valid HTTP or HTTPS URL")?;
+    let resolve = |text: &str| resolve(text, variables);
+    let address = url_with_params(request, resolve);
+    let mut url = Url::parse(&address).context("Enter a valid HTTP or HTTPS URL")?;
     ensure!(
         matches!(url.scheme(), "http" | "https"),
         "Use an HTTP or HTTPS URL"
     );
-    for row in request.params.iter().filter(|row| row.enabled) {
-        let key = resolve(&row.key);
-        if !key.trim().is_empty() {
-            url.query_pairs_mut()
-                .append_pair(&key, &resolve(&row.value));
-        }
-    }
-
     let mut headers = HeaderMap::new();
     for row in request.headers.iter().filter(|row| row.enabled) {
         let key = resolve(&row.key);
@@ -276,8 +289,6 @@ fn auth_pair(
 
 #[cfg(target_os = "macos")]
 pub fn remove_legacy_auth_copy(request: &mut Request) {
-    // The previous Auth tab copied generated credentials into the Headers table.
-    // Keep manually edited headers and let the Auth tab manage any exact copy.
     if !uses_query_auth(request)
         && let Ok(Some((name, value))) = auth_pair(request, |key| request.credential(key).into())
     {
@@ -429,6 +440,68 @@ mod tests {
 
     use super::*;
     use crate::workspace::Entry;
+
+    #[test]
+    fn generated_url_preserves_templates_and_existing_query_before_the_fragment() {
+        let request = Request {
+            url: "{{ api }}/users?existing=a%20b#section".into(),
+            params: vec![
+                Entry {
+                    key: "names[]".into(),
+                    value: "José + Ada".into(),
+                    ..Entry::new()
+                },
+                Entry {
+                    key: "flag".into(),
+                    ..Entry::new()
+                },
+                Entry {
+                    key: "hidden".into(),
+                    enabled: false,
+                    ..Entry::new()
+                },
+            ],
+            ..Request::default()
+        };
+        assert_eq!(
+            url_with_params(&request, str::to_owned),
+            "{{ api }}/users?existing=a%20b&names%5B%5D=Jos%C3%A9+%2B+Ada&flag=#section"
+        );
+    }
+
+    #[test]
+    fn keeps_the_full_body_past_the_editor_preview_limit() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let body_len = 2 * 1024 * 1024 + 1;
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            for line in BufReader::new(&stream).lines() {
+                if line.unwrap().is_empty() {
+                    break;
+                }
+            }
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {body_len}\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+            stream.write_all(&vec![b'x'; body_len]).unwrap();
+        });
+        let request = Request {
+            url: format!("http://{address}/"),
+            timeout: 5_000,
+            ..Request::default()
+        };
+        let response = execute(request, BTreeMap::new()).unwrap();
+        server.join().unwrap();
+        assert_eq!(response.body.len(), body_len);
+        assert_eq!(response.body_size, Some(body_len));
+        assert!(!response.truncated);
+    }
 
     #[test]
     fn sends_query_auth_and_encoded_form_and_preserves_duplicate_response_headers() {

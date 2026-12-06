@@ -41,28 +41,56 @@ impl Default for Workspace {
             environments: Vec::new(),
             active_environment_id: None,
             global_variables: Vec::new(),
-            sidebar_width: 280.0,
+            sidebar_width: 320.0,
             drag_scale: 55.0,
             settings: Settings::default(),
         }
     }
 }
 
+#[derive(Clone, Copy)]
+pub enum Insertion<'a> {
+    Before(&'a str),
+    After(&'a str),
+    End,
+}
+
+impl<'a> Insertion<'a> {
+    fn anchor(self) -> Option<&'a str> {
+        match self {
+            Self::Before(id) | Self::After(id) => Some(id),
+            Self::End => None,
+        }
+    }
+
+    fn index<'b>(self, mut ids: impl ExactSizeIterator<Item = &'b str>) -> usize {
+        let end = ids.len();
+        self.anchor()
+            .and_then(|anchor| ids.position(|id| id == anchor))
+            .map_or(end, |index| {
+                index + usize::from(matches!(self, Self::After(_)))
+            })
+    }
+}
+
 impl Workspace {
+    pub fn request(&self, id: &str) -> Option<&SavedRequest> {
+        self.requests.iter().find(|item| item.id == id)
+    }
+
     pub fn request_mut(&mut self, id: &str) -> Option<&mut SavedRequest> {
         self.requests.iter_mut().find(|item| item.id == id)
     }
 
     pub fn active_request(&self) -> Option<&SavedRequest> {
-        let id = self.active_request_id.as_deref()?;
-        self.requests.iter().find(|item| item.id == id)
+        self.request(self.active_request_id.as_deref()?)
     }
 
     pub fn create_request(&mut self, folder_id: Option<&str>) -> String {
         let request = SavedRequest::new();
         let id = request.id.clone();
         self.requests.push(request);
-        self.move_request(&id, folder_id, None);
+        self.move_request(&id, folder_id, Insertion::End);
         self.active_request_id = Some(id.clone());
         id
     }
@@ -77,9 +105,8 @@ impl Workspace {
         }
     }
 
-    // A drop on another request inserts before it; a drop on a folder appends.
-    pub fn move_request(&mut self, id: &str, folder_id: Option<&str>, before: Option<&str>) {
-        if before == Some(id)
+    pub fn move_request(&mut self, id: &str, folder_id: Option<&str>, insertion: Insertion<'_>) {
+        if insertion.anchor() == Some(id)
             || !self.requests.iter().any(|item| item.id == id)
             || folder_id.is_some_and(|id| !self.folders.iter().any(|folder| folder.id == id))
         {
@@ -94,20 +121,12 @@ impl Workspace {
             .iter_mut()
             .find(|f| Some(f.id.as_str()) == folder_id)
         {
-            let index = folder
-                .requests
-                .iter()
-                .position(|item| Some(item.as_str()) == before)
-                .unwrap_or(folder.requests.len());
+            let index = insertion.index(folder.requests.iter().map(String::as_str));
             folder.requests.insert(index, id.to_owned());
             folder.expanded = true;
         } else if let Some(index) = self.requests.iter().position(|item| item.id == id) {
             let item = self.requests.remove(index);
-            let index = self
-                .requests
-                .iter()
-                .position(|item| Some(item.id.as_str()) == before)
-                .unwrap_or(self.requests.len());
+            let index = insertion.index(self.requests.iter().map(|item| item.id.as_str()));
             self.requests.insert(index, item);
         }
     }
@@ -303,6 +322,10 @@ impl Entry {
             enabled: true,
         }
     }
+
+    pub fn is_empty(&self) -> bool {
+        self.key.trim().is_empty() && self.value.trim().is_empty()
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -439,8 +462,24 @@ mod tests {
             requests: vec![active.clone()],
         });
         workspace.delete_request(&first);
-        workspace.move_request(&active, None, None);
-        assert_eq!(workspace.active_request_id, Some(active));
+        assert_eq!(
+            workspace.active_request_id.as_deref(),
+            Some(active.as_str())
+        );
+        let moving = workspace.create_request(None);
+        workspace.move_request(&moving, Some("folder"), Insertion::Before(&active));
+        assert_eq!(
+            workspace.folders[0].requests,
+            [moving.clone(), active.clone()]
+        );
+        workspace.move_request(&moving, Some("folder"), Insertion::After(&active));
+        assert_eq!(
+            workspace.folders[0].requests,
+            [active.clone(), moving.clone()]
+        );
+        workspace.move_request(&active, None, Insertion::End);
+        assert_eq!(workspace.active_request_id, Some(moving.clone()));
+        workspace.move_request(&moving, None, Insertion::End);
         assert!(workspace.folders[0].requests.is_empty());
     }
 }

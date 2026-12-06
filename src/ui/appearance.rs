@@ -26,33 +26,41 @@ pub(super) fn apply_appearance(settings: &Settings, window: &mut Window, cx: &mu
     };
     Theme::change(mode, Some(window), cx);
     let theme = Theme::global_mut(cx);
-    let (ground, surface, ink, muted, border, hover, selected) = if mode.is_dark() {
-        (
-            0x1c1c1c, 0x171717, 0xe4e4e7, 0xa3a3ab, 0x303036, 0x252528, 0x2c2c33,
-        )
+    let (ground, surface, ink, muted, border, danger) = if mode.is_dark() {
+        (0x1c1c1c, 0x171717, 0xe4e4e7, 0x92929b, 0x29292e, 0xf87171)
     } else {
-        (
-            0xeeeef0, 0xf7f7f8, 0x202124, 0x62626c, 0xdedee2, 0xe7e7ec, 0xffffff,
-        )
+        (0xeeeef0, 0xf7f7f8, 0x202124, 0x71717a, 0xdedee2, 0xdc2626)
     };
-    theme.background = rgb(ground).into();
-    theme.title_bar = theme.background;
-    theme.popover = rgb(surface).into();
+    theme.background = rgb(surface).into();
+    theme.secondary = rgb(ground).into();
+    theme.title_bar = theme.secondary;
+    theme.sidebar = theme.secondary;
+    theme.popover = theme.background;
     theme.foreground = rgb(ink).into();
+    theme.caret = theme.foreground;
+    theme.popover_foreground = theme.foreground;
+    theme.secondary_foreground = theme.foreground;
     theme.muted_foreground = rgb(muted).into();
     theme.border = rgb(border).into();
-    theme.input = theme.border;
-    theme.secondary = rgb(surface).into();
-    theme.secondary_hover = rgb(hover).into();
-    theme.accent = rgb(hover).into();
-    theme.list_active = rgb(selected).into();
+    theme.input = theme.border.opacity(0.6);
+    theme.secondary_hover = theme.border;
+    theme.accent = theme.secondary;
+    theme.accent_foreground = theme.foreground;
+    theme.list_active = theme.background;
+    theme.list_hover = theme.background;
+    theme.danger = rgb(danger).into();
     theme.primary = rgb(0x3762e3).into();
-    theme.primary_hover = rgb(0x2d52ca).into();
+    theme.primary_hover = rgb(0x4a72e5).into();
     theme.primary_active = rgb(0x2647ad).into();
     theme.primary_foreground = white();
     theme.ring = theme.primary;
+    theme.drag_border = theme.primary;
+    theme.selection = theme.primary.opacity(0.35);
+    theme.scrollbar_thumb = theme.border;
+    theme.scrollbar_thumb_hover = theme.muted_foreground;
     theme.tab_foreground = theme.muted_foreground;
     theme.tab_active_foreground = theme.foreground;
+    theme.shadow = false;
 
     let palette = if mode.is_dark() {
         &settings.dark_theme
@@ -69,8 +77,8 @@ pub(super) fn apply_appearance(settings: &Settings, window: &mut Window, cx: &mu
         "github-light" => [0xa94d0c, 0x032f62, 0x005cc5, 0xb51f36],
         "one-light" => [0xac3432, 0x3c742e, 0x815700, 0xa626a4],
         "vitesse-light" => [0x765f16, 0x874739, 0x256574, 0x1e754f],
-        _ if mode.is_dark() => [0xf4f4f5, 0xbebec6, 0xe4e4e7, 0xe4e4e7],
-        _ => [0x202124, 0x50505a, 0x141417, 0x141417],
+        _ if mode.is_dark() => [0xffffff, 0xe0e0e0, 0xffffff, 0xa0a0a0],
+        _ => [0x404040, 0x404040, 0x000000, 0x707070],
     };
     let token = |color| {
         serde_json::from_value(serde_json::json!({ "color": format!("#{color:06x}") })).ok()

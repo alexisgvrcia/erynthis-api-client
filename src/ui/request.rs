@@ -13,9 +13,9 @@ const TABS: &[(RequestTab, &str)] = &[
     (RequestTab::Auth, "Auth"),
 ];
 const BODY_TYPES: &[(BodyType, &str)] = &[
-    (BodyType::None, "No body"),
+    (BodyType::None, "No Body"),
     (BodyType::Text, "Text"),
-    (BodyType::Form, "Form data"),
+    (BodyType::Form, "Form Data"),
     (BodyType::Binary, "Binary"),
     (BodyType::Graphql, "GraphQL"),
 ];
@@ -30,11 +30,11 @@ const FORM_TYPES: &[(FormFormat, &str)] = &[
     (FormFormat::Multipart, "Multipart"),
 ];
 const AUTH_TYPES: &[(AuthType, &str)] = &[
-    (AuthType::None, "No auth"),
+    (AuthType::None, "No Auth"),
     (AuthType::Inherit, "Inherit"),
-    (AuthType::Basic, "Basic auth"),
-    (AuthType::Bearer, "Bearer token"),
-    (AuthType::ApiKey, "API key"),
+    (AuthType::Basic, "Basic Auth"),
+    (AuthType::Bearer, "Bearer Token"),
+    (AuthType::ApiKey, "API Key"),
     (AuthType::OAuth2, "OAuth 2.0"),
     (AuthType::Custom, "Custom header"),
 ];
@@ -57,11 +57,9 @@ impl ClientView {
         let view = cx.weak_entity();
         let theme = cx.theme().colors;
         let monospace = cx.theme().mono_font_family.clone();
-        let methods = Button::new("method")
-            .small()
-            .h(px(34.))
-            .label(method)
-            .dropdown_caret(true)
+        let methods = selector("method", 112., method.clone(), cx)
+            .h_9()
+            .font_weight(FontWeight::SEMIBOLD)
             .dropdown_menu({
                 let id = id.clone();
                 move |mut menu, _, _| {
@@ -91,75 +89,70 @@ impl ClientView {
         let content = match tab {
             RequestTab::Body => self.body_tab(&id, window, cx),
             RequestTab::Params => self
-                .entries_panel(
-                    Rows::Params(id.clone()),
-                    "Parameter",
-                    "Enabled parameters are appended to the URL.",
-                    window,
-                    cx,
-                )
+                .entries_panel(Rows::Params(id.clone()), window, cx)
                 .into_any_element(),
             RequestTab::Headers => self
-                .entries_panel(
-                    Rows::Headers(id.clone()),
-                    "Header",
-                    "Enabled headers are sent with the request.",
-                    window,
-                    cx,
-                )
+                .entries_panel(Rows::Headers(id.clone()), window, cx)
                 .into_any_element(),
             RequestTab::Auth => self.auth_tab(&id, window, cx),
         };
+        let send = Button::new("send")
+            .small()
+            .size_7()
+            .p_0()
+            .primary()
+            .cursor_pointer()
+            .when(!pending, |button| {
+                button.child(outline_icon(
+                    "M22 2 15 22l-4-9-9-4Zm0 0L11 13",
+                    if empty_url {
+                        theme.muted_foreground
+                    } else {
+                        theme.primary_foreground
+                    },
+                ))
+            })
+            .loading(pending)
+            .disabled(empty_url || pending)
+            .tooltip_with_action("Send request", &SendRequest, Some("Erynthis"))
+            .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
 
         column()
             .size_full()
             .overflow_hidden()
             .child(
                 row()
-                    .h(px(56.))
+                    .h(px(60.))
                     .flex_shrink_0()
                     .gap_2()
-                    .px_3()
+                    .px_4()
                     .child(methods)
                     .child(
-                        div()
+                        Input::new(&url)
+                            .xsmall()
+                            .h_9()
                             .flex_1()
                             .min_w_0()
-                            .child(Input::new(&url).small().h(px(34.)).font_family(monospace)),
-                    )
-                    .child(
-                        Button::new("send")
-                            .small()
-                            .h(px(34.))
-                            .primary()
-                            .label("Send")
-                            .icon(IconName::ArrowRight)
-                            .loading(pending)
-                            .disabled(empty_url || pending)
-                            .tooltip("Send request")
-                            .on_click(cx.listener(|this, _, _, cx| this.send(cx))),
+                            .pl_2()
+                            .font_family(monospace)
+                            .text_size(px(14.))
+                            .line_height(px(20.))
+                            .suffix(send),
                     ),
             )
-            .child(
-                div().border_b_1().border_color(theme.border).child(
-                    TabBar::new("request-tabs")
-                        .underline()
-                        .px_3()
-                        .selected_index(
-                            TABS.iter()
-                                .position(|(value, _)| *value == tab)
-                                .unwrap_or(0),
-                        )
-                        .children(TABS.iter().map(|(_, label)| Tab::new().label(*label)))
-                        .on_click(cx.listener(move |this, index: &usize, _, cx| {
-                            if let Some((tab, _)) = TABS.get(*index) {
-                                this.change_request(&id, cx, |request| {
-                                    request.active_request_tab = *tab
-                                });
-                            }
-                        })),
-                ),
-            )
+            .child(panel_tabs(
+                "request-tabs",
+                TABS.iter().map(|(_, label)| *label),
+                TABS.iter()
+                    .position(|(value, _)| *value == tab)
+                    .unwrap_or(0),
+                cx.listener(move |this, index: &usize, _, cx| {
+                    if let Some((tab, _)) = TABS.get(*index) {
+                        this.change_request(&id, cx, |request| request.active_request_tab = *tab);
+                    }
+                }),
+                cx,
+            ))
             .child(content)
             .into_any_element()
     }
@@ -188,7 +181,26 @@ impl ClientView {
         let colors = cx.theme().colors;
         let view = cx.weak_entity();
         let owner = id.to_owned();
-        let choose_type = dropdown("body-type", body, BODY_TYPES, {
+        let body_label = BODY_TYPES
+            .iter()
+            .find(|(value, _)| *value == body)
+            .map_or("", |(_, label)| *label);
+        let body_icon = match body {
+            BodyType::None | BodyType::Text => IconName::File,
+            BodyType::Form => IconName::LayoutDashboard,
+            BodyType::Binary => IconName::ArrowUp,
+            BodyType::Graphql => IconName::Asterisk,
+        };
+        let body_button = selector(
+            "body-type",
+            128.,
+            row()
+                .gap_1p5()
+                .child(Icon::new(body_icon).size(px(14.)))
+                .child(body_label),
+            cx,
+        );
+        let choose_type = dropdown_items(body_button, body, BODY_TYPES, {
             let (view, id) = (view.clone(), owner.clone());
             move |body_type, _, cx| {
                 let _ = view.update(cx, |this, cx| {
@@ -225,7 +237,14 @@ impl ClientView {
             _ => None,
         };
         let content = match body {
-            BodyType::None => empty(IconName::File, "No body content", "", cx).into_any_element(),
+            BodyType::None => column()
+                .flex_1()
+                .items_center()
+                .justify_center()
+                .text_sm()
+                .font_weight(FontWeight::MEDIUM)
+                .child("No body content")
+                .into_any_element(),
             BodyType::Binary => {
                 let has_file = filename.is_some();
                 let remove_id = owner.clone();
@@ -289,12 +308,15 @@ impl ClientView {
                 column()
                     .flex_1()
                     .overflow_hidden()
-                    .p_2()
                     .child(
                         Input::new(&editor)
                             .appearance(false)
+                            .h_full()
                             .size_full()
-                            .text_size(px(12.)),
+                            .p_4()
+                            .font_family(cx.theme().mono_font_family.clone())
+                            .text_size(px(14.))
+                            .line_height(px(22.)),
                     )
                     .into_any_element()
             }
@@ -303,12 +325,9 @@ impl ClientView {
             .flex_1()
             .overflow_hidden()
             .child(
-                row()
-                    .gap_2()
-                    .px_3()
-                    .py_2()
-                    .border_b_1()
-                    .border_color(colors.border)
+                toolbar(cx)
+                    .gap_3()
+                    .py_3()
                     .child(choose_type)
                     .children(format),
             )
@@ -365,7 +384,14 @@ impl ClientView {
         let fields: &[(&str, &str)] = match auth {
             AuthType::Basic => &[("username", "Username"), ("password", "Password")],
             AuthType::Bearer => &[("token", "Token")],
-            AuthType::OAuth2 => &[("accessToken", "Access token")],
+            AuthType::OAuth2 => &[
+                ("accessToken", "Access Token"),
+                ("scope", "Scope"),
+                ("authUrl", "Authorization URL"),
+                ("tokenUrl", "Token URL"),
+                ("clientId", "Client ID"),
+                ("clientSecret", "Client Secret"),
+            ],
             AuthType::ApiKey => &[("apiKeyName", "Key name"), ("apiKey", "API key")],
             AuthType::Custom => &[
                 ("customKey", "Header name"),
@@ -373,28 +399,21 @@ impl ClientView {
             ],
             AuthType::None | AuthType::Inherit => &[],
         };
-        let mut form = column()
-            .id("auth-fields")
-            .flex_1()
-            .overflow_y_scroll()
-            .gap_3()
-            .p_4();
+        let mut form = column().w_full().max_w(px(448.)).gap_5();
         for &(key, label) in fields {
             let state = self.input_state(Field::Credential(owner.clone(), key), label, window, cx);
-            let masked = matches!(key, "password" | "token" | "accessToken" | "apiKey");
+            let masked = matches!(
+                key,
+                "password" | "token" | "accessToken" | "apiKey" | "clientSecret"
+            );
             form = form.child(
                 column()
-                    .gap_1()
-                    .max_w(px(440.))
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(colors.muted_foreground)
-                            .child(label),
-                    )
+                    .gap_2()
+                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(label))
                     .child(
                         Input::new(&state)
                             .small()
+                            .h_9()
                             .when(masked, |input| input.mask_toggle()),
                     ),
             );
@@ -436,11 +455,16 @@ impl ClientView {
             .flex_1()
             .overflow_hidden()
             .child(
-                row()
-                    .px_3()
-                    .py_2()
-                    .border_b_1()
-                    .border_color(colors.border)
+                toolbar(cx)
+                    .gap_2()
+                    .py_3()
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(colors.muted_foreground)
+                            .font_weight(FontWeight::MEDIUM)
+                            .child("TYPE"),
+                    )
                     .child(auth_type),
             )
             .child(if fields.is_empty() {
@@ -451,7 +475,14 @@ impl ClientView {
                 };
                 empty(IconName::CircleCheck, title, "", cx).into_any_element()
             } else {
-                form.into_any_element()
+                column()
+                    .id("auth-fields")
+                    .flex_1()
+                    .overflow_y_scroll()
+                    .items_center()
+                    .p_6()
+                    .child(form)
+                    .into_any_element()
             })
             .into_any_element()
     }

@@ -19,8 +19,8 @@ The release executable is `target/release/erynthis-api-client`. The native app w
 ## Workspace
 
 - Organize requests in folders, drag to reorder, and switch between local environments. Use `{{variable}}` in requests; active environment values take precedence over globals.
-- Edit methods, query parameters, headers, timeouts, and authentication. The body editor supports text, JSON, XML, YAML, URL-encoded forms, multipart text fields, binary files, and GraphQL.
-- Inspect status, duration, size, and response headers. Copy the raw or formatted body and browse a per-request history. Small HTML responses have a static preview. The app captures up to 2 MiB per response and marks truncated responses.
+- Edit methods, query parameters, headers, timeouts, and authentication. The Params tab shows the generated URL as you edit. The body editor supports text, JSON, XML, YAML, URL-encoded forms, multipart text fields, binary files, and GraphQL.
+- Inspect status, duration, size, and response headers. Copy the full raw or formatted body and browse a per-request history. Small HTML responses have a static preview. For large bodies, the editor displays a preview while Copy preserves the full response.
 - Press **⌘N** to create a request, **⌘Enter** to send it, or **⌘,** for settings. Use **Ctrl** in place of **⌘** on other platforms.
 
 Requests, history, and settings are saved locally. On macOS, the first launch imports an existing Erynthis workspace from the previous version when available, without modifying that data. Set `ERYNTHIS_DATA_DIR` before launch to use an isolated workspace and skip automatic import.

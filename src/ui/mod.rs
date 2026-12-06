@@ -1,8 +1,12 @@
 mod appearance;
+mod controls;
 mod dialogs;
+mod environments;
 mod fields;
+mod history;
 mod request;
 mod response;
+mod settings;
 mod sidebar;
 
 use std::{
@@ -15,7 +19,7 @@ use std::{
 use gpui::{prelude::*, *};
 use gpui_component::{
     ActiveTheme, Disableable, Icon, IconName, Root, Sizable, Theme, ThemeMode, TitleBar, WindowExt,
-    button::{Button, ButtonVariants},
+    button::{Button, ButtonCustomVariant, ButtonVariants},
     input::InputState,
     menu::{DropdownMenu, PopupMenuItem},
     resizable::{ResizableState, h_resizable, resizable_panel},
@@ -28,19 +32,18 @@ use crate::{
     workspace::{Appearance, HistoryItem, Workspace},
 };
 use appearance::apply_appearance;
+use controls::{
+    column, dropdown, dropdown_items, empty, icon_button, outline_icon, panel_tabs, row, selector,
+    toolbar,
+};
 use fields::{Field, InputField};
 use response::BodyView;
 
 actions!(erynthis, [NewRequest, SendRequest, OpenSettings, Quit]);
 
 const RELEASES: &str = "https://github.com/alexisgvrcia/erynthis-api-client/releases/latest";
-
-#[derive(Clone, Copy, Eq, PartialEq)]
-enum Page {
-    Requests,
-    Environments,
-    Settings,
-}
+const SIDEBAR_GAP: f32 = 8.0;
+const WORKSPACE_MIN_WIDTH: f32 = 310.0;
 
 #[derive(Default)]
 enum UpdateStatus {
@@ -61,7 +64,7 @@ pub struct ClientView {
     focus: FocusHandle,
     inputs: HashMap<Field, InputField>,
     pending: HashSet<String>,
-    page: Page,
+    settings_window: Option<WindowHandle<Root>>,
     edited_environment: Option<String>,
     body_view: BodyView,
     response_editor: Option<(String, BodyView, Entity<InputState>)>,
@@ -93,29 +96,8 @@ impl ClientView {
 
         let view = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
-            view.update(cx, |this, cx| {
-                let Err(error) = this.flush() else {
-                    return true;
-                };
-                this.storage_error = Some(format!("{error:#}"));
-                cx.notify();
-                let answer = window.prompt(
-                    PromptLevel::Warning,
-                    "The workspace could not be saved",
-                    Some("Closing Erynthis will discard unsaved changes."),
-                    &["Keep open", "Close anyway"],
-                    cx,
-                );
-                window
-                    .spawn(cx, async move |cx| {
-                        if answer.await.ok() == Some(1) {
-                            let _ = cx.update(|window, _| window.remove_window());
-                        }
-                    })
-                    .detach();
-                false
-            })
-            .unwrap_or(true)
+            view.update(cx, |this, cx| this.can_close(window, cx))
+                .unwrap_or(true)
         });
         cx.on_app_quit(|this, _| {
             if let Err(error) = this.flush() {
@@ -134,7 +116,7 @@ impl ClientView {
             focus,
             inputs: HashMap::new(),
             pending: HashSet::new(),
-            page: Page::Requests,
+            settings_window: None,
             edited_environment: None,
             body_view: BodyView::Pretty,
             response_editor: None,
@@ -218,15 +200,6 @@ impl ClientView {
         }
     }
 
-    fn show_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
-        if page != self.page {
-            self.inputs.clear();
-            self.page = page;
-            self.focus.focus(window);
-        }
-        cx.notify();
-    }
-
     fn create_request(
         &mut self,
         folder: Option<&str>,
@@ -236,28 +209,26 @@ impl ClientView {
         let id = self.workspace.create_request(folder);
         self.inputs.clear();
         self.narrow_response = false;
-        self.show_page(Page::Requests, window, cx);
         self.input_state(Field::Url(id), request::URL_HINT, window, cx)
             .focus_handle(cx)
             .focus(window);
         self.changed(cx);
     }
 
-    fn select_request(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+    fn select_request(&mut self, id: &str, cx: &mut Context<Self>) {
         if self.workspace.active_request_id.as_deref() != Some(id) {
             self.workspace.active_request_id = Some(id.to_owned());
             self.inputs.clear();
             self.narrow_response = false;
             self.changed(cx);
         }
-        self.show_page(Page::Requests, window, cx);
     }
 
     fn send(&mut self, cx: &mut Context<Self>) {
         let Some(item) = self.workspace.active_request() else {
             return;
         };
-        if self.page != Page::Requests || item.request.url.trim().is_empty() {
+        if item.request.url.trim().is_empty() {
             return;
         }
         let id = item.id.clone();
@@ -292,11 +263,6 @@ impl ClientView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        match self.page {
-            Page::Environments => return self.environments(window, cx).into_any_element(),
-            Page::Settings => return self.settings(cx).into_any_element(),
-            Page::Requests => {}
-        }
         if self.workspace.active_request().is_none() {
             return self.welcome(cx).into_any_element();
         }
@@ -322,7 +288,7 @@ impl ClientView {
                 })
                 .into_any_element();
         }
-        let request_width = (width * self.workspace.drag_scale.clamp(30.0, 75.0) / 100.0)
+        let request_width = (width * self.workspace.drag_scale.clamp(30.0, 90.0) / 100.0)
             .clamp(328.0, width - 280.0);
         let request = self.request_panel(window, cx);
         let response = self.response_panel(window, cx);
@@ -352,47 +318,83 @@ impl ClientView {
     }
 
     fn welcome(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let command = if cfg!(target_os = "macos") {
-            "⌘"
-        } else {
-            "Ctrl+"
+        let theme = cx.theme().colors;
+        let shortcut = |key: &str| {
+            div()
+                .flex()
+                .items_center()
+                .h_6()
+                .px_1p5()
+                .rounded(px(4.))
+                .border_1()
+                .border_color(theme.border)
+                .bg(theme.muted_foreground.opacity(0.2))
+                .font_family(cx.theme().mono_font_family.clone())
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(if cfg!(target_os = "macos") {
+                    format!("⌘ + {key}")
+                } else {
+                    format!("Ctrl + {key}")
+                })
         };
-        column()
-            .size_full()
-            .items_center()
-            .justify_center()
-            .gap_2()
-            .px_6()
-            .child(img(self.logo.clone()).size(px(56.)).mb_2())
-            .child(
-                div()
-                    .text_xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child("Erynthis API Client"),
-            )
-            .child(
-                div()
-                    .text_color(cx.theme().muted_foreground)
-                    .child("A focused workspace for building and testing HTTP requests."),
-            )
-            .child(
-                Button::new("welcome-new")
-                    .primary()
-                    .mt_4()
-                    .label("New request")
-                    .on_click(
-                        cx.listener(|this, _, window, cx| this.create_request(None, window, cx)),
-                    ),
-            )
-            .child(
-                div()
-                    .mt_2()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(format!(
-                        "{command}N  New request    ·    {command}Enter  Send request"
-                    )),
-            )
+        column().size_full().items_center().justify_center().child(
+            column()
+                .w_full()
+                .max_w(px(384.))
+                .items_center()
+                .p_6()
+                .text_center()
+                .child(img(self.logo.clone()).size(px(56.)).mb_4())
+                .child(
+                    div()
+                        .mb_1()
+                        .text_xl()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child("Erynthis API Client"),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(theme.muted_foreground)
+                        .child("A focused workspace for building and testing HTTP requests."),
+                )
+                .child(
+                    column()
+                        .w_full()
+                        .mt_8()
+                        .pt_5()
+                        .gap_2p5()
+                        .border_t_1()
+                        .border_color(theme.border.opacity(0.7))
+                        .text_xs()
+                        .text_color(theme.muted_foreground)
+                        .child(
+                            row()
+                                .justify_between()
+                                .child(
+                                    Button::new("welcome-new")
+                                        .xsmall()
+                                        .ghost()
+                                        .p_0()
+                                        .border_0()
+                                        .h_6()
+                                        .cursor_pointer()
+                                        .text_color(theme.muted_foreground)
+                                        .label("New Request")
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.create_request(None, window, cx)
+                                        })),
+                                )
+                                .child(shortcut("N")),
+                        )
+                        .child(
+                            row()
+                                .justify_between()
+                                .child("Send Request")
+                                .child(shortcut("↵")),
+                        ),
+                ),
+        )
     }
 }
 
@@ -400,42 +402,39 @@ impl Render for ClientView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().colors;
         let width = f32::from(window.viewport_size().width);
-        let sidebar_width = self.workspace.sidebar_width.clamp(190.0, 440.0);
+        let gutters = 16.0 + SIDEBAR_GAP;
+        let sidebar_max = (width - gutters - WORKSPACE_MIN_WIDTH).clamp(200.0, 500.0);
+        let sidebar_width = self.workspace.sidebar_width.clamp(200.0, sidebar_max);
         let sidebar = self.sidebar(cx);
-        let workspace = self.workspace_panel(width - sidebar_width - 16.0, window, cx);
-        let title = TitleBar::new().bg(theme.background).border_0().child(
-            row()
-                .relative()
-                .size_full()
-                .child(
-                    row()
-                        .absolute()
-                        .inset_0()
-                        .justify_center()
-                        .text_xs()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child("Erynthis"),
-                )
-                .child(
-                    icon_button("settings", IconName::Settings, "Settings")
-                        .ml_auto()
-                        .mr_2()
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            let page = if this.page == Page::Settings {
-                                Page::Requests
-                            } else {
-                                Page::Settings
-                            };
-                            this.show_page(page, window, cx);
-                        })),
+        let workspace = self.workspace_panel(width - sidebar_width - gutters - 2.0, window, cx);
+        let title = div()
+            .relative()
+            .flex_shrink_0()
+            .child(
+                TitleBar::new().h_9().border_0().child(
+                    row().size_full().justify_end().pr_3().child(
+                        icon_button("settings", IconName::Settings, "Settings")
+                            .size_7()
+                            .text_color(theme.muted_foreground)
+                            .on_click(cx.listener(|this, _, _, cx| this.open_settings(cx))),
+                    ),
                 ),
-        );
+            )
+            .child(
+                row()
+                    .absolute()
+                    .inset_0()
+                    .justify_center()
+                    .text_xs()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Erynthis"),
+            );
         column()
             .id("erynthis")
             .key_context("Erynthis")
             .track_focus(&self.focus)
             .text_size(px(13.))
-            .bg(theme.background)
+            .bg(theme.secondary)
             .size_full()
             .on_action(cx.listener(|this, _: &NewRequest, window, cx| {
                 if !window.has_active_dialog(cx) {
@@ -449,7 +448,7 @@ impl Render for ClientView {
             }))
             .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {
                 if !window.has_active_dialog(cx) {
-                    this.show_page(Page::Settings, window, cx);
+                    this.open_settings(cx);
                 }
             }))
             .child(title)
@@ -458,25 +457,28 @@ impl Render for ClientView {
                     h_resizable("sidebar-split")
                         .child(
                             resizable_panel()
-                                .size(px(sidebar_width))
-                                .size_range(px(190.)..px(440.))
-                                .child(sidebar),
+                                .size(px(sidebar_width + SIDEBAR_GAP))
+                                .size_range(px(200. + SIDEBAR_GAP)..px(sidebar_max + SIDEBAR_GAP))
+                                .child(div().size_full().pr(px(SIDEBAR_GAP)).child(sidebar)),
                         )
                         .child(
-                            resizable_panel().size_range(px(310.)..Pixels::MAX).child(
-                                column()
-                                    .size_full()
-                                    .overflow_hidden()
-                                    .border_1()
-                                    .border_color(theme.border)
-                                    .rounded(px(10.))
-                                    .bg(theme.popover)
-                                    .child(workspace),
-                            ),
+                            resizable_panel()
+                                .size_range(px(WORKSPACE_MIN_WIDTH)..Pixels::MAX)
+                                .child(
+                                    column()
+                                        .size_full()
+                                        .overflow_hidden()
+                                        .border_1()
+                                        .border_color(theme.border)
+                                        .rounded(px(12.))
+                                        .bg(theme.background)
+                                        .shadow_xs()
+                                        .child(workspace),
+                                ),
                         )
                         .on_resize(cx.listener(|this, state: &Entity<ResizableState>, _, cx| {
                             if let Some(width) = state.read(cx).sizes().first() {
-                                this.workspace.sidebar_width = f32::from(*width);
+                                this.workspace.sidebar_width = f32::from(*width) - SIDEBAR_GAP;
                                 this.changed(cx);
                             }
                         })),
@@ -494,71 +496,4 @@ impl Render for ClientView {
             })
             .children(Root::render_dialog_layer(window, cx))
     }
-}
-
-fn row() -> Div {
-    div().flex().items_center()
-}
-
-fn column() -> Div {
-    div().flex().flex_col().min_w_0().min_h_0()
-}
-
-fn icon_button(id: impl Into<ElementId>, icon: IconName, tooltip: &'static str) -> Button {
-    Button::new(id).small().ghost().icon(icon).tooltip(tooltip)
-}
-
-fn dropdown<T: Copy + PartialEq + 'static>(
-    id: impl Into<ElementId>,
-    selected: T,
-    items: &'static [(T, &'static str)],
-    change: impl Fn(T, &mut Window, &mut App) + 'static,
-) -> impl IntoElement {
-    let change = Rc::new(change);
-    let label = items
-        .iter()
-        .find(|(value, _)| *value == selected)
-        .map_or("", |(_, label)| *label);
-    Button::new(id)
-        .small()
-        .label(label)
-        .dropdown_caret(true)
-        .dropdown_menu(move |menu, _, _| {
-            items.iter().fold(menu, |menu, &(value, name)| {
-                let change = change.clone();
-                menu.item(
-                    PopupMenuItem::new(name)
-                        .on_click(move |_, window, cx| change(value, window, cx)),
-                )
-            })
-        })
-}
-
-fn empty(
-    icon: IconName,
-    title: &'static str,
-    subtitle: &'static str,
-    cx: &App,
-) -> impl IntoElement {
-    column()
-        .flex_1()
-        .items_center()
-        .justify_center()
-        .gap_1()
-        .px_4()
-        .text_center()
-        .child(
-            Icon::new(icon)
-                .mb_2()
-                .text_color(cx.theme().muted_foreground),
-        )
-        .child(div().font_weight(FontWeight::MEDIUM).child(title))
-        .when(!subtitle.is_empty(), |view| {
-            view.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(subtitle),
-            )
-        })
 }
