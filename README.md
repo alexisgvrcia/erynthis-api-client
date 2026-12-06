@@ -1,55 +1,32 @@
-## `Erynthis` - API Client Request
+# Erynthis API Client
 
-<div align="center">
-<img src="public/og-image.png" width="650px">
+A native desktop HTTP client built in Rust with [GPUI](https://gpui.rs), the UI toolkit from Zed, and [GPUI Component](https://github.com/longbridge/gpui-component).
 
-![React](https://img.shields.io/badge/React-111111?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Tauri](https://img.shields.io/badge/Tauri-111111?style=for-the-badge&logo=tauri&logoColor=FFC131)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-111111?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)
-![TypeScript](https://img.shields.io/badge/TypeScript-111111?style=for-the-badge&logo=typescript&logoColor=3178C6)
-![Rust](https://img.shields.io/badge/Rust-111111?style=for-the-badge&logo=rust&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-111111?style=for-the-badge&logo=vite&logoColor=646CFF)
+<img src="assets/og-image.png" width="650" alt="Erynthis design reference with a request sidebar, request editor, and response panel">
 
-</div>
+## Run
 
-## Whats is Erynthis?
+Install Rust 1.92 or newer. On macOS, install Apple's command-line tools with `xcode-select --install` if they're missing.
 
-A modern, cross-platform API testing client built with Tauri, React, and TypeScript.
+```sh
+cargo run --locked
+cargo test --locked
+cargo build --release --locked
+```
 
-### Features
+The release executable is `target/release/erynthis-api-client`. The native app was verified on macOS. Other systems can require the [GPUI platform dependencies](https://github.com/zed-industries/zed/blob/main/crates/gpui/README.md).
 
-- **Fast & Lightweight** - Built with Tauri for optimal performance
-- **HTTP Methods Support** - GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS and custom methods
-- **Multiple Body Types** - Text, JSON, XML, YAML, Form Data (URL-encoded & Multipart), Binary
-- **Modern UI** - Clean and intuitive interface built with React
-- **Secure** - Rust backend ensures memory safety and security
-- **Cross-Platform** - Windows, macOS, and Linux support
-- **Real-time Response** - Instant request execution with response time tracking
-- **Response Formatting** - Automatic JSON prettification and syntax highlighting
+## Workspace
 
-## Installation
+- Organize requests in folders, drag to reorder, and switch between local environments. Use `{{variable}}` in requests; active environment values take precedence over globals.
+- Edit methods, query parameters, headers, timeouts, and authentication. The body editor supports text, JSON, XML, YAML, URL-encoded forms, multipart text fields, binary files, and GraphQL.
+- Inspect status, duration, size, and response headers. Copy the raw or formatted body and browse a per-request history. Small HTML responses have a static preview. The app captures up to 2 MiB per response and marks truncated responses.
+- Press **⌘N** to create a request, **⌘Enter** to send it, or **⌘,** for settings. Use **Ctrl** in place of **⌘** on other platforms.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/alexisgvrcia/erynthis-api-client.git
-   cd erynthis-api-client
-   ```
+Requests, history, and settings are saved locally. On macOS, the first launch imports an existing Erynthis workspace from the previous version when available, without modifying that data. Set `ERYNTHIS_DATA_DIR` before launch to use an isolated workspace and skip automatic import.
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Run in development mode**
-   ```bash
-   npm run tauri dev
-   ```
-
-4. **Build for production**
-   ```bash
-   npm run tauri build
-   ```
+Updates can be checked from Settings and downloaded from [Releases](https://github.com/alexisgvrcia/erynthis-api-client/releases).
 
 ## License
 
-[![LICENSE - MIT by alexisgvrcia](https://img.shields.io/badge/LICENSE-MIT-111111?style=for-the-badge&labelColor=111111&logo=open-source-initiative&logoColor=white)](LICENSE)
+[MIT](LICENSE)

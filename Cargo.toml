@@ -1,0 +1,33 @@
+[package]
+name = "erynthis-api-client"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.92"
+description = "A native desktop client for building and testing HTTP requests"
+license = "MIT"
+repository = "https://github.com/alexisgvrcia/erynthis-api-client"
+
+[dependencies]
+anyhow = "1"
+ammonia = "4"
+base64 = "0.22"
+directories = "6"
+encoding_rs = "0.8"
+gpui = "=0.2.2"
+gpui-component = "=0.5.1"
+gpui-component-assets = "=0.5.1"
+mime = "0.3"
+reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "rustls-tls-native-roots", "http2", "system-proxy", "multipart", "gzip", "brotli", "deflate", "zstd"] }
+semver = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
+tempfile = "3"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui = { version = "=0.2.2", features = ["runtime_shaders"] }
+rusqlite = { version = "0.38", default-features = false }
+
+[profile.dev]
+debug = "line-tables-only"

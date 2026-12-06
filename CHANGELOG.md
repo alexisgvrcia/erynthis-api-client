@@ -1,3 +1,9 @@
+## v0.3.0 (unreleased)
+
+- Rebuilt the client as a native Rust and GPUI application with Cargo.
+- Added local workspace storage and macOS import of existing requests, folders, environments, and history.
+- Fixed query parameters, authorization headers, duplicate response headers, and edits made while requests are sending.
+
 ## v0.2.0 (2026-01-26)
 
 - fix: remove shadow from execute request button
