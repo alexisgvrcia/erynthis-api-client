@@ -1,9 +1,21 @@
 use gpui_component::switch::Switch;
 
+use crate::updates;
+
 use super::{
     appearance::{DARK_SYNTAX, LIGHT_SYNTAX},
     *,
 };
+
+#[derive(Default)]
+pub(super) enum UpdateStatus {
+    #[default]
+    Idle,
+    Checking,
+    Current,
+    Available(String),
+    Failed,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Section {
@@ -27,6 +39,29 @@ struct SettingsView {
 }
 
 impl ClientView {
+    pub(super) fn check_updates(&mut self, cx: &mut Context<Self>) {
+        if matches!(self.update_status, UpdateStatus::Checking) {
+            return;
+        }
+        self.update_status = UpdateStatus::Checking;
+        cx.notify();
+        let task = cx
+            .background_executor()
+            .spawn(async { updates::latest_release() });
+        cx.spawn(async move |view, cx| {
+            let status = match task.await {
+                Ok(Some(version)) => UpdateStatus::Available(version),
+                Ok(None) => UpdateStatus::Current,
+                Err(_) => UpdateStatus::Failed,
+            };
+            let _ = view.update(cx, |this, cx| {
+                this.update_status = status;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     pub(super) fn open_settings(&self, cx: &mut Context<Self>) {
         let client = cx.entity();
         cx.defer(move |cx| {
@@ -214,7 +249,7 @@ impl SettingsView {
                                 text_button("releases")
                                     .label("View releases")
                                     .icon(IconName::ExternalLink)
-                                    .on_click(|_, _, cx| cx.open_url(RELEASES)),
+                                    .on_click(|_, _, cx| cx.open_url(updates::RELEASES)),
                             ),
                     ),
             )

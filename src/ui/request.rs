@@ -1,7 +1,7 @@
 use gpui_component::input::Input;
 
 use super::{dialogs::Edit, fields::Rows, *};
-use crate::workspace::{AuthType, BodyType, FormFormat, RequestTab, TextFormat};
+use crate::models::{AuthType, BodyType, FormFormat, RequestTab, TextFormat};
 
 pub(super) const URL_HINT: &str = "https://api.example.com/v1/resource";
 
@@ -181,7 +181,7 @@ impl ClientView {
                 request
                     .binary_base64
                     .as_ref()
-                    .map(|_| "Imported binary data".into())
+                    .map(|_| "Saved binary data".into())
             });
         let colors = cx.theme().colors;
         let view = cx.weak_entity();

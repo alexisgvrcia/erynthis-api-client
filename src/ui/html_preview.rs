@@ -1,5 +1,5 @@
 use super::*;
-use crate::workspace::Response;
+use crate::models::Response;
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -82,7 +82,7 @@ pub(super) fn render(
                     let Some(preview) = preview.upgrade() else {
                         return;
                     };
-                    let menu = controls::active_menu_bounds(window, cx)
+                    let menu = menus::active_menu_bounds(window, cx)
                         .map(|menu| bounds.intersect(&menu.dilate(px(4.))))
                         .filter(|menu| menu.size.width > px(0.) && menu.size.height > px(0.));
                     let visible = visible_bounds(

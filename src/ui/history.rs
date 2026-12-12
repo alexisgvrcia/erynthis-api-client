@@ -1,6 +1,6 @@
 use gpui_component::{Side, menu::PopupMenu};
 
-use super::{sidebar::delete_menu_item, *};
+use super::{menus::delete_menu_item, *};
 use crate::workspace::{HistoryItem, SavedRequest};
 
 pub(super) fn response_history(

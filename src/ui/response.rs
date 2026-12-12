@@ -1,7 +1,7 @@
 use gpui_component::{input::Input, spinner::Spinner, text::TextView};
 
 use super::{history::response_history, *};
-use crate::workspace::{Response, ResponseTab};
+use crate::models::{Response, ResponseTab};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum BodyView {

@@ -4,7 +4,7 @@ use gpui_component::{
 };
 
 use super::*;
-use crate::workspace::{BodyType, Entry, TextFormat};
+use crate::models::{BodyType, Entry, TextFormat};
 
 #[derive(Clone, Eq, Hash, PartialEq)]
 pub(super) enum Rows {
@@ -324,7 +324,7 @@ fn separator(text: &'static str) -> Div {
         .child(text)
 }
 
-fn generated_url(request: &crate::workspace::Request, cx: &App) -> impl IntoElement + use<> {
+fn generated_url(request: &Request, cx: &App) -> impl IntoElement + use<> {
     let url = http::url_with_params(request, str::to_owned);
     let theme = cx.theme().colors;
     let empty = url.is_empty();

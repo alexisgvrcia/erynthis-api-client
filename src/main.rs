@@ -1,6 +1,8 @@
 mod http;
+mod models;
 mod storage;
 mod ui;
+mod updates;
 mod workspace;
 
 use gpui::{

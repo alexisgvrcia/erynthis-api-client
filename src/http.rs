@@ -1,3 +1,5 @@
+mod auth;
+
 use std::{
     collections::BTreeMap,
     fs::File,
@@ -11,14 +13,15 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use reqwest::{
     Method, Url,
     blocking::{Body, Client, RequestBuilder, multipart},
-    header::{AUTHORIZATION, CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue},
+    header::{CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue},
 };
 
-use crate::workspace::{
-    AuthType, BodyType, FormFormat, Request, RequestError, Response, TextFormat,
+use crate::models::{
+    BodyType, FormFormat, Request, RequestError, Response, TextFormat, parse_method,
 };
+use auth::{apply_auth, uses_query_auth};
 
-fn client() -> Result<&'static Client> {
+pub(super) fn client() -> Result<&'static Client> {
     static CLIENT: OnceLock<Result<Client, reqwest::Error>> = OnceLock::new();
     CLIENT
         .get_or_init(|| {
@@ -39,30 +42,6 @@ fn client() -> Result<&'static Client> {
         })
         .as_ref()
         .map_err(|error| anyhow::anyhow!("Could not start the HTTP client: {error}"))
-}
-
-pub fn latest_release() -> Result<Option<String>> {
-    const URL: &str =
-        "https://api.github.com/repos/alexisgvrcia/erynthis-api-client/releases/latest";
-    #[derive(serde::Deserialize)]
-    struct Release {
-        tag_name: String,
-    }
-
-    let response = client()?
-        .get(URL)
-        .header(
-            "User-Agent",
-            concat!("Erynthis/", env!("CARGO_PKG_VERSION")),
-        )
-        .header("Accept", "application/vnd.github+json")
-        .timeout(Duration::from_secs(8))
-        .send()?
-        .error_for_status()?;
-    let release: Release = serde_json::from_reader(response.take(256 * 1024))?;
-    let latest = semver::Version::parse(release.tag_name.trim_start_matches('v'))?;
-    let installed = semver::Version::parse(env!("CARGO_PKG_VERSION"))?;
-    Ok((latest > installed).then(|| latest.to_string()))
 }
 
 pub fn execute(
@@ -147,10 +126,6 @@ fn failure(error: anyhow::Error) -> RequestError {
     }
 }
 
-pub fn parse_method(method: &str) -> Result<Method> {
-    Method::from_bytes(method.trim().as_bytes()).context("Enter a valid HTTP method")
-}
-
 fn resolve(text: &str, variables: &BTreeMap<String, String>) -> String {
     let mut result = String::with_capacity(text.len());
     let mut rest = text;
@@ -222,88 +197,8 @@ fn address_and_headers(
         }
     }
 
-    if let Some((key, value)) = auth_pair(request, |key| resolve(request.credential(key)))? {
-        if uses_query_auth(request) {
-            let key = key.trim();
-            if url.query_pairs().any(|(name, _)| name == key) {
-                let pairs: Vec<_> = url
-                    .query_pairs()
-                    .filter(|(name, _)| name != key)
-                    .map(|(name, value)| (name.into_owned(), value.into_owned()))
-                    .collect();
-                url.query_pairs_mut().clear().extend_pairs(pairs);
-            }
-            url.query_pairs_mut().append_pair(key, &value);
-        } else {
-            let (name, mut value) = header(&key, &value)?;
-            value.set_sensitive(true);
-            headers.insert(name, value);
-        }
-    }
+    apply_auth(request, resolve, &mut url, &mut headers)?;
     Ok((url, headers))
-}
-
-fn uses_query_auth(request: &Request) -> bool {
-    request.auth_type == AuthType::ApiKey && request.credential("apiKeyLocation") == "query"
-}
-
-fn auth_pair(
-    request: &Request,
-    credential: impl Fn(&str) -> String,
-) -> Result<Option<(String, String)>> {
-    Ok(match request.auth_type {
-        AuthType::None | AuthType::Inherit => None,
-        AuthType::Basic => {
-            let username = credential("username");
-            ensure!(!username.is_empty(), "Enter a username in the Auth tab");
-            ensure!(
-                !username.contains(':'),
-                "A Basic auth username cannot contain a colon"
-            );
-            let value = STANDARD.encode(format!("{username}:{}", credential("password")));
-            Some((AUTHORIZATION.to_string(), format!("Basic {value}")))
-        }
-        AuthType::Bearer | AuthType::OAuth2 => {
-            let token = credential(if request.auth_type == AuthType::Bearer {
-                "token"
-            } else {
-                "accessToken"
-            });
-            ensure!(!token.trim().is_empty(), "Enter a token in the Auth tab");
-            Some((
-                AUTHORIZATION.to_string(),
-                format!("{} {}", credential("tokenType").trim(), token.trim()),
-            ))
-        }
-        AuthType::ApiKey => {
-            let name = credential("apiKeyName");
-            let value = credential("apiKey");
-            ensure!(
-                !name.trim().is_empty() && !value.is_empty(),
-                "Enter an API key name and value in the Auth tab"
-            );
-            Some((name, value))
-        }
-        AuthType::Custom => {
-            let name = credential("customKey");
-            ensure!(
-                !name.trim().is_empty(),
-                "Enter a header name in the Auth tab"
-            );
-            Some((name, credential("customValue")))
-        }
-    })
-}
-
-#[cfg(target_os = "macos")]
-pub fn remove_legacy_auth_copy(request: &mut Request) {
-    if !uses_query_auth(request)
-        && let Ok(Some((name, value))) = auth_pair(request, |key| request.credential(key).into())
-    {
-        request
-            .headers
-            .retain(|row| !row.key.trim().eq_ignore_ascii_case(&name) || row.value != value);
-    }
 }
 
 fn header(key: &str, value: &str) -> Result<(HeaderName, HeaderValue)> {
@@ -447,7 +342,7 @@ mod tests {
     };
 
     use super::*;
-    use crate::workspace::Entry;
+    use crate::models::{AuthType, Entry};
 
     #[test]
     fn generated_url_preserves_templates_and_existing_query_before_the_fragment() {

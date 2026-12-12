@@ -1,17 +1,15 @@
 use std::{
     collections::BTreeMap,
-    path::PathBuf,
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use serde::{Deserialize, Deserializer, Serialize};
+use anyhow::{Result, ensure};
+use serde::{Deserialize, Serialize};
 
-pub fn id() -> String {
-    uuid::Uuid::new_v4().to_string()
-}
+use crate::models::{Entry, Request, RequestError, Response, id};
 
-pub fn now_ms() -> u64 {
+fn now_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
@@ -139,6 +137,70 @@ impl Workspace {
         self.environments.iter_mut().find(|item| item.id == id)
     }
 
+    pub fn set_folder_name(&mut self, target: Option<&str>, name: &str) -> Result<()> {
+        ensure!(!name.is_empty(), "Enter a value to continue.");
+        let lowercase = name.to_lowercase();
+        ensure!(
+            !self.folders.iter().any(|folder| {
+                Some(folder.id.as_str()) != target && folder.name.to_lowercase() == lowercase
+            }),
+            "A folder with that name already exists."
+        );
+        if let Some(target) = target {
+            if let Some(folder) = self.folders.iter_mut().find(|folder| folder.id == target) {
+                folder.name = name.into();
+            }
+        } else {
+            self.folders.push(Folder {
+                id: id(),
+                name: name.into(),
+                expanded: true,
+                requests: Vec::new(),
+            });
+        }
+        Ok(())
+    }
+
+    pub fn delete_folder(&mut self, id: &str) {
+        self.folders.retain(|folder| folder.id != id);
+    }
+
+    pub fn set_environment_name(
+        &mut self,
+        target: Option<&str>,
+        name: &str,
+    ) -> Result<Option<String>> {
+        ensure!(!name.is_empty(), "Enter a value to continue.");
+        let lowercase = name.to_lowercase();
+        ensure!(
+            !self.environments.iter().any(|env| {
+                Some(env.id.as_str()) != target && env.name.to_lowercase() == lowercase
+            }),
+            "An environment with that name already exists."
+        );
+        if let Some(target) = target {
+            if let Some(env) = self.environment_mut(target) {
+                env.name = name.into();
+            }
+            return Ok(None);
+        }
+        let id = id();
+        self.environments.push(Environment {
+            id: id.clone(),
+            name: name.into(),
+            variables: Vec::new(),
+        });
+        self.active_environment_id = Some(id.clone());
+        Ok(Some(id))
+    }
+
+    pub fn delete_environment(&mut self, id: &str) {
+        self.environments.retain(|env| env.id != id);
+        if self.active_environment_id.as_deref() == Some(id) {
+            self.active_environment_id = None;
+        }
+    }
+
     pub fn variables(&self) -> BTreeMap<String, String> {
         let environment = self
             .active_environment_id
@@ -189,146 +251,6 @@ impl SavedRequest {
 }
 
 #[derive(Clone, Deserialize, Serialize)]
-#[serde(default, rename_all = "camelCase")]
-pub struct Request {
-    pub method: String,
-    pub url: String,
-    pub headers: Vec<Entry>,
-    pub params: Vec<Entry>,
-    pub body: String,
-    pub body_type: BodyType,
-    pub text_subtype: TextFormat,
-    pub form_subtype: FormFormat,
-    pub binary_path: Option<PathBuf>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub binary_base64: Option<String>,
-    pub auth_type: AuthType,
-    pub credentials: BTreeMap<String, String>,
-    pub timeout: u64,
-    pub active_request_tab: RequestTab,
-    pub active_response_tab: ResponseTab,
-}
-
-impl Default for Request {
-    fn default() -> Self {
-        Self {
-            method: "GET".into(),
-            url: String::new(),
-            headers: Vec::new(),
-            params: Vec::new(),
-            body: String::new(),
-            body_type: BodyType::default(),
-            text_subtype: TextFormat::default(),
-            form_subtype: FormFormat::default(),
-            binary_path: None,
-            binary_base64: None,
-            auth_type: AuthType::default(),
-            credentials: BTreeMap::new(),
-            timeout: 30_000,
-            active_request_tab: RequestTab::default(),
-            active_response_tab: ResponseTab::default(),
-        }
-    }
-}
-
-impl Request {
-    pub fn credential(&self, key: &str) -> &str {
-        self.credentials.get(key).map_or_else(
-            || match key {
-                "apiKeyName" => "X-API-Key",
-                "apiKeyLocation" => "header",
-                "tokenType" => "Bearer",
-                _ => "",
-            },
-            String::as_str,
-        )
-    }
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum BodyType {
-    #[default]
-    None,
-    Text,
-    Form,
-    Binary,
-    Graphql,
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum TextFormat {
-    #[default]
-    Raw,
-    Json,
-    Xml,
-    Yaml,
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum FormFormat {
-    #[default]
-    Urlencoded,
-    Multipart,
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum AuthType {
-    #[default]
-    None,
-    Inherit,
-    Basic,
-    Bearer,
-    ApiKey,
-    OAuth2,
-    Custom,
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum RequestTab {
-    #[default]
-    Body,
-    Params,
-    Headers,
-    Auth,
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ResponseTab {
-    #[default]
-    Body,
-    Headers,
-}
-
-#[derive(Clone, Deserialize, Serialize)]
-pub struct Entry {
-    pub id: String,
-    pub key: String,
-    pub value: String,
-    pub enabled: bool,
-}
-
-impl Entry {
-    pub fn new() -> Self {
-        Self {
-            id: id(),
-            key: String::new(),
-            value: String::new(),
-            enabled: true,
-        }
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.key.trim().is_empty() && self.value.trim().is_empty()
-    }
-}
-
-#[derive(Clone, Deserialize, Serialize)]
 pub struct Folder {
     pub id: String,
     pub name: String,
@@ -369,55 +291,6 @@ impl HistoryItem {
     }
 }
 
-#[derive(Deserialize, Serialize)]
-pub struct Response {
-    pub status: u16,
-    pub status_text: String,
-    #[serde(deserialize_with = "response_headers")]
-    pub headers: Vec<(String, String)>,
-    pub body: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub body_pretty: Option<String>,
-    pub response_time: u64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub browser_url: Option<String>,
-    #[serde(default)]
-    pub body_size: Option<usize>,
-    #[serde(default)]
-    pub truncated: bool,
-}
-
-impl Response {
-    pub fn content_type(&self) -> &str {
-        self.headers
-            .iter()
-            .find(|(name, _)| name.eq_ignore_ascii_case("content-type"))
-            .map_or("", |(_, value)| value.as_str())
-    }
-}
-
-fn response_headers<'de, D: Deserializer<'de>>(
-    deserializer: D,
-) -> Result<Vec<(String, String)>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum Headers {
-        Pairs(Vec<(String, String)>),
-        Legacy(BTreeMap<String, String>),
-    }
-
-    Ok(match Headers::deserialize(deserializer)? {
-        Headers::Pairs(pairs) => pairs,
-        Headers::Legacy(headers) => headers.into_iter().collect(),
-    })
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-pub struct RequestError {
-    pub error: String,
-    pub status: Option<u16>,
-}
-
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -453,6 +326,34 @@ pub enum Appearance {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn workspace_edits_reject_duplicate_names_and_keep_environment_selection_consistent() {
+        let mut workspace = Workspace::default();
+        workspace.set_folder_name(None, "Personal").unwrap();
+        assert!(workspace.set_folder_name(None, "personal").is_err());
+        let folder = workspace.folders[0].id.clone();
+        workspace
+            .set_folder_name(Some(&folder), "PERSONAL")
+            .unwrap();
+        let request = workspace.create_request(Some(&folder));
+        workspace.delete_folder(&folder);
+        assert!(workspace.request(&request).is_some());
+
+        let env = workspace
+            .set_environment_name(None, "Local")
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            workspace.active_environment_id.as_deref(),
+            Some(env.as_str())
+        );
+        assert!(workspace.set_environment_name(None, "local").is_err());
+        workspace.set_environment_name(Some(&env), "LOCAL").unwrap();
+        assert_eq!(workspace.environment(&env).unwrap().name, "LOCAL");
+        workspace.delete_environment(&env);
+        assert!(workspace.active_environment_id.is_none());
+    }
 
     #[test]
     fn deleting_another_request_keeps_selection_and_moving_removes_old_membership() {

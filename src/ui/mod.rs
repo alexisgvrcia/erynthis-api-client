@@ -6,6 +6,7 @@ mod fields;
 mod history;
 #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod html_preview;
+mod menus;
 mod request;
 mod response;
 mod settings;
@@ -29,16 +30,19 @@ use gpui_component::{
 
 use crate::{
     http,
+    models::Request,
     storage::Storage,
     workspace::{Appearance, HistoryItem, Workspace},
 };
 use appearance::apply_appearance;
 use controls::{
-    CopyButton, PreviewDropdown, column, delete_button, dropdown, dropdown_items, empty,
-    icon_action, icon_button, outline_icon, panel_tabs, row, selector, text_button, toolbar,
+    CopyButton, column, delete_button, empty, icon_action, icon_button, outline_icon, panel_tabs,
+    row, selector, text_button, toolbar,
 };
 use fields::{Field, InputField};
+use menus::{PreviewDropdown, dropdown, dropdown_items};
 use response::BodyView;
+use settings::UpdateStatus;
 
 actions!(
     erynthis,
@@ -65,7 +69,6 @@ pub fn init() {
     }
 }
 
-const RELEASES: &str = "https://github.com/alexisgvrcia/erynthis-api-client/releases/latest";
 const GRIP_WIDTH: f32 = 8.0;
 const WORKSPACE_MIN_WIDTH: f32 = 310.0;
 const REQUEST_MIN: f32 = 328.0;
@@ -113,16 +116,6 @@ impl Render for Divider {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
     }
-}
-
-#[derive(Default)]
-enum UpdateStatus {
-    #[default]
-    Idle,
-    Checking,
-    Current,
-    Available(String),
-    Failed,
 }
 
 pub struct ClientView {
@@ -215,29 +208,6 @@ impl ClientView {
         Ok(())
     }
 
-    fn check_updates(&mut self, cx: &mut Context<Self>) {
-        if matches!(self.update_status, UpdateStatus::Checking) {
-            return;
-        }
-        self.update_status = UpdateStatus::Checking;
-        cx.notify();
-        let task = cx
-            .background_executor()
-            .spawn(async { http::latest_release() });
-        cx.spawn(async move |view, cx| {
-            let status = match task.await {
-                Ok(Some(version)) => UpdateStatus::Available(version),
-                Ok(None) => UpdateStatus::Current,
-                Err(_) => UpdateStatus::Failed,
-            };
-            let _ = view.update(cx, |this, cx| {
-                this.update_status = status;
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
     fn changed(&mut self, cx: &mut Context<Self>) {
         self.revision += 1;
         if let Some(storage) = self.storage.clone() {
@@ -266,7 +236,7 @@ impl ClientView {
         &mut self,
         id: &str,
         cx: &mut Context<Self>,
-        change: impl FnOnce(&mut crate::workspace::Request),
+        change: impl FnOnce(&mut Request),
     ) {
         if let Some(item) = self.workspace.request_mut(id) {
             change(&mut item.request);

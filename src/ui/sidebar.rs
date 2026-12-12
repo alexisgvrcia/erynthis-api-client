@@ -2,7 +2,11 @@ use std::cell::Cell;
 
 use gpui_component::menu::PopupMenu;
 
-use super::{dialogs::Edit, *};
+use super::{
+    dialogs::Edit,
+    menus::{ContextMenuRow, delete_menu_item, menu_item},
+    *,
+};
 use crate::workspace::{Folder, Insertion, SavedRequest};
 
 #[derive(Clone)]
@@ -217,7 +221,7 @@ impl ClientView {
                         cx,
                         {
                             let id = id.clone();
-                            move |this| this.workspace.folders.retain(|folder| folder.id != id)
+                            move |this| this.workspace.delete_folder(&id)
                         },
                     )
                 }
@@ -299,7 +303,7 @@ impl ClientView {
                 sidebar_actions("folder-menu", "Folder actions", cx)
                     .dropdown_menu_with_anchor(Corner::TopRight, folder_menu.clone()),
             );
-        controls::ContextMenuRow::new(row, folder_menu)
+        ContextMenuRow::new(row, folder_menu)
     }
 
     fn request_row(
@@ -491,7 +495,7 @@ impl ClientView {
                             .dropdown_menu_with_anchor(Corner::TopRight, request_menu.clone()),
                     ),
             );
-        controls::ContextMenuRow::new(row, request_menu)
+        ContextMenuRow::new(row, request_menu)
     }
 }
 
@@ -521,38 +525,4 @@ fn sidebar_actions(id: &'static str, tooltip: &'static str, cx: &App) -> Button 
                     .text_color(cx.theme().muted_foreground),
             ),
     )
-}
-
-pub(super) fn menu_item(
-    view: &WeakEntity<ClientView>,
-    label: impl Into<SharedString>,
-    action: impl Fn(&mut ClientView, &mut Window, &mut Context<ClientView>) + 'static,
-) -> PopupMenuItem {
-    let view = view.clone();
-    PopupMenuItem::new(label).on_click(move |_, window, cx| {
-        let _ = view.update(cx, |this, cx| action(this, window, cx));
-    })
-}
-
-pub(super) fn delete_menu_item(
-    view: &WeakEntity<ClientView>,
-    label: &'static str,
-    action: impl Fn(&mut ClientView, &mut Window, &mut Context<ClientView>) + 'static,
-) -> PopupMenuItem {
-    let view = view.clone();
-    PopupMenuItem::element(move |_, cx| {
-        let danger = cx.theme().danger;
-        row()
-            .id("delete-action")
-            .flex_1()
-            .rounded(px(4.))
-            .gap_2()
-            .text_color(danger)
-            .hover(move |style| style.bg(danger.opacity(0.12)))
-            .child(controls::trash_icon(danger))
-            .child(label)
-    })
-    .on_click(move |_, window, cx| {
-        let _ = view.update(cx, |this, cx| action(this, window, cx));
-    })
 }

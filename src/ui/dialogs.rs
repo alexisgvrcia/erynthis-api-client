@@ -2,7 +2,6 @@ use gpui_component::input::{Input, InputEvent};
 use std::time::Instant;
 
 use super::*;
-use crate::workspace::{Environment, Folder, id};
 
 const EXIT: Duration = Duration::from_millis(110);
 
@@ -427,21 +426,13 @@ impl ClientView {
         anyhow::ensure!(!value.is_empty(), "Enter a value to continue.");
         match edit {
             Edit::Method(id) => {
-                let method = value.to_ascii_uppercase();
-                anyhow::ensure!(method.len() <= 15, "Use at most 15 characters.");
-                crate::http::parse_method(&method)?;
+                let method = Request::validated_method(value)?;
                 if let Some(item) = self.workspace.request_mut(id) {
                     item.request.method = method;
                 }
             }
             Edit::Timeout(id) => {
-                let timeout = value
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|ms| (1..=86_400_000).contains(ms))
-                    .ok_or_else(|| {
-                        anyhow::anyhow!("Enter between 1 and 86,400,000 milliseconds.")
-                    })?;
+                let timeout = Request::validated_timeout(value)?;
                 if let Some(item) = self.workspace.request_mut(id) {
                     item.request.timeout = timeout;
                 }
@@ -452,57 +443,15 @@ impl ClientView {
                 }
             }
             Edit::Folder(target) => {
-                let name = value.to_lowercase();
-                anyhow::ensure!(
-                    !self.workspace.folders.iter().any(|folder| {
-                        Some(&folder.id) != target.as_ref() && folder.name.to_lowercase() == name
-                    }),
-                    "A folder with that name already exists."
-                );
-                match target {
-                    Some(id) => {
-                        if let Some(folder) = self
-                            .workspace
-                            .folders
-                            .iter_mut()
-                            .find(|item| item.id == *id)
-                        {
-                            folder.name = value.into();
-                        }
-                    }
-                    None => self.workspace.folders.push(Folder {
-                        id: id(),
-                        name: value.into(),
-                        expanded: true,
-                        requests: Vec::new(),
-                    }),
-                }
+                self.workspace.set_folder_name(target.as_deref(), value)?;
             }
             Edit::Environment(target) => {
-                let name = value.to_lowercase();
-                anyhow::ensure!(
-                    !self.workspace.environments.iter().any(|env| {
-                        Some(&env.id) != target.as_ref() && env.name.to_lowercase() == name
-                    }),
-                    "An environment with that name already exists."
-                );
-                match target {
-                    Some(id) => {
-                        if let Some(env) = self.workspace.environment_mut(id) {
-                            env.name = value.into();
-                        }
-                    }
-                    None => {
-                        let id = id();
-                        self.workspace.environments.push(Environment {
-                            id: id.clone(),
-                            name: value.into(),
-                            variables: Vec::new(),
-                        });
-                        self.workspace.active_environment_id = Some(id.clone());
-                        self.edited_environment = Some(id);
-                        self.clear_variable_inputs();
-                    }
+                if let Some(id) = self
+                    .workspace
+                    .set_environment_name(target.as_deref(), value)?
+                {
+                    self.edited_environment = Some(id);
+                    self.clear_variable_inputs();
                 }
             }
         }

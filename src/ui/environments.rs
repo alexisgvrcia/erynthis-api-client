@@ -168,12 +168,7 @@ impl ClientView {
                                     window,
                                     cx,
                                     move |this| {
-                                        this.workspace.environments.retain(|env| env.id != id);
-                                        if this.workspace.active_environment_id.as_ref()
-                                            == Some(&id)
-                                        {
-                                            this.workspace.active_environment_id = None;
-                                        }
+                                        this.workspace.delete_environment(&id);
                                         if this.edited_environment.as_ref() == Some(&id) {
                                             this.edited_environment = this
                                                 .workspace
