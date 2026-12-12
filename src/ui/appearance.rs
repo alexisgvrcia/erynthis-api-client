@@ -44,10 +44,11 @@ pub(super) fn apply_appearance(settings: &Settings, window: &mut Window, cx: &mu
     theme.border = rgb(border).into();
     theme.input = theme.border.opacity(0.6);
     theme.secondary_hover = theme.border;
+    theme.secondary_active = theme.secondary.blend(theme.foreground.opacity(0.12));
     theme.accent = theme.secondary;
     theme.accent_foreground = theme.foreground;
     theme.list_active = theme.background;
-    theme.list_hover = theme.background;
+    theme.list_hover = theme.secondary.blend(theme.foreground.opacity(0.055));
     theme.danger = rgb(danger).into();
     theme.danger_foreground = if mode.is_dark() {
         theme.background

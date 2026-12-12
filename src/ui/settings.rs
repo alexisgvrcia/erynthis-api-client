@@ -200,7 +200,11 @@ impl SettingsView {
                             .child(
                                 text_button("check-updates")
                                     .label("Check now")
-                                    .disabled(checking)
+                                    .when(checking, |b| {
+                                        b.disabled(true)
+                                            .cursor_default()
+                                            .text_color(cx.theme().muted_foreground)
+                                    })
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.client
                                             .update(cx, |client, cx| client.check_updates(cx))
@@ -289,7 +293,29 @@ impl SettingsView {
                     ))),
             );
         }
-        panel.into_any_element()
+        let owner = client.clone();
+        panel
+            .child(
+                row()
+                    .gap_3()
+                    .justify_between()
+                    .child(setting_label(
+                        "Reduce motion",
+                        "Show dialogs and button states instantly",
+                        cx,
+                    ))
+                    .child(
+                        Switch::new("reduce-motion")
+                            .checked(settings.reduce_motion)
+                            .on_click(move |value, _, cx| {
+                                owner.update(cx, |client, cx| {
+                                    client.workspace.settings.reduce_motion = *value;
+                                    client.changed(cx);
+                                })
+                            }),
+                    ),
+            )
+            .into_any_element()
     }
 }
 

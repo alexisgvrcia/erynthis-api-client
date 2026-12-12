@@ -426,6 +426,7 @@ pub struct Settings {
     pub dark_theme: String,
     #[serde(alias = "autoUpdate")]
     pub check_for_updates: bool,
+    pub reduce_motion: bool,
 }
 
 impl Default for Settings {
@@ -435,6 +436,7 @@ impl Default for Settings {
             light_theme: "erynthis-light".into(),
             dark_theme: "erynthis-dark".into(),
             check_for_updates: false,
+            reduce_motion: false,
         }
     }
 }

@@ -484,8 +484,12 @@ impl ClientView {
                     .on_click(cx.listener(move |this, _, _, cx| this.select_request(&id, cx))),
             )
             .child(
-                sidebar_actions("request-menu", "Request actions", cx)
-                    .dropdown_menu_with_anchor(Corner::TopRight, request_menu.clone()),
+                div()
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .child(
+                        sidebar_actions("request-menu", "Request actions", cx)
+                            .dropdown_menu_with_anchor(Corner::TopRight, request_menu.clone()),
+                    ),
             );
         controls::ContextMenuRow::new(row, request_menu)
     }

@@ -1,42 +1,10 @@
 use super::{dialogs::Edit, fields::Rows, *};
 
-#[derive(IntoElement)]
-struct EnvironmentManager {
-    client: WeakEntity<ClientView>,
-    height: Pixels,
-}
-
-impl RenderOnce for EnvironmentManager {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let content = self
-            .client
-            .update(cx, |client, cx| client.environment_panel(window, cx));
-        div()
-            .h(self.height)
-            .min_h_0()
-            .child(content.unwrap_or_else(|_| div().into_any_element()))
-    }
-}
-
 impl ClientView {
     pub(super) fn open_environment_manager(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.edited_environment = None;
         self.clear_variable_inputs();
-        self.focus.focus(window);
-        let client = cx.weak_entity();
-        window.open_dialog(cx, move |dialog, window, cx| {
-            let size = window.viewport_size();
-            dialog
-                .title("Environment Manager")
-                .w((size.width - px(32.)).min(px(768.)))
-                .margin_top(size.height * 0.1 - px(30.))
-                .bg(cx.theme().secondary)
-                .p_3()
-                .child(EnvironmentManager {
-                    client: client.clone(),
-                    height: size.height * 0.8 - px(58.),
-                })
-        });
+        self.show_environments(window, cx);
     }
 
     pub(super) fn clear_variable_inputs(&mut self) {
@@ -44,7 +12,11 @@ impl ClientView {
             .retain(|key, _| !matches!(key, Field::Row(Rows::Variables(_), _, _)));
     }
 
-    fn environment_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn environment_panel(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme().colors;
         let environment = self
             .edited_environment

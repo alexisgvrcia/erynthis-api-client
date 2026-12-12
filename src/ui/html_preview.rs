@@ -37,6 +37,7 @@ impl Session {
 pub(super) fn render(
     session: &mut Option<Session>,
     item: Arc<HistoryItem>,
+    modal_open: bool,
     window: &mut Window,
     cx: &mut Context<ClientView>,
 ) -> Option<AnyElement> {
@@ -84,13 +85,13 @@ pub(super) fn render(
                     let menu = controls::active_menu_bounds(window, cx)
                         .map(|menu| bounds.intersect(&menu.dilate(px(4.))))
                         .filter(|menu| menu.size.width > px(0.) && menu.size.height > px(0.));
-                    let visible = if cx.has_active_drag() || window.has_active_dialog(cx) {
-                        Bounds::default()
-                    } else if let Some(menu) = menu {
-                        unobstructed_bounds(bounds, menu)
-                    } else {
-                        bounds
-                    };
+                    let visible = visible_bounds(
+                        bounds,
+                        menu,
+                        modal_open,
+                        cx.has_active_drag(),
+                        cx.active_drag_cursor_style(),
+                    );
                     if let PreviewState::Ready(preview) = preview.read(cx) {
                         preview.layout(bounds, visible, menu, window);
                     }
@@ -105,7 +106,19 @@ pub(super) fn render(
     )
 }
 
-fn unobstructed_bounds(bounds: Bounds<Pixels>, menu: Bounds<Pixels>) -> Bounds<Pixels> {
+fn visible_bounds(
+    bounds: Bounds<Pixels>,
+    menu: Option<Bounds<Pixels>>,
+    dialog: bool,
+    dragging: bool,
+    cursor: Option<CursorStyle>,
+) -> Bounds<Pixels> {
+    if dialog || (dragging && cursor != Some(CursorStyle::ResizeColumn)) {
+        return Bounds::default();
+    }
+    let Some(menu) = menu else {
+        return bounds;
+    };
     let cover = bounds.intersect(&menu);
     if cover.size.width <= px(0.) || cover.size.height <= px(0.) {
         return bounds;
@@ -157,22 +170,42 @@ fn document(response: &Response) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::unobstructed_bounds;
-    use gpui::{Bounds, point, px};
+    use super::visible_bounds;
+    use gpui::{Bounds, CursorStyle, point, px};
+
+    #[test]
+    fn resizing_keeps_the_current_html_viewport_visible() {
+        let resize = Some(CursorStyle::ResizeColumn);
+        for left in [400., 580., 460.] {
+            let bounds = Bounds::from_corners(point(px(left), px(140.)), point(px(900.), px(720.)));
+            assert_eq!(visible_bounds(bounds, None, false, true, resize), bounds);
+            assert_eq!(
+                visible_bounds(bounds, None, false, true, None),
+                Bounds::default()
+            );
+            assert_eq!(
+                visible_bounds(bounds, None, true, true, resize),
+                Bounds::default()
+            );
+        }
+    }
 
     #[test]
     fn menu_beside_preview_does_not_change_its_bounds() {
         let preview = Bounds::from_corners(point(px(400.), px(140.)), point(px(800.), px(720.)));
         let request_menu =
             Bounds::from_corners(point(px(20.), px(160.)), point(px(220.), px(380.)));
-        assert_eq!(unobstructed_bounds(preview, request_menu), preview);
+        assert_eq!(
+            visible_bounds(preview, Some(request_menu), false, false, None),
+            preview
+        );
     }
 
     #[test]
     fn menu_over_preview_reserves_only_the_needed_edge() {
         let preview = Bounds::from_corners(point(px(400.), px(140.)), point(px(800.), px(720.)));
         let mode_menu = Bounds::from_corners(point(px(416.), px(136.)), point(px(544.), px(202.)));
-        let visible = unobstructed_bounds(preview, mode_menu);
+        let visible = visible_bounds(preview, Some(mode_menu), false, false, None);
         assert_eq!(visible.top(), mode_menu.bottom());
         assert_eq!(visible.bottom_right(), preview.bottom_right());
         assert!(!visible.intersects(&mode_menu));

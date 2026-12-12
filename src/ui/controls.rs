@@ -31,6 +31,7 @@ fn measure_popup(menu: Entity<PopupMenu>) -> Div {
             |_, _, _, _| {},
         )
         .absolute()
+        .inset_0()
         .size_full(),
     )
 }
@@ -207,7 +208,8 @@ pub(super) fn icon_action(id: impl Into<ElementId>, tooltip: &'static str) -> Bu
     Button::new(id)
         .small()
         .ghost()
-        .size_6()
+        .size_7()
+        .cursor_pointer()
         .p_0()
         .tooltip(tooltip)
 }
@@ -274,7 +276,9 @@ impl RenderOnce for CopyButton {
             icon_action(self.id, tooltip)
         };
         button
-            .disabled(self.value.is_none())
+            .when(self.value.is_none(), |button| {
+                button.disabled(true).cursor_default().opacity(0.55)
+            })
             .child(
                 Icon::new(if copied {
                     IconName::Check
@@ -334,9 +338,90 @@ pub(super) fn text_button(id: impl Into<ElementId>) -> Button {
     Button::new(id)
         .xsmall()
         .h_7()
+        .rounded(px(7.))
         .px_3()
         .font_weight(FontWeight::MEDIUM)
         .cursor_pointer()
+}
+
+#[derive(IntoElement)]
+pub(super) struct ActionButton {
+    pub id: &'static str,
+    pub button: Button,
+    pub danger: bool,
+    pub disabled: bool,
+    pub reduced: bool,
+}
+
+#[derive(Default)]
+struct Hover {
+    from: f32,
+    target: f32,
+    start: Option<Instant>,
+}
+
+impl Hover {
+    fn value(&self) -> f32 {
+        let Some(start) = self.start else {
+            return self.target;
+        };
+        let remaining = (1. - start.elapsed().as_secs_f32() / 0.12).max(0.);
+        self.target + (self.from - self.target) * remaining.powi(3)
+    }
+}
+
+impl RenderOnce for ActionButton {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme().colors;
+        if self.disabled {
+            return self
+                .button
+                .disabled(true)
+                .cursor_default()
+                .bg(theme.border.opacity(0.72))
+                .border_color(theme.border)
+                .text_color(theme.muted_foreground);
+        }
+        let (base, hover, active, ink) = if self.danger {
+            (
+                theme.danger,
+                theme.danger_hover,
+                theme.danger_active,
+                theme.danger_foreground,
+            )
+        } else {
+            (
+                theme.primary,
+                theme.primary_hover,
+                theme.primary_active,
+                theme.primary_foreground,
+            )
+        };
+        let state = window.use_keyed_state(self.id, cx, |_, _| Hover::default());
+        let amount = state.read(cx).value();
+        if amount != state.read(cx).target {
+            window.request_animation_frame();
+        }
+        let color = base.blend(hover.opacity(amount));
+        self.button
+            .cursor_pointer()
+            .custom(
+                ButtonCustomVariant::new(cx)
+                    .color(color)
+                    .border(color)
+                    .foreground(ink)
+                    .hover(color)
+                    .active(active),
+            )
+            .on_hover(move |over, window, cx| {
+                state.update(cx, |state, _| {
+                    state.from = state.value();
+                    state.target = if *over { 1. } else { 0. };
+                    state.start = (!self.reduced).then(Instant::now);
+                });
+                window.refresh();
+            })
+    }
 }
 
 pub(super) fn toolbar(cx: &App) -> Div {

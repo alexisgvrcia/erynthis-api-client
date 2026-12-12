@@ -15,6 +15,8 @@ fn main() {
             gpui_component::init(cx);
             ui::init();
             cx.bind_keys([
+                KeyBinding::new("escape", ui::DismissModal, Some("ErynthisModal")),
+                KeyBinding::new("enter", ui::AcceptModal, Some("ErynthisModal")),
                 KeyBinding::new("secondary-n", ui::NewRequest, None),
                 KeyBinding::new("secondary-enter", ui::SendRequest, None),
                 KeyBinding::new("secondary-enter", ui::SendRequest, Some("Erynthis > Input")),

@@ -323,7 +323,13 @@ impl ClientView {
         let can_preview = mode == BodyView::Pretty && html && !response.truncated && !empty_body;
         #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
         let web_preview = if can_preview {
-            super::html_preview::render(&mut self.html_preview, item.clone(), window, cx)
+            super::html_preview::render(
+                &mut self.html_preview,
+                item.clone(),
+                !self.modals.is_empty(),
+                window,
+                cx,
+            )
         } else {
             None
         };

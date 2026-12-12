@@ -100,8 +100,7 @@ impl ClientView {
             .small()
             .size_7()
             .p_0()
-            .primary()
-            .cursor_pointer()
+            .rounded(px(6.))
             .when(!pending, |button| {
                 button.child(outline_icon(
                     "M22 2 15 22l-4-9-9-4Zm0 0L11 13",
@@ -113,9 +112,15 @@ impl ClientView {
                 ))
             })
             .loading(pending)
-            .disabled(empty_url || pending)
             .tooltip_with_action("Send request", &SendRequest, Some("Erynthis"))
             .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
+        let send = controls::ActionButton {
+            id: "send-hover",
+            button: send,
+            disabled: empty_url || pending,
+            danger: false,
+            reduced: self.workspace.settings.reduce_motion,
+        };
 
         column()
             .size_full()

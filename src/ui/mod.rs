@@ -24,7 +24,6 @@ use gpui_component::{
     button::{Button, ButtonCustomVariant, ButtonVariants},
     input::InputState,
     menu::PopupMenuItem,
-    resizable::{ResizableState, h_resizable, resizable_panel},
     tab::{Tab, TabBar},
 };
 
@@ -41,7 +40,17 @@ use controls::{
 use fields::{Field, InputField};
 use response::BodyView;
 
-actions!(erynthis, [NewRequest, SendRequest, OpenSettings, Quit]);
+actions!(
+    erynthis,
+    [
+        NewRequest,
+        SendRequest,
+        OpenSettings,
+        Quit,
+        AcceptModal,
+        DismissModal
+    ]
+);
 
 pub fn init() {
     use gpui_component::highlighter::LanguageRegistry;
@@ -57,13 +66,50 @@ pub fn init() {
 }
 
 const RELEASES: &str = "https://github.com/alexisgvrcia/erynthis-api-client/releases/latest";
-const SIDEBAR_GAP: f32 = 8.0;
+const GRIP_WIDTH: f32 = 8.0;
 const WORKSPACE_MIN_WIDTH: f32 = 310.0;
+const REQUEST_MIN: f32 = 328.0;
+const RESPONSE_MIN: f32 = 280.0;
+const SPLIT_MIN: f32 = 620.0;
 
-#[derive(Clone)]
-struct SidebarDrag;
+#[derive(Clone, Copy, PartialEq)]
+enum Divider {
+    Sidebar,
+    Editor,
+}
 
-impl Render for SidebarDrag {
+impl Divider {
+    fn grip(self, cx: &App) -> impl IntoElement {
+        let theme = cx.theme().colors;
+        let id = match self {
+            Self::Sidebar => "sidebar-grip",
+            Self::Editor => "editor-grip",
+        };
+        div()
+            .id(id)
+            .group(id)
+            .flex()
+            .justify_center()
+            .w(px(GRIP_WIDTH))
+            .h_full()
+            .flex_shrink_0()
+            .occlude()
+            .cursor_col_resize()
+            .on_drag(self, |divider, _, _, cx| cx.new(|_| *divider))
+            .child(
+                div()
+                    .h_full()
+                    .w(px(2.))
+                    .when(self == Self::Editor, |line| {
+                        line.bg(theme.border.opacity(0.55))
+                    })
+                    .group_hover(id, |line| line.bg(theme.primary.opacity(0.65)))
+                    .group_drag_over::<Divider>(id, |line| line.bg(theme.primary)),
+            )
+    }
+}
+
+impl Render for Divider {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
     }
@@ -89,6 +135,7 @@ pub struct ClientView {
     inputs: HashMap<Field, InputField>,
     pending: HashSet<String>,
     settings_window: Option<WindowHandle<Root>>,
+    modals: Vec<dialogs::Modal>,
     edited_environment: Option<String>,
     body_view: BodyView,
     #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
@@ -142,6 +189,7 @@ impl ClientView {
             inputs: HashMap::new(),
             pending: HashSet::new(),
             settings_window: None,
+            modals: Vec::new(),
             edited_environment: None,
             body_view: BodyView::Pretty,
             #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
@@ -291,7 +339,7 @@ impl ClientView {
         if self.workspace.active_request().is_none() {
             return self.welcome(cx).into_any_element();
         }
-        if width < 620.0 {
+        if width < SPLIT_MIN {
             return column()
                 .size_full()
                 .child(
@@ -313,32 +361,35 @@ impl ClientView {
                 })
                 .into_any_element();
         }
-        let request_width = (width * self.workspace.drag_scale.clamp(30.0, 90.0) / 100.0)
-            .clamp(328.0, width - 280.0);
+        let available = width - GRIP_WIDTH;
+        let request_width = (available * self.workspace.drag_scale / 100.0)
+            .clamp(REQUEST_MIN, available - RESPONSE_MIN);
         let request = self.request_panel(window, cx);
         let response = self.response_panel(window, cx);
-        h_resizable("editor-split")
+        row()
+            .size_full()
             .child(
-                resizable_panel()
-                    .size(px(request_width))
-                    .size_range(px(328.)..Pixels::MAX)
+                div()
+                    .w(px(request_width))
+                    .h_full()
+                    .flex_shrink_0()
                     .child(request),
             )
-            .child(
-                resizable_panel()
-                    .size_range(px(280.)..Pixels::MAX)
-                    .child(response),
-            )
-            .on_resize(cx.listener(|this, state: &Entity<ResizableState>, _, cx| {
-                let sizes = state.read(cx).sizes();
-                if let [request, response] = sizes.as_slice() {
-                    let total = f32::from(*request + *response);
-                    if total > 0.0 {
-                        this.workspace.drag_scale = f32::from(*request) / total * 100.0;
-                        this.changed(cx);
+            .child(Divider::Editor.grip(cx))
+            .child(column().flex_1().h_full().child(response))
+            .on_drag_move(
+                cx.listener(move |this, event: &DragMoveEvent<Divider>, _, cx| {
+                    if *event.drag(cx) == Divider::Editor {
+                        let x = f32::from(event.event.position.x - event.bounds.left())
+                            - GRIP_WIDTH / 2.;
+                        let width = x.clamp(REQUEST_MIN, available - RESPONSE_MIN);
+                        if width != request_width {
+                            this.workspace.drag_scale = width / available * 100.;
+                            this.changed(cx);
+                        }
                     }
-                }
-            }))
+                }),
+            )
             .into_any_element()
     }
 
@@ -427,15 +478,17 @@ impl Render for ClientView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().colors;
         let width = f32::from(window.viewport_size().width);
-        let gutters = 16.0 + SIDEBAR_GAP;
+        let modals = self.modal_layers(window, cx);
+        let gutters = 16.0 + GRIP_WIDTH;
         let sidebar_max = (width - gutters - WORKSPACE_MIN_WIDTH).clamp(200.0, 500.0);
         let sidebar_width = self.workspace.sidebar_width.clamp(200.0, sidebar_max);
+        let workspace_width = width - sidebar_width - gutters - 2.0;
         let sidebar = self.sidebar(cx);
         #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
         if let Some(preview) = &mut self.html_preview {
             preview.rendered = false;
         }
-        let workspace = self.workspace_panel(width - sidebar_width - gutters - 2.0, window, cx);
+        let workspace = self.workspace_panel(workspace_width, window, cx);
         #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
         if let Some(preview) = &self.html_preview {
             let selected = self
@@ -446,6 +499,8 @@ impl Render for ClientView {
                 self.html_preview = None;
             } else if !preview.rendered {
                 preview.hide(cx, window);
+            } else if workspace_width >= SPLIT_MIN {
+                self.narrow_response = true;
             }
         }
         let title = div()
@@ -477,17 +532,17 @@ impl Render for ClientView {
             .bg(theme.secondary)
             .size_full()
             .on_action(cx.listener(|this, _: &NewRequest, window, cx| {
-                if !window.has_active_dialog(cx) {
+                if this.modals.is_empty() {
                     this.create_request(None, window, cx);
                 }
             }))
-            .on_action(cx.listener(|this, _: &SendRequest, window, cx| {
-                if !window.has_active_dialog(cx) {
+            .on_action(cx.listener(|this, _: &SendRequest, _, cx| {
+                if this.modals.is_empty() {
                     this.send(cx);
                 }
             }))
-            .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {
-                if !window.has_active_dialog(cx) {
+            .on_action(cx.listener(|this, _: &OpenSettings, _, cx| {
+                if this.modals.is_empty() {
                     this.open_settings(cx);
                 }
             }))
@@ -499,15 +554,7 @@ impl Render for ClientView {
                         .flex()
                         .size_full()
                         .child(div().w(px(sidebar_width)).flex_shrink_0().child(sidebar))
-                        .child(
-                            div()
-                                .id("sidebar-grip")
-                                .w(px(SIDEBAR_GAP))
-                                .h_full()
-                                .flex_shrink_0()
-                                .cursor_col_resize()
-                                .on_drag(SidebarDrag, |drag, _, _, cx| cx.new(|_| drag.clone())),
-                        )
+                        .child(Divider::Sidebar.grip(cx))
                         .child(
                             column()
                                 .flex_1()
@@ -521,10 +568,13 @@ impl Render for ClientView {
                                 .child(workspace),
                         )
                         .on_drag_move(cx.listener(
-                            move |this, event: &DragMoveEvent<SidebarDrag>, _, cx| {
+                            move |this, event: &DragMoveEvent<Divider>, _, cx| {
+                                if *event.drag(cx) != Divider::Sidebar {
+                                    return;
+                                }
                                 let width =
                                     f32::from(event.event.position.x - event.bounds.origin.x)
-                                        - SIDEBAR_GAP / 2.0;
+                                        - GRIP_WIDTH / 2.0;
                                 let width = width.clamp(200., sidebar_max);
                                 if width != this.workspace.sidebar_width {
                                     this.workspace.sidebar_width = width;
@@ -544,6 +594,6 @@ impl Render for ClientView {
                         .child(format!("Workspace storage: {error}")),
                 )
             })
-            .children(Root::render_dialog_layer(window, cx))
+            .children(modals)
     }
 }
