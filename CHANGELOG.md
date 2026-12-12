@@ -1,8 +1,12 @@
-## v0.3.0 (unreleased)
+## v0.3.0
 
 - Rebuilt the client as a native Rust and GPUI application with Cargo.
-- Added local workspace storage and macOS import of existing requests, folders, environments, and history.
+- Save requests, folders, environments, response history, and settings locally in `workspace.json`.
+- Added HTML response previews and kept the original source available in Raw mode.
+- Fixed menus over HTML, kept the preview visible while resizing panels, and prevented request menu clicks from starting a drag.
+- Centered dialogs, added subtle transitions and a Reduce motion setting, and clarified disabled button and copy states.
 - Fixed query parameters, authorization headers, duplicate response headers, and edits made while requests are sending.
+- Configured release packaging for universal macOS, Windows x86-64, and Linux x86-64.
 
 ## v0.2.0 (2026-01-26)
 
